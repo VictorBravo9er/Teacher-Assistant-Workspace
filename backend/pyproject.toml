@@ -11,7 +11,6 @@ dependencies = [
     "langchain>=0.1.0",
     "langchain-community>=0.0.10",
     "langchain-openai>=0.0.8",
-    "langchain-openrouter>=0.0.8",
     "pydantic-settings>=2.14.2",
     "langchain-openrouter>=0.2.6",
     "langgraph>=1.2.9",
