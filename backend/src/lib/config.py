@@ -26,7 +26,6 @@ class Settings(BaseSettings):
 
     # PostgreSQL Database & LangGraph State Store
     postgres_uri: str = ""
-    db_options: str = "-c%20search_path%3Dlanggraph"
 
     # LLM Gateway (OpenRouter)
     openrouter_api_key: str = ""
