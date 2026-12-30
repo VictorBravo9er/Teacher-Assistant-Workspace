@@ -11,6 +11,7 @@ dependencies = [
     "langchain>=0.1.0",
     "langchain-community>=0.0.10",
     "langchain-openai>=0.0.8",
+    "langchain-openrouter>=0.0.8",
     "pydantic-settings>=2.14.2",
     "langchain-openrouter>=0.2.6",
     "langgraph>=1.2.9",
@@ -33,7 +34,7 @@ dev = [
 
 [tool.poe.tasks]
 run-dev = "uvicorn src.main:app --reload --host 0.0.0.0 --port 3001"
-lint = { shell = "ruff check . && basedpyright --level error && python ../scripts/verify_doc_coverage.py backend" }
+lint = { shell = "ruff check . && basedpyright --level warning && python ../scripts/verify_doc_coverage.py backend" }
 format = "ruff format ."
 test = "pytest"
 test-live = { shell = "DIDACTIQ_TEST_MODE=live pytest -v" }
