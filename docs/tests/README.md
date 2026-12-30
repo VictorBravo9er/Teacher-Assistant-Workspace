@@ -1,6 +1,6 @@
 # Didactiq Test Suites & Quality Assurance
 
-Welcome to the test documentation and quality assurance repository for **Didactiq**. This directory contains detailed execution logs, verified test matrices, regression coverage, and roadmaps for pending integration tests across both the LMS application layer and backend AI services.
+Welcome to the test documentation and quality assurance repository for **Didactiq**. This directory contains persistent execution logs, verified test matrices, regression coverage, and prerequisites for pending integration tests across both the LMS application layer and backend AI services. *(AI implementation tasks are tracked in [`13.5-knowledge-store-implementation.md`](../plans/13.5-knowledge-store-implementation.md).)*
 
 ---
 
@@ -8,7 +8,7 @@ Welcome to the test documentation and quality assurance repository for **Didacti
 
 | Document | Category | Scope / Focus | Status |
 | :--- | :--- | :--- | :---: |
-| [**`plan-e2e-testing.md`**](plan-e2e-testing.md) | **E2E & Integration** | Comprehensive review of all 15 local multi-role end-to-end tests (Teacher & Student), verified database records, notification audit logs, and technical requirements for deferred AI tests. | ✅ Verified |
+| [**`plan-e2e-testing.md`**](plan-e2e-testing.md) | **E2E & Integration** | Persistent verification matrix of all 15 local multi-role end-to-end tests (Teacher & Student), verified database records, notification audit logs, and technical requirements for deferred AI tests. | 🟢 Verified |
 
 ---
 
@@ -27,14 +27,14 @@ pie title Test Execution Status
 | **Coursework & Content** | ✅ 100% | Graded assignments, guidelines, announcements, calendar | `public.materials`, `public.instructions`, `public.announcements` |
 | **Grading & Turn-In** | ✅ 100% | Student written submission, rubric review drawer, attendance, CSV export | `public.student_submissions`, `public.attendance_records` |
 | **Notification Pipeline** | ✅ Verified | Asynchronous notification queueing for materials & notices | `public.notification_logs`, Supabase Edge Runtime |
-| **Backend AI & Knowledge Store** | ⏳ Pending | Binary/OCR extraction, PageIndex trees & concept ontology, automated grading, Dual-Engine RAG copilot | FastAPI (`:8090`), LangChain, OpenRouter LLMs, `ai.*` schema |
+| **Backend AI & Knowledge Store** | ⏳ Pending | Binary/OCR extraction, PageIndex trees & concept ontology, automated grading, Dual-Engine RAG copilot | FastAPI (`:3001`), LangChain, OpenRouter LLMs, `ai.*` schema |
 | **External Email Delivery** | ⏳ Pending | Live Resend dispatch and MTA bounce tracking webhooks | Resend API, `resend-webhook` Edge Function |
 
 ---
 
 ## 🧪 Completed Test Matrix Summary
 
-All tests executed against the local environment (`frontend: :8080`, `supabase: :54321 / :54322`, `backend: :8090 stopped`):
+All tests executed against the local environment (`frontend: :3000`, `supabase: remote`, `backend: :3001 stopped`):
 
 1. **Authentication & Multi-Role Routing**:
    - `teacher@teachandlearn.edu`: Routed to `ClassApp` with full administrative privileges.
@@ -74,7 +74,7 @@ The remaining test suites require external API credentials or the backend AI ser
 ```mermaid
 flowchart LR
     subgraph Prerequisites["Prerequisites"]
-        FastAPI["FastAPI Backend (:8090)"]
+        FastAPI["FastAPI Backend (:3001)"]
         OpenRouter["OpenRouter / LLM Key"]
         Storage["Supabase S3 Bucket"]
         Resend["Resend API Key & Webhook"]
@@ -102,7 +102,7 @@ flowchart LR
 ```
 
 ### Requirements Checklist for Pending Tests
-- [ ] **Backend Service Activation**: Start the FastAPI server (`cd backend && uv run poe run-dev`, or `docker compose` / `BACKEND_PORT=8090` to match the default Vite `/api` proxy on `:8090`).
-- [ ] **LLM & DB Credentials**: Set `OPENROUTER_API_KEY` and `DATABASE_URL` in `backend/.env` (supports `google/gemini-2.5-flash` or OpenAI models via OpenRouter).
+- [ ] **Backend Service Activation**: Start the FastAPI server (`make dev-backend`, or `make dev` for both frontend `:3000` and backend `:3001`).
+- [ ] **LLM & DB Credentials**: Set `OPENROUTER_API_KEY` and `POSTGRES_URI` in the root `.env` (supports `google/gemini-2.5-flash` or OpenAI models via OpenRouter).
 - [ ] **Document Storage Ingestion**: Validate upload policies for private buckets `class-materials` and `student-submissions` via `supabase/storage`.
 - [ ] **Email Delivery Wireup**: Set `RESEND_API_KEY` in Supabase Edge Functions environment and configure an inbound webhook tunnel for `resend-webhook`.

@@ -1,6 +1,12 @@
 # Plan 12: Frontend-Wide Optimistic Mutations & Blocking Progress Indicators
 
-> **Status**: ✅ **COMPLETED & VERIFIED**  
+> **Status:** 🟢 **COMPLETED** & VERIFIED
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Implement optimistic mutations for attendance, announcements, rubric grading, and class operations.
+- [x] Add blocking progress indicators for uploads and auth transitions (`CustomDialogs.tsx`, `AccountModals.tsx`).
+- [x] Verify state rollback invariants across `ClassApp.tsx`, `StudentApp.tsx`, and `AuthPage.tsx`.
 > **Target Subsystems**: `frontend/src/types/` (`main.ts`), `frontend/src/components/shared/` (`CustomDialogs.tsx`), `frontend/src/features/students/`, `frontend/src/features/classroom/`, `frontend/src/features/student-portal/`, `frontend/src/hooks/` (`useClassOperations.ts`), `frontend/src/views/` (`ClassApp.tsx`, `StudentApp.tsx`, `AuthPage.tsx`), `frontend/src/features/account/` (`AccountModals.tsx`)
 
 ---

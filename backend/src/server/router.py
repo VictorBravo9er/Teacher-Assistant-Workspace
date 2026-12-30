@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import os
-
 from fastapi import APIRouter, HTTPException, Query
+from src.lib.config import settings
 from src.lib.logger import chat_logger, eval_logger, http_logger
 from src.service.chat import ChatService
 from src.service.consolidation import ConsolidationService
@@ -24,7 +23,7 @@ from src.types.ai import (
 from src.types.schemas import ChatPayload
 
 # OpenRouter / LangChain Config
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
+OPENROUTER_MODEL = settings.openrouter_model
 
 router = APIRouter(prefix="/api")
 
@@ -100,7 +99,7 @@ async def get_or_build_material_tree(req: MaterialTreeRequest) -> MaterialTreeRe
                 detail=f"Material {req.material_id} content not found to build tree.",
             )
 
-        api_key_str = os.environ.get("OPENROUTER_API_KEY", "")
+        api_key_str = settings.openrouter_api_key
         tree = await TreeIndexerService.build_tree_from_text(
             material_id=req.material_id,
             material_name=str(mat_row["name"]),

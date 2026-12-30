@@ -10,12 +10,13 @@ Following the historical LMS-only decoupling milestone (tag `ui/lms-only-develop
 
 | Metric | Current Status |
 | :--- | :--- |
-| **Total Plans** | **17 Plans** (Phase 0 through Phase 9) |
-| **Plans Completed** | **17 / 17** (`100%`) |
-| **Plans In Progress** | **0 / 17** (`0%`) |
-| **Plans Pending Execution** | **0 / 17** (`0%`) |
-| **Current Execution Target** | **All LMS Remediation & Verification Plans Successfully Implemented** |
-| **Historical Milestone Snapshot** | Phases 0–9 LMS core complete (role routing, student portal, announcements, calendar, notification engine, containerization, optimistic mutations, blocking progress bars, and two-tier concurrent pipeline). |
+| **Total Plans** | **21 Plans** (17 core + 3 checkpoints + 1 deferred Knowledge Store plan) |
+| **Plans Completed** | **20 / 21** (`95.2%`) |
+| **Plans Deferred** | **1 / 21** (`4.8%`) — *Plan 13.5 Knowledge Store Implementation* |
+| **Plans In Progress** | **0 / 21** (`0%`) |
+| **Plans Planned / Incomplete** | **0 / 21** (`0%`) |
+| **Current Execution Target** | **Plan 13.5 deferred pending live AI wiring** |
+| **Historical Milestone Snapshot** | Phases 0–9 LMS core complete; Plan 13.5 deferred after Nov 2026 backend/schema groundwork; Plan 14 Docker removal & config overhaul complete. |
 
 ---
 
@@ -63,6 +64,11 @@ flowchart TD
 
     subgraph Phase 8: Concurrency & DevOps Optimization
         P13["13: Two-Tier Concurrent Pipeline & Guarded Edge Deployments<br/>(Parallel db_setup, deployed.json manifest, remote drift guardrails)"]
+        P135["13.5: Knowledge Store Implementation (DEFERRED)<br/>(Tree index, ontology graph, evaluator, dual-engine RAG)"]
+    end
+
+    subgraph Phase 10: System Configuration Overhaul
+        P14["14: System Overhaul — Remove Docker & Config SSOT<br/>(Concurrent dev, root .env, Pydantic Settings, CI/CD & CORS)"]
     end
 
     P00 -.-> P01
@@ -87,6 +93,10 @@ flowchart TD
     P11 --> P12
     P09 -.-> P13
     P00 -.-> P13
+    P13 -.-> P135
+    P13 --> P14
+    P09 -.-> P14
+    P14 -.-> P135
 ```
 
 ---
@@ -95,22 +105,27 @@ flowchart TD
 
 | Plan File | Scope & Title | Phase | Priority | Status | Progress | Verification Status | Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| [**`00-enum-tooltip-audit-tooling.md`**](./00-enum-tooltip-audit-tooling.md) | Developer Tooling, Enum Verification, Full-Stack Logging & Mock Data Purge | Phase 0 | `TOOLING` | ✅ Completed | `100%` | 🟢 Verified | Foundation: establishes `./logs/` streaming, Vite HMR, and `mockChat.ts` purge. |
-| [**`00.1-client-side-institute-geographic-search.md`**](./00.1-client-side-institute-geographic-search.md) | Client-Side Institute & Cascading Geographic Search | Phase 0 | `UX/PERF` | ✅ Completed | `100%` | 🟢 Verified | Replaces 5 round-trip RPCs with client cache & 780-district static hierarchy. |
-| [**`01-database-schema-alignment.md`**](./01-database-schema-alignment.md) | Database Schema Alignment, Portfolio Migration & `content_type` `'Text'` | Phase 1 | `CRITICAL` | ✅ Completed | `100%` | 🟢 Verified | Adds portfolio columns to `class_students`, adds `'Text'` to enum, relaxes validator. |
-| [**`02-instruction-type-enum-safety.md`**](./02-instruction-type-enum-safety.md) | Universal Database Enum Safety & Dynamic UI Mapping | Phase 1 | `CRITICAL` | ✅ Completed | `100%` | 🟢 Verified | Dynamic `Constants.public.Enums` dropdowns, multiselects, and `enumTooltips.ts`. |
-| [**`03-class-archiving-lifecycle.md`**](./03-class-archiving-lifecycle.md) | Class Archiving Lifecycle & State Standardization | Phase 2 | `HIGH` | ✅ Completed | `100%` | 🟢 Verified | Standardizes `isArchived` (client) and `is_archived` (database) across hooks and sidebar. |
-| [**`04-teacher-profile-preferences.md`**](./04-teacher-profile-preferences.md) | Teacher Profile & Teaching Preferences Persistence | Phase 2 | `LOW` | ✅ Completed | `100%` | 🟢 Verified | Binds settings modals to `user_metadata` and configurable `lateAttendanceWeight`. |
-| [**`05-student-roster-portfolio-persistence.md`**](./05-student-roster-portfolio-persistence.md) | Student Roster & Portfolio Persistence | Phase 2 | `CRITICAL` | ✅ Completed | `100%` | 🟢 Verified | Full CRUD for contact, parent, and accommodation fields in `studentService.ts`. |
-| [**`06-submissions-materials-preview.md`**](./06-submissions-materials-preview.md) | Submission Previews, Native 'Text' Uploads, Edit Mode Polish & State Hygiene | Phase 2 | `MEDIUM` | ✅ Completed | `100%` | 🟢 Verified | Polymorphic preview reader, native text turn-in, institute edit mode, report card state. |
-| [**`07-student-portal-architecture.md`**](./07-student-portal-architecture.md) | Dedicated Student Portal, Student RLS Overhaul & Role-Based Routing | Phase 3 | `ARCHITECTURAL` | ✅ Completed | `100%` | 🟢 Verified | Student RLS overhaul, role router in `App.tsx`, `StudentApp.tsx`, self-turn-in modal. |
-| [**`08-extended-lms-modules.md`**](./08-extended-lms-modules.md) | Extended LMS Modules: Announcements & Academic Calendar | Phase 4 | `FUTURE` | ✅ Completed | `100%` | 🟢 Verified | Class announcements schema & UI feed; interactive calendar aggregating `due_at`. |
-| [**`08.5-classroom-notifications-resend.md`**](./08.5-classroom-notifications-resend.md) | Universal Classroom Notifications, Resend Delivery Engine & Bounce Tracking | Phase 4 | `FUTURE` | ✅ Completed | `100%` | 🟢 Verified | Multi-event Resend batch engine, `public.notification_logs`, bounce alerts to teacher. |
-| [**`09-docker-containerization-observability.md`**](./09-docker-containerization-observability.md) | Docker Containerization, Logger Alignment & Infrastructure Observability | Phase 5 | `CRITICAL` | ✅ Completed | `100%` | 🟢 Verified | Remediates container startup crashes, binds `./logs` host volume in dev, injects `X-Request-ID`. |
-| [**`10-local-storage-ttl-revalidation.md`**](./10-local-storage-ttl-revalidation.md) | Multi-Component TTL & Granular Database Revalidation Engine | Phase 6 | `HIGH` | ✅ Completed | `100%` | 🟢 Verified | Decouples TTL & modified_at, granular component stale list RPC, student role support. |
-| [**`11-optimistic-student-invite.md`**](./11-optimistic-student-invite.md) | Optimistic Student Roster Enrolment & Background Invitation Flow | Phase 7 | `HIGH` | ✅ Completed | `100%` | 🟢 Verified | Instant roster card injection, loading animation overlay, non-blocking background promise. |
-| [**`12-optimistic-mutations-and-blocking-progress.md`**](./12-optimistic-mutations-and-blocking-progress.md) | Frontend-Wide Optimistic Mutations & Blocking Progress Indicators | Phase 7 | `HIGH` | ✅ Completed | `100%` | 🟢 Verified | Optimistic attendance, announcements, rubric grading, class ops & blocking upload/auth progress bars. |
-| [**`13-concurrent-pipeline-guarded-edge-deployments.md`**](./13-concurrent-pipeline-guarded-edge-deployments.md) | Two-Tier Concurrent Pipeline & Guarded Edge Functions Deployment | Phase 8 | `DEVOPS/PERF` | ✅ Completed | `100%` | 🟢 Verified | Two-tier concurrent db_setup (21s), deployed.json manifest tracking, remote drift guardrails. |
+| [**`00-enum-tooltip-audit-tooling.md`**](./00-enum-tooltip-audit-tooling.md) | Developer Tooling, Enum Verification, Full-Stack Logging & Mock Data Purge | Phase 0 | `TOOLING` | 🟢 **COMPLETED** | `5/5` (`100%`) | 🟢 Verified | Foundation: establishes `./logs/` streaming, Vite HMR, and `mockChat.ts` purge. |
+| [**`00.1-client-side-institute-geographic-search.md`**](./00.1-client-side-institute-geographic-search.md) | Client-Side Institute & Cascading Geographic Search | Phase 0 | `UX/PERF` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Replaces 5 round-trip RPCs with client cache & 780-district static hierarchy. |
+| [**`01-database-schema-alignment.md`**](./01-database-schema-alignment.md) | Database Schema Alignment, Portfolio Migration & `content_type` `'Text'` | Phase 1 | `CRITICAL` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Adds portfolio columns to `class_students`, adds `'Text'` to enum, relaxes validator. |
+| [**`02-instruction-type-enum-safety.md`**](./02-instruction-type-enum-safety.md) | Universal Database Enum Safety & Dynamic UI Mapping | Phase 1 | `CRITICAL` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Dynamic `Constants.public.Enums` dropdowns, multiselects, and `enumTooltips.ts`. |
+| [**`02.x-checkpoint-1.md`**](./02.x-checkpoint-1.md) | Post-Implementation Verification Report (Plans 00–02) | Phase 1 | `AUDIT` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | All automated and manual checks passed (2026-09-15). |
+| [**`03-class-archiving-lifecycle.md`**](./03-class-archiving-lifecycle.md) | Class Archiving Lifecycle & State Standardization | Phase 2 | `HIGH` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Standardizes `isArchived` (client) and `is_archived` (database) across hooks and sidebar. |
+| [**`04-teacher-profile-preferences.md`**](./04-teacher-profile-preferences.md) | Teacher Profile & Teaching Preferences Persistence | Phase 2 | `LOW` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Binds settings modals to `user_metadata` and configurable `lateAttendanceWeight`. |
+| [**`05-student-roster-portfolio-persistence.md`**](./05-student-roster-portfolio-persistence.md) | Student Roster & Portfolio Persistence | Phase 2 | `CRITICAL` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Full CRUD for contact, parent, and accommodation fields in `studentService.ts`. |
+| [**`06-submissions-materials-preview.md`**](./06-submissions-materials-preview.md) | Submission Previews, Native 'Text' Uploads, Edit Mode Polish & State Hygiene | Phase 2 | `MEDIUM` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Polymorphic preview reader, native text turn-in, institute edit mode, report card state. |
+| [**`06.x-checkpoint-2.md`**](./06.x-checkpoint-2.md) | Post-Implementation Verification Report (Plans 03–06) | Phase 2 | `AUDIT` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Phase 2 checkpoint passed (2026-09-16). |
+| [**`07-student-portal-architecture.md`**](./07-student-portal-architecture.md) | Dedicated Student Portal, Student RLS Overhaul & Role-Based Routing | Phase 3 | `ARCHITECTURAL` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Student RLS overhaul, role router in `App.tsx`, `StudentApp.tsx`, self-turn-in modal. |
+| [**`08-extended-lms-modules.md`**](./08-extended-lms-modules.md) | Extended LMS Modules: Announcements & Academic Calendar | Phase 4 | `FUTURE` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Class announcements schema & UI feed; interactive calendar aggregating `due_at`. |
+| [**`08.5-classroom-notifications-resend.md`**](./08.5-classroom-notifications-resend.md) | Universal Classroom Notifications, Resend Delivery Engine & Bounce Tracking | Phase 4 | `FUTURE` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Multi-event Resend batch engine, `public.notification_logs`, bounce alerts to teacher. |
+| [**`08.x-checkpoint-3.md`**](./08.x-checkpoint-3.md) | Post-Implementation Verification Report (Final Checkpoint) | Phase 4 | `AUDIT` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Final remediation checkpoint passed (2026-09-16). |
+| [**`09-docker-containerization-observability.md`**](./09-docker-containerization-observability.md) | Docker Containerization, Logger Alignment & Infrastructure Observability | Phase 5 | `CRITICAL` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Historical; superseded by Plan 14 (Docker scaffolding removed). |
+| [**`10-local-storage-ttl-revalidation.md`**](./10-local-storage-ttl-revalidation.md) | Multi-Component TTL & Granular Database Revalidation Engine | Phase 6 | `HIGH` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Decouples TTL & modified_at, granular component stale list RPC, student role support. |
+| [**`11-optimistic-student-invite.md`**](./11-optimistic-student-invite.md) | Optimistic Student Roster Enrolment & Background Invitation Flow | Phase 7 | `HIGH` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Instant roster card injection, loading animation overlay, non-blocking background promise. |
+| [**`12-optimistic-mutations-and-blocking-progress.md`**](./12-optimistic-mutations-and-blocking-progress.md) | Frontend-Wide Optimistic Mutations & Blocking Progress Indicators | Phase 7 | `HIGH` | 🟢 **COMPLETED** | `3/3` (`100%`) | 🟢 Verified | Optimistic attendance, announcements, rubric grading, class ops & blocking upload/auth progress bars. |
+| [**`13-concurrent-pipeline-guarded-edge-deployments.md`**](./13-concurrent-pipeline-guarded-edge-deployments.md) | Two-Tier Concurrent Pipeline & Guarded Edge Functions Deployment | Phase 8 | `DEVOPS/PERF` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Two-tier concurrent db_setup (21s), deployed.json manifest tracking, remote drift guardrails. |
+| [**`13.5-knowledge-store-implementation.md`**](./13.5-knowledge-store-implementation.md) | Knowledge Store Implementation & Verification (relocated from `docs/knowledge_store/`) | Phase 8 | `AI/RAG` | ⚫ **DEFERRED** | `17/23` (`73.9%`) | ⚫ Deferred | Created 2026-11-07; deferred pending Plan 14 & live AI wiring. |
+| [**`14-system-overhaul-remove-docker.md`**](./14-system-overhaul-remove-docker.md) | System Configuration Overhaul (Remove Docker, Root `.env` SSOT, CI/CD & CORS) | Phase 10 | `INFRA` | 🟢 **COMPLETED** | `9/9` (`100%`) | 🟢 Verified | Phases 1–6 and all follow-ups complete; 11 Edge Functions synced via `--use-api`. |
 
 ---
 
@@ -147,20 +162,24 @@ flowchart TD
 - [x] **Plan 11**: Optimistic Student Roster Enrolment & Background Invitation Flow (instant card insert, non-blocking invitation dispatch, visual pending badges).
 - [x] **Plan 12**: Frontend-Wide Optimistic Mutations & Blocking Progress Indicators (optimistic attendance, rubric grading, class operations, announcements, and blocking upload/auth progress bars).
 
-### Phase 8: Concurrency & DevOps Optimization
+### Phase 8: Concurrency, DevOps & Deferred AI Implementation
 - [x] **Plan 13**: Two-Tier Concurrent Pipeline & Guarded Edge Functions Deployment (parallelized post-migration workers in `db_setup.py`, tracked manifest `deployed.json`, out-of-band remote drift protection, and bounded function deployment concurrency).
+- [ ] **Plan 13.5 (⚫ Deferred)**: Knowledge Store Implementation & Verification ([`13.5-knowledge-store-implementation.md`](./13.5-knowledge-store-implementation.md)). Phases 1–4 SQL schema and backend services implemented; CD release, DB triggers, frontend AI wiring, and SSE streaming deferred.
 
 ### Phase 9: Comprehensive End-to-End System Verification
-- [x] **E2E Testing Suite**: Comprehensive End-to-End Local Testing Review & AI Verification Roadmap ([`../tests/plan-e2e-testing.md`](../tests/plan-e2e-testing.md)). Full verification of multi-role authentication, class lifecycle, roster, materials, submissions, manual grading, attendance, template creation, calendar sync, and audit logs. Defines technical prerequisites for remaining AI/LLM test suites.
+- [x] **E2E Testing Matrix**: Persistent local E2E verification matrix ([`../tests/plan-e2e-testing.md`](../tests/plan-e2e-testing.md)). Full verification of multi-role authentication, class lifecycle, roster, materials, submissions, manual grading, attendance, template creation, calendar sync, and audit logs.
+
+### Phase 10: System Configuration Overhaul
+- [x] **Plan 14**: Remove Docker scaffolding, align local ports (`:3000`/`:3001`) with `make dev` (`pnpx concurrently`), prune redundant scripts/`Makefile` targets, consolidate root `.env` with `backend/src/lib/config.py`, trim `supabase/config.toml`, harden CI/CD & CORS, align docs, delete duplicate `.env` files, patch remaining `8000`→`3001` fallbacks, and reconcile all 11 Edge Functions via `--use-api`.
 
 ---
 
 ## Status Legend & Tracking Conventions
 
-- ⏳ **Pending**: Design approved, awaiting scheduled execution.
-- 🚧 **In Progress**: Code changes actively being implemented.
-- 🔍 **In Review / Verification**: Code written; undergoing automated linting (`pnpm run build`, `basedpyright`), test suites, and manual verification.
-- ✅ **Completed**: Implemented, verified, and documented with updated module `code.md` files.
+- 🔴 **INCOMPLETE / PLANNED**: Design drafted or approved, awaiting execution.
+- 🟡 **IN PROGRESS**: Code changes actively being implemented or verified.
+- ⚫ **DEFERRED**: Left off intentionally to be returned to after other tasks are completed.
+- 🟢 **COMPLETED**: Implemented, verified, and documented with updated module `code.md` files.
 
 ---
 

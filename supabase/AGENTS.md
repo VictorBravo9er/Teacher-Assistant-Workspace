@@ -10,9 +10,9 @@ Subsystem layout:
 - Deployment Manifest: `supabase/functions/deployed.json` (version-controlled content hashes, remote versions & timestamps)
 
 ## 1. Tooling & Verification
-- **Migrations & Schemas**: Setup or reset database via `make db-setup` / `make db-reset` (using `scripts/db_setup.py` with Two-Tier concurrency). Check status via `make migrate-status` and apply incremental SQL migrations via `make migrate` (or `python scripts/migrate.py`, which uses official Supabase CLI `db push`). Dump schema DDL (`schema.<name>.sql` in `supabase/schemas/`) via `make db-dump-schema` (concurrently by default) and table fixtures to `supabase/seed.sql` via `make db-dump-data` (or both via `make db-dump` / `scripts/db_dump.py`).
+- **Migrations & Schemas**: Apply incremental SQL migrations via `pnpx supabase db push --remote` (check status via `pnpx supabase migration list --remote`, reset remote via `pnpx supabase db reset --remote`). Dump schema DDL (`schema.<name>.sql` in `supabase/schemas/`) and table fixtures (`supabase/seed.sql`) via `make db-dump` (`scripts/db_dump.py`).
 - **Contract Synchronization**: After modifying database schema or migrations, regenerate TypeScript and Python contracts concurrently via `make types` (or `python scripts/_generate_types.py`). Never edit `frontend/src/types/db.ts` or `backend/src/types/db.py` directly.
-- **Edge Functions**: Deploy functions incrementally with remote-drift protection and bounded concurrency via `make deploy-functions` (or `python scripts/deploy_edge_functions.py`), and audit deployment status via `make deploy-functions-status` (or `python scripts/deploy_edge_functions.py --status`). State is tracked in `supabase/functions/deployed.json`.
+- **Edge Functions**: Deploy functions incrementally with server-side bundling (`--use-api`, no Docker), remote-drift protection, and bounded concurrency via `make deploy-functions` (or `python scripts/deploy_edge_functions.py --use-api`), and audit deployment status via `make deploy-functions-status` (or `python scripts/deploy_edge_functions.py --status`). State is tracked in `supabase/functions/deployed.json`.
 
 ## 2. Database & DDL Invariants
 1. **Row Level Security**: Enable RLS on every table with explicit, scoped `SELECT`, `INSERT`, `UPDATE`, and `DELETE` policies.

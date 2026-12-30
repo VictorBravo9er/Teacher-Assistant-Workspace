@@ -4,7 +4,7 @@ Usage (from backend/):
   uv run python notebooks/knowledge_base_demo.py
   uv run python notebooks/knowledge_base_demo.py --mode in_memory_real_llm
   uv run python notebooks/knowledge_base_demo.py --mode live
-  uv run python notebooks/knowledge_base_demo.py --mode live --base-url http://localhost:8090
+  uv run python notebooks/knowledge_base_demo.py --mode live --base-url http://localhost:3001
 """
 
 # %% [1] Setup & Imports
@@ -38,7 +38,7 @@ def _parse_args() -> argparse.Namespace:
     _ = parser.add_argument(
         "--base-url",
         default=None,
-        help="Optional running FastAPI server URL (e.g., http://localhost:8090) in live mode.",
+        help="Optional running FastAPI server URL (e.g., http://localhost:3001) in live mode.",
     )
     return parser.parse_args()
 

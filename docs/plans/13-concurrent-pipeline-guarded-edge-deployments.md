@@ -1,6 +1,13 @@
 # Plan 13: Two-Tier Concurrent Pipeline & Guarded Edge Functions Deployment
 
-> **Status**: ✅ **COMPLETED** (Verified via `make check`, `python scripts/deploy_edge_functions.py --status`, and `uv run --project backend python scripts/db_setup.py`)
+> **Status:** 🟢 **COMPLETED** (Verified via `make check`, `python scripts/deploy_edge_functions.py --status`, and `uv run --project backend python scripts/db_setup.py`)
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Parallelize post-migration operations using the two-tier concurrency model in `db_setup.py`.
+- [x] Move Edge Function deployment tracking into version-controlled `supabase/functions/deployed.json`.
+- [x] Implement remote-drift guardrails in `scripts/deploy_edge_functions.py`.
+- [x] Verify via `make check`, `python scripts/deploy_edge_functions.py --status`, and `db_setup.py`.
 
 ---
 

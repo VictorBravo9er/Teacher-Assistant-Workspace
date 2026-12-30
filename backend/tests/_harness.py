@@ -40,8 +40,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-# Load backend/.env if present without exposing values
-_ = load_dotenv(BACKEND_DIR / ".env", override=False)
+# Load repository root .env if present without exposing values
 _ = load_dotenv(REPO_ROOT / ".env", override=False)
 
 TestMode = Literal["offline", "live", "auto"]
@@ -855,6 +854,12 @@ async def offline_runtime(
     with ExitStack() as stack:
         if env_patch:
             stack.enter_context(patch.dict(os.environ, env_patch, clear=False))
+            if "OPENROUTER_API_KEY" in env_patch:
+                from src.lib.config import settings
+
+                stack.enter_context(
+                    patch.object(settings, "openrouter_api_key", env_patch["OPENROUTER_API_KEY"])
+                )
 
         # Patch DB pool lifecycle & query functions everywhere they were imported
         for mod in (

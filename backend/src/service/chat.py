@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import os
 import re
 from typing import Any, cast
 
 from langchain_core.messages import BaseMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
+from src.lib.config import settings
 from src.lib.db import fetch_all, fetch_one
 from src.lib.formatter import (
     format_analysis_config_context,
@@ -135,7 +135,7 @@ class ChatService:
             len(payload.students),
         )
 
-        api_key_str = os.environ.get("OPENROUTER_API_KEY", "")
+        api_key_str = settings.openrouter_api_key
         if not api_key_str:
             chat_logger.error("Missing OPENROUTER_API_KEY environment variable")
             raise ValueError("OPENROUTER_API_KEY environment variable is empty.")

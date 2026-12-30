@@ -43,9 +43,7 @@ def generate_typescript_types(
 
     target_flags = _normalize_target_flags(target)
     cmd_ts = [
-        "npx",
-        "-y",
-        "--quiet",
+        "pnpx",
         "supabase",
         "gen",
         "types",
@@ -93,9 +91,7 @@ def generate_python_types(
 
     target_flags = _normalize_target_flags(target)
     cmd_py = [
-        "npx",
-        "-y",
-        "--quiet",
+        "pnpx",
         "supabase",
         "gen",
         "types",

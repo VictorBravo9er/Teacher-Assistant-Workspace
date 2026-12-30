@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
     warnings.push(...persistWarnings);
 
     // 5. Dispatch analysis request to FastAPI backend (with real page_count & class_id)
-    const backendBaseUrl = Deno.env.get("BACKEND_API_URL") || "http://127.0.0.1:8000";
+    const backendBaseUrl = Deno.env.get("BACKEND_API_URL") || "http://127.0.0.1:3001";
     const analyzeEndpoint = `${backendBaseUrl}/api/materials/analyze`;
 
     let backendResponse: unknown = null;

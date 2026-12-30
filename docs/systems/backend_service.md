@@ -8,9 +8,7 @@ The **Backend Service Subsystem** is an asynchronous Python 3.13 application pow
 
 ```
 backend/
-├── Dockerfile                  # Production multi-stage rootless container definition
 ├── pyproject.toml              # Dependencies managed via uv (Python 3.13, FastAPI, LangChain)
-├── entrypoint.sh               # Container startup script verifying environment parameters
 └── src/
     ├── main.py                 # FastAPI application factory, lifespan connection pool, CORS, router mounting
     ├── server/
@@ -22,6 +20,7 @@ backend/
     │   ├── ontology.py         # OntologyService managing OKF v0.2 graph nodes, recursive CTE traversals, and misconception reviews
     │   └── tree_indexer.py     # TreeIndexerService for PageIndex-inspired hierarchical JSONB outline & summary trees
     ├── lib/
+    │   ├── config.py           # Pydantic Settings SSOT loaded from repository root .env
     │   ├── db.py               # Asynchronous PostgreSQL connection pool (psycopg_pool.AsyncConnectionPool) with lifespan management
     │   ├── formatter.py        # String and context serializers for prompts
     │   ├── llm.py              # OpenRouter ChatOpenAI client factory and JSON parser
@@ -214,7 +213,7 @@ To optimize prompt token density and maximize LLM comprehension:
 
 ## 5. LangGraph State Persistence & Memory Architecture
 
-Checkpoint tables are provisioned in the isolated `langgraph` schema via `scripts/_setup_langchain_postgres.py` (`make db-setup` / `make db-reset`):
+Checkpoint tables reside in the isolated `langgraph` schema (dumped in `supabase/schemas/schema.langgraph.sql` and managed by `supabase/migrations/`):
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'linear'}}}%%

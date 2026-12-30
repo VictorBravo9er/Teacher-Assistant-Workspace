@@ -1,6 +1,13 @@
 # Plan 01: Database Schema Alignment & Portfolio Migration
 
-> **Status**: ✅ **COMPLETED** (Verified via migration 001 execution on Postgres, `scripts/_generate_types.py`, `npm run build`, and `uv run poe lint`)
+> **Status:** 🟢 **COMPLETED** (Verified via migration 001 execution on Postgres, `scripts/_generate_types.py`, `npm run build`, and `uv run poe lint`)
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Add student portfolio columns to `public.class_students` via SQL migration.
+- [x] Add `'Text'` value to `content_type` enum and relax validator constraints.
+- [x] Apply migration 001 to PostgreSQL and regenerate DB contracts via `scripts/_generate_types.py`.
+- [x] Verify with `npm run build` and `uv run poe lint`.
 
 ## 1. Problem Statement & Context
 In the teacher-facing LMS, [`StudentDetailModal.tsx`](../../frontend/src/features/students/StudentDetailModal.tsx) presents a rich student profile editor featuring:

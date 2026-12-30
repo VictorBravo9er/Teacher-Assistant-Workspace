@@ -9,9 +9,9 @@ Welcome to the Didactiq platform documentation repository. This directory houses
 | Section | Description | Key Documents |
 | :--- | :--- | :--- |
 | [**`systems/`**](./systems/README.md) | **System Architecture & Workflows**<br>Comprehensive technical macro-dossier covering backend services, frontend architecture, database & storage, AI evaluation pipelines, edge functions, and deployment topology. | • [`database_and_storage.md`](./systems/database_and_storage.md)<br>• [`ai_and_ontology_subsystem.md`](./systems/ai_and_ontology_subsystem.md)<br>• [`backend_service.md`](./systems/backend_service.md)<br>• [`frontend_architecture.md`](./systems/frontend_architecture.md)<br>• [`edge_functions.md`](./systems/edge_functions.md)<br>• [`workflows/`](./systems/workflows/README.md) |
-| [**`plans/`**](./plans/README.md) | **Implementation & Verification Plans**<br>Detailed step-by-step engineering plans, checkpoints, and verification audits for completed features and platform milestones. | • [`01-database-schema-alignment.md`](./plans/01-database-schema-alignment.md)<br>• [`07-student-portal-architecture.md`](./plans/07-student-portal-architecture.md)<br>• [`08-extended-lms-modules.md`](./plans/08-extended-lms-modules.md)<br>• [`08.5-classroom-notifications-resend.md`](./plans/08.5-classroom-notifications-resend.md)<br>• [`10-local-storage-ttl-revalidation.md`](./plans/10-local-storage-ttl-revalidation.md) |
-| [**`knowledge_store/`**](./knowledge_store/README.md) | **Knowledge Store & RAG Architecture**<br>Design specifications for curriculum tree indexing, student submission stores, ontological concept mastery, and RAG copilot retrieval pipelines. | • [`materials_store.md`](./knowledge_store/materials_store.md)<br>• [`submissions_store.md`](./knowledge_store/submissions_store.md)<br>• [`retrieval_and_rag.md`](./knowledge_store/retrieval_and_rag.md)<br>• [`implementation_roadmap.md`](./knowledge_store/implementation_roadmap.md) |
-| [**`tests/`**](./tests/README.md) | **Test Suites & Verification Matrices**<br>End-to-end multi-role test execution logs, database state verification evidence, and prerequisites for deferred AI integration suites. | • [`README.md`](./tests/README.md)<br>• [`plan-e2e-testing.md`](./tests/plan-e2e-testing.md) |
+| [**`plans/`**](./plans/README.md) | **Implementation & Verification Plans**<br>Detailed step-by-step engineering plans, checkpoints, and verification audits for completed, deferred, and in-progress milestones. | • [`01-database-schema-alignment.md`](./plans/01-database-schema-alignment.md)<br>• [`07-student-portal-architecture.md`](./plans/07-student-portal-architecture.md)<br>• [`08-extended-lms-modules.md`](./plans/08-extended-lms-modules.md)<br>• [`08.5-classroom-notifications-resend.md`](./plans/08.5-classroom-notifications-resend.md)<br>• [`10-local-storage-ttl-revalidation.md`](./plans/10-local-storage-ttl-revalidation.md)<br>• [`13.5-knowledge-store-implementation.md`](./plans/13.5-knowledge-store-implementation.md)<br>• [`14-system-overhaul-remove-docker.md`](./plans/14-system-overhaul-remove-docker.md) |
+| [**`knowledge_store/`**](./knowledge_store/README.md) | **Knowledge Store & RAG Architecture**<br>Design specifications for curriculum tree indexing, student submission stores, ontological concept mastery, and RAG copilot retrieval pipelines. | • [`materials_store.md`](./knowledge_store/materials_store.md)<br>• [`submissions_store.md`](./knowledge_store/submissions_store.md)<br>• [`retrieval_and_rag.md`](./knowledge_store/retrieval_and_rag.md) |
+| [**`tests/`**](./tests/README.md) | **Test Suites & Verification Matrices**<br>Persistent end-to-end multi-role test matrices, database state verification evidence, and deferred integration test prerequisites. | • [`README.md`](./tests/README.md)<br>• [`plan-e2e-testing.md`](./tests/plan-e2e-testing.md) |
 | [**`lms-ui-component-architecture.drawio`**](./lms-ui-component-architecture.drawio) | **UI Architecture Diagram**<br>Visual component hierarchy and interface flow diagram. | Open with Draw.io / Diagrams.net |
 
 ---
@@ -27,17 +27,10 @@ The workspace includes a root [`Makefile`](../Makefile) to streamline quality ga
 | **`make lint-frontend`** | Verify TypeScript types & contracts | `cd frontend && pnpm run lint` |
 | **`make build-frontend`** | Compile production Vite bundle | `cd frontend && pnpm run build` |
 | **`make lint-docs`** | Audit 100% `code.md` micro-doc coverage | `python scripts/verify_doc_coverage.py all` |
-| **`make db-setup`** | Initialize database (safe, applies migrations & types) | `uv run --project backend python scripts/db_setup.py` |
-| **`make db-reset`** | Full destructive teardown, re-migration & setup | `uv run --project backend python scripts/db_setup.py --reset` |
-| **`make db-dump-schema`** | Dump DDL schemas (`schema.<name>.sql` in `supabase/schemas/`) | `python scripts/db_dump.py --schema-only` |
-| **`make db-dump-data`** | Dump table data for all schemas into `supabase/seed.sql` | `python scripts/db_dump.py --data-only` |
 | **`make db-dump`** | Dump both schemas and table data | `python scripts/db_dump.py --both` |
-| **`make migrate-status`** | View applied vs. pending SQL migrations | `python scripts/migrate.py --status` |
-| **`make migrate`** | Apply migrations via Supabase CLI | `python scripts/migrate.py` |
 | **`make types`** | Regenerate TS & Python DB contracts | `python scripts/_generate_types.py` |
-| **`make deploy-functions`** | Deploy modified Supabase Edge Functions | `python scripts/deploy_edge_functions.py` |
+| **`make deploy-functions`** | Deploy modified Supabase Edge Functions (no Docker) | `python scripts/deploy_edge_functions.py --use-api` |
 | **`make deploy-functions-status`** | Audit status & remote drift of Edge Functions | `python scripts/deploy_edge_functions.py --status` |
+| **`make dev`** | Start backend (`:3001`) and frontend (`:3000`) concurrently | `pnpx concurrently -n backend,frontend -c blue,green "make dev-backend" "make dev-frontend"` |
 | **`make dev-backend`** | Start FastAPI backend server | `cd backend && uv run poe run-dev` |
 | **`make dev-frontend`** | Start Vite frontend dev server | `cd frontend && pnpm run dev` |
-| **`make docker-dev`** | Boot rootless multi-container dev stack | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build` |
-| **`make docker-prod`** | Boot background production stack | `docker compose up --build -d` |

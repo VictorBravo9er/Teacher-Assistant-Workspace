@@ -32,7 +32,7 @@ dev = [
 ]
 
 [tool.poe.tasks]
-run-dev = "uvicorn src.main:app --reload --host 0.0.0.0 --port 8000"
+run-dev = "uvicorn src.main:app --reload --host 0.0.0.0 --port 3001"
 lint = { shell = "ruff check . && basedpyright --level error && python ../scripts/verify_doc_coverage.py backend" }
 format = "ruff format ."
 test = "pytest"

@@ -95,7 +95,7 @@ flowchart TB
 
 ## 3. Subsystem Architecture Map
 
-The Knowledge Store is organized across 4 detailed design documents:
+The Knowledge Store is organized across 3 design documents (plus its implementation plan in `docs/plans/`):
 
 1. **[`materials_store.md`](./materials_store.md)**:
    - File normalization & multi-modal parsing (`markitdown` + Edge Functions).
@@ -111,7 +111,7 @@ The Knowledge Store is organized across 4 detailed design documents:
    - Dual-Engine Retrieval Algorithm (Reasoning-based tree traversal + Recursive graph expansion).
    - Context packaging and token density optimizations for `/api/chat`.
    - Interactive visualizer widget generation (heatmaps, distributions, rankings).
-4. **[`implementation_roadmap.md`](./implementation_roadmap.md)**:
+4. **[`13.5-knowledge-store-implementation.md`](../plans/13.5-knowledge-store-implementation.md)** *(Implementation Plan — ⚫ Deferred)*:
    - Incremental execution phases for tree indexing, graph ontology, and prompt assembly.
    - Database schema DDL additions and SQL trigger definitions.
    - Backend FastAPI endpoints and Deno Edge Function implementations.

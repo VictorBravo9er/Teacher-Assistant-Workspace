@@ -2,18 +2,26 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Python Debugger: Current File - system python",
+      "name": "Python Debugger: Current File (backend .venv)",
       "type": "debugpy",
       "request": "launch",
       "program": "${file}",
       "console": "integratedTerminal",
-      "python": "/usr/bin/python"
+      "python": "${workspaceFolder}/backend/.venv/bin/python"
     },
     {
-      "name": "pnpm install && pnpm run dev",
+      "name": "Frontend Dev (pnpm run dev)",
       "type": "node-terminal",
       "request": "launch",
-      "command": "pnpm install && pnpm run dev"
+      "cwd": "${workspaceFolder}/frontend",
+      "command": "pnpm run dev"
+    },
+    {
+      "name": "Full Dev Stack (make dev)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "make dev"
     }
   ]
 }

@@ -1,9 +1,9 @@
 import json
-import os
 from typing import cast
 
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
+from src.lib.config import settings
 from src.lib.logger import llm_logger
 
 
@@ -11,9 +11,9 @@ def get_openrouter_llm(model: str, api_key: str) -> ChatOpenAI:
     """Instantiate and return the LangChain OpenRouter-backed ChatOpenAI client."""
     llm_logger.debug("Configuring OpenRouter LLM client: model=%s", model)
     extra_headers: dict[str, str] = {
-        "X-Title": os.getenv("OPENROUTER_TITLE", "Didactiq"),
+        "X-Title": settings.openrouter_title,
     }
-    site_url = os.getenv("OPENROUTER_HTTP_REFERER") or os.getenv("APP_URL")
+    site_url = settings.openrouter_http_referer or settings.app_url
     if site_url:
         extra_headers["HTTP-Referer"] = site_url
 

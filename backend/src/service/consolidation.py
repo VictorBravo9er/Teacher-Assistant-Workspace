@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import Any
 import uuid
 
+from src.lib.config import settings
 from src.lib.db import execute, fetch_all, fetch_one
 from src.lib.llm import get_openrouter_llm, parse_llm_response
 from src.lib.logger import eval_logger, measure_async
@@ -99,7 +99,7 @@ class ConsolidationService:
     ) -> list[OntologyMisconception]:
         """Synthesize cross-submission error patterns into proposed misconceptions."""
         eval_logger.info("Executing autonomous Misconception Dreaming cycle")
-        api_key_str = os.environ.get("OPENROUTER_API_KEY", "")
+        api_key_str = settings.openrouter_api_key
         if not api_key_str:
             eval_logger.warning("OPENROUTER_API_KEY missing, skipping Misconception Dreaming")
             return []

@@ -24,7 +24,7 @@ from typing_extensions import Annotated, TypedDict
 
 
 def setup_backend_env() -> Path:
-    """Add ``backend/`` to ``sys.path`` and load ``.env`` files quietly."""
+    """Add ``backend/`` to ``sys.path`` and load root ``.env`` quietly."""
     cwd = Path.cwd()
     backend_dir = next(
         (
@@ -37,7 +37,6 @@ def setup_backend_env() -> Path:
     if str(backend_dir) not in sys.path:
         sys.path.insert(0, str(backend_dir))
 
-    _ = load_dotenv(backend_dir / ".env", override=False)
     _ = load_dotenv(backend_dir.parent / ".env", override=False)
     return backend_dir
 

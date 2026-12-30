@@ -1,7 +1,13 @@
 # Plan 04: Teacher Profile & Teaching Preferences Persistence
 
 > **Priority**: `LOW` (Cosmetic & Settings Polish)  
-> **Status**: ✅ **COMPLETED** (Bound Profile and Preferences modals to Supabase `user_metadata` via `AuthContext.updateUserMetadata`, wired configurable `lateAttendanceWeight`, and verified with `npm run build`, `npm run lint`, and `uv run poe lint`)
+> **Status:** 🟢 **COMPLETED** (Bound Profile and Preferences modals to Supabase `user_metadata` via `AuthContext.updateUserMetadata`, wired configurable `lateAttendanceWeight`, and verified with `npm run build`, `npm run lint`, and `uv run poe lint`)
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Bind Profile and Preferences modals (`AccountModals.tsx`) to Supabase `user_metadata` via `AuthContext.updateUserMetadata`.
+- [x] Wire configurable `lateAttendanceWeight` into attendance calculation logic.
+- [x] Verify with `npm run build`, `npm run lint`, and `uv run poe lint`.
 
 ## 1. Problem Statement & Root Cause
 In [`frontend/src/features/account/AccountModals.tsx`](../../frontend/src/features/account/AccountModals.tsx), the account profile and teaching preferences dialogs are completely detached from authentication state:

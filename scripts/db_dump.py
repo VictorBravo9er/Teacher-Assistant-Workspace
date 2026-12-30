@@ -41,7 +41,7 @@ def _prepend_banner(file_path: Path, mode: str, schemas: str) -> None:
         kind_label = (
             "Table Data Fixtures" if mode == "data" else f"DDL Schema ({schemas})"
         )
-        cmd_hint = "make db-dump-data" if mode == "data" else "make db-dump-schema"
+        cmd_hint = "make db-dump"
         banner = (
             "-- -------------------------------------------------------------\n"
             "-- AUTO-GENERATED FILE — DO NOT EDIT MANUALLY\n"
@@ -69,7 +69,7 @@ class _DBDumpArgs(argparse.Namespace):
     file: Path | None = None
     db_url: str | None = None
     local: bool = False
-    linked: bool = False
+    remote: bool = False
     use_copy: bool = False
     keep_comments: bool = False
     dry_run: bool = False
@@ -82,7 +82,7 @@ def _run_supabase_dump(
     schemas: str = DEFAULT_SCHEMAS,
     db_url: str | None = None,
     local: bool = False,
-    linked: bool = False,
+    remote: bool = False,
     use_copy: bool = False,
     keep_comments: bool = False,
     dry_run: bool = False,
@@ -91,14 +91,14 @@ def _run_supabase_dump(
     """Internal helper to execute `supabase db dump`."""
     root_dir = Path(__file__).resolve().parent.parent
 
-    cmd: list[str] = ["npx", "-y", "--quiet", "supabase", "db", "dump"]
+    cmd: list[str] = ["pnpx", "supabase", "db", "dump"]
 
     if local:
         cmd.append("--local")
         target_label = "local container"
-    elif linked:
+    elif remote:
         cmd.append("--remote")
-        target_label = "linked project"
+        target_label = "remote project"
     elif db_url:
         cmd.append(f"--remote={db_url}")
         target_label = "configured database"
@@ -165,7 +165,7 @@ def dump_schemas(
     schemas: str = DEFAULT_SCHEMAS,
     file_override: Path | None = None,
     local: bool = False,
-    linked: bool = False,
+    remote: bool = False,
     keep_comments: bool = False,
     dry_run: bool = False,
     quiet: bool = False,
@@ -199,7 +199,7 @@ def dump_schemas(
             schemas=s,
             db_url=db_url,
             local=local,
-            linked=linked,
+            remote=remote,
             keep_comments=keep_comments,
             dry_run=dry_run,
             quiet=quiet,
@@ -252,7 +252,7 @@ def dump_data(
     output_file: Path | None = None,
     schemas: str = DEFAULT_SCHEMAS,
     local: bool = False,
-    linked: bool = False,
+    remote: bool = False,
     use_copy: bool = False,
     keep_comments: bool = False,
     dry_run: bool = False,
@@ -270,7 +270,7 @@ def dump_data(
         schemas=schemas,
         db_url=db_url,
         local=local,
-        linked=linked,
+        remote=remote,
         use_copy=use_copy,
         keep_comments=keep_comments,
         dry_run=dry_run,
@@ -339,9 +339,9 @@ def main() -> None:
         help="Dump from local running Supabase container instead of remote URL.",
     )
     _ = parser.add_argument(
-        "--linked",
+        "--remote",
         action="store_true",
-        help="Dump from linked Supabase project.",
+        help="Dump from linked remote Supabase project.",
     )
     _ = parser.add_argument(
         "--use-copy",
@@ -378,7 +378,7 @@ def main() -> None:
             schemas=args.schema,
             file_override=args.file,
             local=args.local,
-            linked=args.linked,
+            remote=args.remote,
             keep_comments=args.keep_comments,
             dry_run=args.dry_run,
             parallel=args.parallel,
@@ -391,7 +391,7 @@ def main() -> None:
             output_file=args.file,
             schemas=args.schema,
             local=args.local,
-            linked=args.linked,
+            remote=args.remote,
             use_copy=args.use_copy,
             keep_comments=args.keep_comments,
             dry_run=args.dry_run,
@@ -405,7 +405,7 @@ def main() -> None:
                 output_file=args.file,
                 schemas=args.schema,
                 local=args.local,
-                linked=args.linked,
+                remote=args.remote,
                 use_copy=args.use_copy,
                 keep_comments=args.keep_comments,
                 dry_run=args.dry_run,
@@ -417,7 +417,7 @@ def main() -> None:
                 schemas=args.schema,
                 file_override=args.file,
                 local=args.local,
-                linked=args.linked,
+                remote=args.remote,
                 keep_comments=args.keep_comments,
                 dry_run=args.dry_run,
                 parallel=args.parallel,

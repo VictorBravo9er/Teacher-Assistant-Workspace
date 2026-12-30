@@ -10,7 +10,7 @@ This directory contains the database reset and teardown routines for the Didacti
 - [`schema.public.sql`](./schema.public.sql): Local DDL schema structure dumped via Supabase CLI for the `public` application schema.
 - [`schema.ai.sql`](./schema.ai.sql): Local DDL schema structure dumped via Supabase CLI for the `ai` ontology, tree index, evaluation, and consolidation schema.
 - [`schema.langgraph.sql`](./schema.langgraph.sql): Local DDL schema structure dumped via Supabase CLI for the `langgraph` checkpoint and store schema.
-- [`../migrations/`](../migrations): Canonical single source of truth for all database DDL, executed sequentially via Supabase CLI (`supabase db push` / `scripts/migrate.py`, automated on `main` via `.github/workflows/cd.yml`). Includes modular baseline migrations (`20260915100000`–`130100` structured by schemas, types, tables, functions, RLS, and descriptions) and incremental migrations (`20260915214140`–`20261111160000`, with `20261111160000` queued for CD release on `main`).
+- [`../migrations/`](../migrations): Canonical single source of truth for all database DDL, executed sequentially via Supabase CLI (`pnpx supabase db push --remote --include-all`, automated on `main` via `.github/workflows/cd.yml`). Includes modular baseline migrations (`20260915100000`–`130100` structured by schemas, types, tables, functions, RLS, and descriptions) and incremental migrations (`20260915214140`–`20261111160000`, with `20261111160000` queued for CD release on `main`).
 - [`../AGENTS.md`](../AGENTS.md): Subsystem-specific rules for DDL design, mandatory RLS policies, indexing requirements, and naming conventions.
 
 ---

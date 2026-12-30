@@ -1,8 +1,9 @@
-# E2E Test Suite — Local Verification Review & AI Roadmap
+# E2E Test Suite — Local Verification Matrix
 
-> **Document Type**: System Verification Review & Engineering Roadmap  
+> **Document Type**: Persistent System Verification & E2E Test Matrix  
 > **Execution Date**: October 31, 2026  
-> **Environment**: Local Development (`frontend` on `:8080`, `supabase` on `:54321` / `:54322`, `backend` on `:8090` stopped)  
+> **Related Implementation Plan**: [`13.5-knowledge-store-implementation.md`](../plans/13.5-knowledge-store-implementation.md) *(for remaining AI/LLM wiring items)*  
+> **Environment**: Local Development (`frontend` on `:3000`, `supabase` remote, `backend` on `:3001` stopped)  
 > **Authentication Actors**:
 > - **Teacher**: `teacher@teachandlearn.edu` (UUID: `477a53f2-cf19-4f57-b4a6-eb274537dcd5`)
 > - **Student**: `student@teachandlearn.edu` (UUID: `6bc918cf-b2d9-45fb-9709-6117efeaf5dc`)
@@ -17,7 +18,7 @@ Testing confirmed that the **LMS Application Core** (React 19, Vite, PostgREST, 
 
 ```mermaid
 flowchart TD
-    subgraph Client["Frontend Application (:8080)"]
+    subgraph Client["Frontend Application (:3000)"]
         T["Teacher Workspace (ClassApp)"]
         S["Student Portal (StudentApp)"]
     end
@@ -30,7 +31,7 @@ flowchart TD
         NotifQueue[("Notification Audit Queue")]
     end
 
-    subgraph BackendAI["Backend AI Engine (:8090) - Currently Stopped"]
+    subgraph BackendAI["Backend AI Engine (:3001) - Currently Stopped"]
         FastAPI["FastAPI App"]
         LangChain["LangChain / LangGraph Engine"]
         LLM["OpenRouter / Gemini Models"]
@@ -127,7 +128,7 @@ The following tests require the live backend AI service (`FastAPI` + OpenRouter 
 ```mermaid
 flowchart LR
     subgraph Prerequisites["Technical Prerequisites"]
-        FastAPI["FastAPI Backend (:8090)"]
+        FastAPI["FastAPI Backend (:3001)"]
         OpenRouter["OpenRouter / LLM Key"]
         Storage["Supabase S3 Bucket"]
         Resend["Resend API Key & Webhook"]
@@ -167,8 +168,8 @@ flowchart LR
 * **Description**: Indexing long materials into hierarchical PageIndex section trees, extracting OKF v0.2 pedagogical concepts/prerequisites, and running nightly integrity audits / Misconception Dreaming.
 * **Why Deferred**: Populates `ai.material_trees`, `ai.ontology_concepts`, `ai.ontology_relationships`, `ai.material_concept_mappings`, `ai.consolidation_runs`, and `ai.knowledge_lint_reports` via `EvaluatorService.analyze_material()`, `POST /api/materials/tree`, and `POST /api/consolidation/run`.
 * **Requirements of Completion**:
-  1. Backend running (`cd backend && uv run poe run-dev`, or `uvicorn` on port `8090` to match Vite's default `/api` proxy).
-  2. `OPENROUTER_API_KEY` and `DATABASE_URL` configured in `backend/.env`.
+  1. Backend running (`make dev-backend`, or `uvicorn` on port `3001` to match Vite's default `/api` proxy).
+  2. `OPENROUTER_API_KEY` and `POSTGRES_URI` configured in the root `.env`.
   3. `POST /api/materials/analyze`, `POST /api/materials/tree`, and `POST /api/consolidation/run` verified end-to-end (plus DB webhook trigger `trg_material_ai_analysis` re-enabled).
 
 #### 3. Automated AI Rubric Evaluation & Misconception Diagnosis
@@ -204,5 +205,5 @@ flowchart LR
 ## 5. Summary & Next Actions
 
 1. **Foundational Platform Health**: All core LMS features (Phase 0 through Phase 8) are **100% verified and operational**.
-2. **Persistence**: All test changes are persisted in the local Supabase PostgreSQL volume (`supabase/`).
-3. **Next Phase**: When ready to verify live AI evaluation and copilot flows, configure `backend/.env` with `OPENROUTER_API_KEY` and `DATABASE_URL` and start the backend service (`cd backend && uv run poe run-dev`, setting `BACKEND_PORT` in Vite if not running on `:8090`).
+2. **Persistence**: All test changes are persisted in the remote Supabase PostgreSQL database (`supabase/`).
+3. **Pending AI Test Execution**: Implementation work for AI evaluation, Knowledge Store, and copilot wiring is tracked in [`13.5-knowledge-store-implementation.md`](../plans/13.5-knowledge-store-implementation.md) (⚫ Deferred). Once unblocked, configure the root `.env` with `OPENROUTER_API_KEY` and `POSTGRES_URI`, start the backend service (`make dev-backend`), and re-run the deferred suites above.

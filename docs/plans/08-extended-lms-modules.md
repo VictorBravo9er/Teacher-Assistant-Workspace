@@ -1,6 +1,13 @@
 # Plan 08: Extended LMS Modules — Announcements & Academic Calendar
 
-> **Status**: ✅ **COMPLETED** (Announcements schema and RLS applied via migration 003, announcementService and CalendarView implemented, ClassDetails and StudentApp wired with announcements feed and interactive calendar, verified via lint and build)
+> **Status:** 🟢 **COMPLETED** (Announcements schema and RLS applied via migration 003, announcementService and CalendarView implemented, ClassDetails and StudentApp wired with announcements feed and interactive calendar, verified via lint and build)
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Apply `public.announcements` schema and RLS via migration 003.
+- [x] Implement `announcementService` and wire notice feeds in `ClassDetails` and `StudentApp`.
+- [x] Implement interactive `CalendarView` aggregating `materials.due_at`, attendance, and milestones.
+- [x] Verify via lint and build.
 
 ## 1. Scope & Overview
 1. **Course Announcements & Notice Board**: Broadcast updates, syllabus changes, and urgent notifications to enrolled students.

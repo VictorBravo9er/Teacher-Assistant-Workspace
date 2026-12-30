@@ -1,6 +1,12 @@
 # Plan 05: Student Roster & Portfolio Persistence
 
-> **Status**: ✅ **COMPLETED** (Full portfolio CRUD wired in `studentService.ts`, conditional gate removed in `StudentRegister.tsx`, verified with `npm run build`, `npm run lint`, and `uv run poe lint`)
+> **Status:** 🟢 **COMPLETED** (Full portfolio CRUD wired in `studentService.ts`, conditional gate removed in `StudentRegister.tsx`, verified with `npm run build`, `npm run lint`, and `uv run poe lint`)
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Wire full CRUD for contact, parent/guardian, accommodation, and custom fields in `studentService.ts`.
+- [x] Remove conditional persistence gate in `StudentRegister.tsx`.
+- [x] Verify with `npm run build`, `npm run lint`, and `uv run poe lint`.
 
 ## 1. Problem Statement & Root Cause
 In [`StudentDetailModal.tsx`](../../frontend/src/features/students/StudentDetailModal.tsx#L280-L365), teachers can view and edit student profiles, including:

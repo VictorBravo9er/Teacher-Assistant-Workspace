@@ -1,6 +1,13 @@
 # Plan 09: Docker Containerization, Logger Alignment & Infrastructure Observability
 
-> **Status**: ✅ **COMPLETED** (Environment-first path resolution, conditional 12-factor stdout logging in prod, dev-only host volume bind, Dockerfile pre-allocations, Nginx X-Request-ID propagation, verified with `uv run poe lint`, `npm run build`, and `docker compose config`)  
+> **Status:** 🟢 **COMPLETED** *(superseded by [Plan 14](./14-system-overhaul-remove-docker.md) — Docker scaffolding removed)* — Environment-first path resolution, conditional 12-factor stdout logging in prod, dev-only host volume bind, Dockerfile pre-allocations, Nginx X-Request-ID propagation, verified with `uv run poe lint`, `npm run build`, and `docker compose config`
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Implement environment-first dynamic logs path resolution in `backend/src/lib/logger.py` and `frontend/vite.config.ts`.
+- [x] Configure conditional 12-factor stdout logging, Dockerfile `/app/logs` pre-allocation, and dev host volume bind.
+- [x] Configure Nginx `X-Request-ID` propagation and update `.env.example`.
+- [x] Verify with `uv run poe lint`, `npm run build`, and `docker compose config`.
 > **Phase**: Phase 5 (Containerization & Infrastructure Observability)  
 > **Priority**: `CRITICAL` (Container startup crash remediation & telemetry persistence)  
 

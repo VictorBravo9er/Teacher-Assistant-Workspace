@@ -15,6 +15,6 @@ Interactive `# %%` Python test suites covering LangChain/LangGraph primitives, D
 | :--- | :--- | :--- |
 | **Offline / Mocked (default)** | `uv run poe test` | None (uses `MockDBState` + `FakeOpenRouterLLM` + in-process ASGI) |
 | **Live E2E (in-process ASGI)** | `uv run poe test-live` (or `uv run pytest --live`) | `POSTGRES_URI` (running DB with `ai`/`langgraph` schemas) + `OPENROUTER_API_KEY` |
-| **Live Running Server** | `TEST_BASE_URL=http://localhost:8090 uv run pytest tests/test_fastapi_endpoints.py --live` | Running FastAPI server (`make dev-backend` / Docker) |
+| **Live Running Server** | `TEST_BASE_URL=http://localhost:3001 uv run pytest tests/test_fastapi_endpoints.py --live` | Running FastAPI server (`make dev-backend`) |
 | **Interactive `# %%` Cells** | Open any `test_*.py` file and click **Run Cell** in VS Code / Jupyter Interactive Window | Optional `ipykernel` if running inside Jupyter Interactive Window |
 | **Direct Script Runner** | `uv run python tests/test_knowledge_workflows.py` | Same as Offline or `DIDACTIQ_TEST_MODE=live` |

@@ -1,17 +1,20 @@
 import fs from 'fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-// import javascriptObfuscator from "vite-plugin-javascript-obfuscator";
-// import { obfuscator } from "rollup-obfuscator";
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const rootEnvDir = path.resolve(__dirname, '..');
+  const env = loadEnv(mode, rootEnvDir, '');
+
+  return {
+  envDir: rootEnvDir,
   plugins: [
     {
       name: 'client-log-broadcaster',
       configureServer(server) {
-        const envLogsDir = process.env.VITE_LOGS_DIR;
+        const envLogsDir = env.VITE_LOGS_DIR || process.env.VITE_LOGS_DIR;
         const rootLogsDir = envLogsDir
           ? path.resolve(envLogsDir)
           : path.resolve(__dirname, '../logs');
@@ -30,7 +33,7 @@ export default defineConfig({
           return `${yyyy}-${mm}-${dd}-${hh}-${min}-${ss}`;
         };
 
-        const MAX_LOG_ENTRIES = parseInt(process.env.VITE_LOG_MAX_ENTRIES || '5000', 10);
+        const MAX_LOG_ENTRIES = parseInt(env.VITE_LOG_MAX_ENTRIES || process.env.VITE_LOG_MAX_ENTRIES || '5000', 10);
         let currentLogCount = 0;
         let currentSessionTs = formatLogTimestamp();
 
@@ -114,20 +117,6 @@ export default defineConfig({
     },
     react(),
     tailwindcss(),
-    // javascriptObfuscator({
-    //   apply: "build",
-    //   options: {
-    //     compact: true,
-    //     controlFlowFlattening: true,
-    //     deadCodeInjection: false,
-    //     stringArray: true,
-    //     stringArrayEncoding: ["base64"],
-    //     stringArrayThreshold: 0.8,
-    //     renameGlobals: false,
-    //     simplify: true,
-    //     selfDefending: true,
-    //   },
-    // }),
   ],
   resolve: {
     alias: {
@@ -135,17 +124,17 @@ export default defineConfig({
     },
   },
   server: {
-    port: 8080,
+    port: parseInt(env.FRONTEND_PORT || process.env.FRONTEND_PORT || '3000', 10),
     host: '0.0.0.0',
     proxy: {
       "/api": {
-        target: `http://${process.env.BACKEND_HOST || "localhost"}:${process.env.BACKEND_PORT || 8090}`,
+        target: `http://${env.BACKEND_HOST || process.env.BACKEND_HOST || "localhost"}:${env.BACKEND_PORT || process.env.BACKEND_PORT || 3001}`,
         changeOrigin: true,
       },
     },
-    hmr: process.env.DISABLE_HMR !== "true",
+    hmr: (env.DISABLE_HMR || process.env.DISABLE_HMR) !== "true",
     watch:
-      process.env.DISABLE_HMR === "true"
+      (env.DISABLE_HMR || process.env.DISABLE_HMR) === "true"
         ? null
         : {
             ignored: ["**/logs/**", "**/.git/**", "**/dist/**"],
@@ -195,23 +184,7 @@ export default defineConfig({
           }
         },
       },
-      plugins: [
-        // obfuscator({
-        //   include: ["assets/index-*.js"],
-        //   options: {
-        //     compact: true,
-        //     controlFlowFlattening: true,
-        //     controlFlowFlatteningThreshold: 0.3,
-        //     stringArray: true,
-        //     stringArrayEncoding: ["base64"],
-        //     stringArrayThreshold: 0.8,
-        //     identifierNamesGenerator: "hexadecimal",
-        //     renameGlobals: false,
-        //     selfDefending: true,
-        //     deadCodeInjection: false,
-        //   },
-        // }),
-      ],
     },
   },
+  };
 });

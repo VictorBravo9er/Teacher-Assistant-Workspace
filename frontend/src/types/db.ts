@@ -33,6 +33,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           class_id: string
@@ -74,6 +75,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -126,6 +128,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           class_id?: string | null
           created_at?: string
@@ -171,6 +174,7 @@ export type Database = {
           instruction_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -209,6 +213,7 @@ export type Database = {
           material_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -260,6 +265,7 @@ export type Database = {
           updated_at: string
           weaknesses: string[] | null
         }
+        ComputedFields: never
         Insert: {
           behavioral_notes?: string | null
           class_id: string
@@ -333,6 +339,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           academic_year?: string | null
           assessment_preferences?:
@@ -400,6 +407,7 @@ export type Database = {
           state: string | null
           type: Database["public"]["Enums"]["institute_type"]
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -434,6 +442,7 @@ export type Database = {
           user_id: string
           when_to_apply: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -474,6 +483,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: Database["public"]["Enums"]["content_category"]
           content?: Json | null
@@ -524,6 +534,7 @@ export type Database = {
           submission_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           announcement_id?: string | null
           class_id: string
@@ -616,6 +627,7 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           content?: Json | null
@@ -692,6 +704,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           avatar_url?: string | null
@@ -727,6 +740,7 @@ export type Database = {
           template_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           instruction_id: string
@@ -765,6 +779,7 @@ export type Database = {
           template_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           custom_content?: Json | null
@@ -817,6 +832,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assessment_preferences?:
             | Database["public"]["Enums"]["assessment_preference"][]

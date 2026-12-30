@@ -1,6 +1,12 @@
 # Plan 11: Optimistic Student Roster Enrolment & Background Invitation Flow
 
-> **Status**: ✅ **COMPLETED & VERIFIED**  
+> **Status:** 🟢 **COMPLETED** & VERIFIED
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Add optimistic pending state types in `frontend/src/types/main.ts`.
+- [x] Inject roster cards instantly with loading overlay and non-blocking background invite dispatch in `StudentRegister.tsx`.
+- [x] Verify failure rollback, pending badge transitions, and build/lint gates.
 > **Target Subsystems**: `frontend/src/features/students/` (`StudentRegister.tsx`), `frontend/src/types/` (`main.ts`)
 
 ---

@@ -3,15 +3,13 @@ from contextlib import asynccontextmanager
 import time
 import uuid
 
-from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from src.lib.config import settings
 from src.lib.db import close_db_pool, init_db_pool
 from src.lib.logger import http_logger, request_id_ctx
 from src.server.router import router
 from starlette.responses import Response
-
-_ = load_dotenv()
 
 
 @asynccontextmanager
@@ -35,7 +33,7 @@ app = FastAPI(
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

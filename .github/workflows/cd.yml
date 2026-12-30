@@ -26,6 +26,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+
       - name: Setup Node.js (for Supabase CLI)
         uses: actions/setup-node@v7
         with:
@@ -39,13 +44,15 @@ jobs:
       - name: Install python-dotenv
         run: pip install python-dotenv
 
+      - name: Link Remote Supabase Project
+        run: pnpx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
       - name: Run Database Migrations
-        run: |
-          python scripts/migrate.py --yes --no-types
+        run: pnpx supabase db push --remote --include-all --yes
 
       - name: Deploy Modified Edge Functions
         run: |
-          python scripts/deploy_edge_functions.py --yes --strict
+          python scripts/deploy_edge_functions.py --use-api --yes --strict
 
       - name: Commit Updated Deployment Manifest
         run: |

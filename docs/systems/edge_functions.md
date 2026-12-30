@@ -119,7 +119,7 @@ The `_shared/` directory provides common reusable utilities across all edge endp
   1. Verifies caller authorization (`service_role` from pg_net or RLS-visible `student_submissions` caller) and resolves the submission, parent material (`rubric_criteria`, `max_score`), and class-private `class_materials.custom_rubric_criteria`.
   2. Extracts Markdown text & embedded visual scans/diagrams across `File`, `URL`, and native `Text` (`value` / `text://`) items via `_shared/documentExtractor.ts`.
   3. Upserts `ai.submission_evaluations` (`status = 'processing'`) first so intra-`ai` FK `submission_evaluation_id` exists, persists visual assets directly into `ai.document_assets`, optionally links concepts against `submission.material_id` (`linkMaterialHierarchy: false`), and refreshes `raw_extracted_text` with `[asset://<id>]` references.
-  4. Calls Backend `POST /api/grade` (default `BACKEND_API_URL` fallback `http://127.0.0.1:8000`) with `submission_id`, `class_id`, `student_id`, `material_id`, `material_name`, `submission_text`, `rubric_criteria`, and `max_score`.
+  4. Calls Backend `POST /api/grade` (default `BACKEND_API_URL` fallback `http://127.0.0.1:3001`) with `submission_id`, `class_id`, `student_id`, `material_id`, `material_name`, `submission_text`, `rubric_criteria`, and `max_score`.
   5. `POST /api/grade` (`EvaluatorService`) persists the completed rubric breakdown and private teacher notes into `ai.submission_evaluations`; neither `trigger-submission-evaluation` nor `/api/grade` writes directly to `public.student_submissions`.
 
 ---
@@ -225,7 +225,7 @@ The `_shared/` directory provides common reusable utilities across all edge endp
   - `SUPABASE_URL`: Regional Supabase API gateway URL.
   - `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEYS`): Client-facing anonymous/publishable key.
   - `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEYS`): Secret admin key kept strictly server-side.
-  - `BACKEND_API_URL`: Address of the FastAPI service (defaults to `http://127.0.0.1:8000` in the Edge Functions when unset).
+  - `BACKEND_API_URL`: Address of the FastAPI service (defaults to `http://127.0.0.1:3001` in the Edge Functions when unset).
   - `OPENROUTER_API_KEY`: Optional OpenRouter key in Edge secrets enabling Vision OCR/captioning for scanned PDFs and image uploads (`OPENROUTER_VISION_MODEL` / `OPENROUTER_MODEL`, default `google/gemini-2.5-flash`).
   - `APP_URL` / `SITE_URL`: Frontend base URL used for `invite-student` `redirectTo` links (defaults to `https://teach.glipse.tech`).
   - `RESEND_API_KEY`: API token for dispatching emails through the Resend gateway.
@@ -239,7 +239,7 @@ The `_shared/` directory provides common reusable utilities across all edge endp
 
 ## 5. Deployment Lifecycle & Manifest Tracking (`deployed.json`)
 
-Edge Function deployments are automated incrementally through [`scripts/deploy_edge_functions.py`](../../scripts/deploy_edge_functions.py) and integrated into `make deploy-functions` and `make db-setup`:
+Edge Function deployments are automated incrementally through [`scripts/deploy_edge_functions.py`](../../scripts/deploy_edge_functions.py) and integrated into `make deploy-functions`:
 
 1. **State Manifest (`supabase/functions/deployed.json`)**:
    - Version-controlled JSON manifest mapping each function to:
@@ -247,13 +247,16 @@ Edge Function deployments are automated incrementally through [`scripts/deploy_e
      - `version`: Sequential integer version reported by the Supabase Management API.
      - `updated_at`: ISO 8601 UTC timestamp of the remote server deployment.
 2. **Out-of-Band Remote Drift Detection**:
-   - Queries `npx -y supabase functions list -o json` prior to deployment.
+   - Queries `pnpx supabase functions list --remote=<project_ref> -o json` prior to deployment.
    - Compares remote versions against local state. If the remote version exceeds the locally recorded version, the deployer halts with an out-of-band warning and prompts for user confirmation before overwriting (`--yes` to auto-confirm).
-3. **Internal Bounded Concurrency**:
+3. **Internal Bounded Concurrency & Docker-Free Bundling**:
+   - Passes `--use-api` by default so the Supabase CLI bundles Edge Functions server-side without Docker (`--no-use-api` opts out).
    - When multiple functions need deployment, they are dispatched concurrently via `ThreadPoolExecutor(max_workers=concurrency)` (default `concurrency=4`).
    - Manifest updates are protected by a threading lock and persisted atomically (`.json.tmp` -> `.json`).
 4. **CLI Capabilities**:
+   - `python scripts/deploy_edge_functions.py --use-api`: Deploys modified functions via server-side API bundling (no Docker; default behavior).
    - `python scripts/deploy_edge_functions.py --status`: Inspects deployment status, local vs. remote versions, timestamps, and hashes across all functions.
    - `python scripts/deploy_edge_functions.py --force`: Force redeploys all functions regardless of hash matching.
    - `python scripts/deploy_edge_functions.py --function <name>`: Deploys targeted function(s).
    - `python scripts/deploy_edge_functions.py -y`: Non-interactively accepts overwrite of drifted functions.
+   - `python scripts/deploy_edge_functions.py --no-use-api`: Opts out of server-side API bundling (uses local Docker bundling).

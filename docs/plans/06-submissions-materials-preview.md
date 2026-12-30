@@ -1,6 +1,12 @@
 # Plan 06: Submission Previews, Edit Mode Polish, & State Hygiene
 
-> **Status: ✅ COMPLETED** (Verified via `npm run lint`, `npm run build`, `uv run poe lint`)
+> **Status:** 🟢 **COMPLETED** (Verified via `npm run lint`, `npm run build`, `uv run poe lint`)
+
+## 📋 Objectives & Verification Checklist
+
+- [x] Implement polymorphic preview reader for native `'Text'` and `text://` pseudo-URIs in `MaterialPreviewModal.tsx`.
+- [x] Polish institute edit mode and report card state hygiene.
+- [x] Verify with `npm run lint`, `npm run build`, and `uv run poe lint`.
 
 ## 1. Problem Statement & Root Cause
 

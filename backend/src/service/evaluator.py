@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import cast
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from src.lib.config import settings
 from src.lib.db import execute, fetch_all, fetch_one
 from src.lib.llm import get_openrouter_llm, parse_llm_response
 from src.lib.logger import eval_logger, measure_async
@@ -55,7 +55,7 @@ class EvaluatorService:
             len(req.rubric_criteria),
             len(req.submission_text),
         )
-        api_key_str = os.environ.get("OPENROUTER_API_KEY", "")
+        api_key_str = settings.openrouter_api_key
         if not api_key_str:
             raise ValueError("OPENROUTER_API_KEY environment variable is empty.")
 
@@ -307,7 +307,7 @@ STUDENT SUBMISSION CONTENT:
             len(req.extracted_text),
             req.page_count,
         )
-        api_key_str = os.environ.get("OPENROUTER_API_KEY", "")
+        api_key_str = settings.openrouter_api_key
         if not api_key_str:
             raise ValueError("OPENROUTER_API_KEY environment variable is empty.")
 

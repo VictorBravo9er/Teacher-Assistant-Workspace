@@ -9,17 +9,10 @@ except ImportError:
 
 _scripts_dir = Path(__file__).resolve().parent
 _root_dir = _scripts_dir.parent
+_root_env_file = _root_dir / ".env"
 
-if load_dotenv is not None:
-    for _env_file in (
-        _scripts_dir / ".env",
-        _root_dir / ".env",
-        _root_dir / "backend" / ".env",
-        _root_dir / "frontend" / ".env",
-    ):
-        if _env_file.exists():
-            if load_dotenv(_env_file, override=False):
-                break
+if load_dotenv is not None and _root_env_file.exists():
+    _ = load_dotenv(_root_env_file, override=False)
 
 
 POSTGRES_URI: str = os.getenv(
@@ -78,12 +71,8 @@ def resolve_target_flags(
 
     has_custom_db_env = "POSTGRES_URI" in os.environ
     current_postgres_uri = os.getenv("POSTGRES_URI", POSTGRES_URI)
-    is_local_db_env = (
-        has_custom_db_env
-        and any(
-            h in current_postgres_uri
-            for h in ("localhost", "127.0.0.1", "host.docker.internal")
-        )
+    is_local_db_env = has_custom_db_env and any(
+        h in current_postgres_uri for h in ("localhost", "127.0.0.1")
     )
 
     # Pattern match across target resolution indicators in priority order

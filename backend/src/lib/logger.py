@@ -16,25 +16,23 @@ import threading
 import time
 from typing import TypeVar, final, override
 
+from src.lib.config import settings
+
 # Correlation ContextVar: holds current HTTP request ID across async tasks
 request_id_ctx: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 
-# Environment-aware logging flags
-ENVIRONMENT = os.environ.get("ENVIRONMENT", "production").lower()
-ENABLE_FILE_LOGGING = os.environ.get(
-    "ENABLE_FILE_LOGGING", "true" if ENVIRONMENT != "production" else "false"
-).lower() in ("true", "1", "yes")
+# Environment-aware logging flags (loaded from repository root .env via pydantic-settings)
+ENVIRONMENT = settings.environment.lower()
+ENABLE_FILE_LOGGING = settings.file_logging_enabled
 
-# Determine log directory: check env var first, fall back to coded relative path
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
-_env_logs = os.environ.get("LOGS_DIR")
-LOGS_DIR: Path = Path(_env_logs) if _env_logs else (ROOT_DIR / "logs")
+# Determine log directory from settings, falling back to repository root/logs
+LOGS_DIR: Path = settings.resolved_logs_dir
 
 # Ensure log directory exists only when file logging is enabled
 if ENABLE_FILE_LOGGING:
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
-MAX_LOG_ENTRIES = int(os.environ.get("LOG_MAX_ENTRIES", "5000"))
+MAX_LOG_ENTRIES = settings.log_max_entries
 
 
 def get_log_timestamp(dt: datetime | None = None) -> str:

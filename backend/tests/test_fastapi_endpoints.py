@@ -15,7 +15,7 @@ Run interactively cell-by-cell in VS Code/Jupyter, directly via:
 or via pytest:
     uv run pytest tests/test_fastapi_endpoints.py
     uv run pytest tests/test_fastapi_endpoints.py --live
-    TEST_BASE_URL=http://localhost:8090 uv run pytest tests/test_fastapi_endpoints.py --live
+    TEST_BASE_URL=http://localhost:3001 uv run pytest tests/test_fastapi_endpoints.py --live
 """
 
 # %% [1] Imports & Environment Configuration
@@ -349,7 +349,12 @@ async def test_chat_endpoint_flows() -> None:
             assert "Chemical Kinetics Mastery Brief" in grounded_data["text"]
 
             # 4. Missing OPENROUTER_API_KEY surfaces HTTP 500
-            with patch.dict(os.environ, {"OPENROUTER_API_KEY": ""}, clear=False):
+            from src.lib.config import settings
+
+            with (
+                patch.dict(os.environ, {"OPENROUTER_API_KEY": ""}, clear=False),
+                patch.object(settings, "openrouter_api_key", ""),
+            ):
                 err_resp = await client.post(
                     "/api/chat",
                     json=sample_chat_payload(class_id=class_id, confirmed_soft_warning=True),

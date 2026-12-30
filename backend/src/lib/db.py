@@ -2,25 +2,21 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Mapping, Sequence
 from contextlib import asynccontextmanager
-import os
 from typing import Any, cast
 from typing_extensions import LiteralString
 
-from dotenv import load_dotenv
 import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
+from src.lib.config import settings
 from src.lib.logger import db_logger
-
-# Ensure environment is loaded
-_ = load_dotenv()
 
 _pool: AsyncConnectionPool | None = None
 
 
 def get_postgres_uri() -> str:
-    """Retrieve the PostgreSQL connection URI from environment variables."""
-    uri = os.environ.get("POSTGRES_URI")
+    """Retrieve the PostgreSQL connection URI from settings."""
+    uri = settings.postgres_uri
     if not uri:
         db_logger.error("POSTGRES_URI environment variable is missing or empty")
         raise ValueError("POSTGRES_URI environment variable is not set.")

@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
     }
 
     // 6. Forward payload to FastAPI Backend Evaluation Endpoint
-    const backendBaseUrl = Deno.env.get("BACKEND_API_URL") || "http://127.0.0.1:8000";
+    const backendBaseUrl = Deno.env.get("BACKEND_API_URL") || "http://127.0.0.1:3001";
     const gradeEndpoint = `${backendBaseUrl}/api/grade`;
 
     let backendResponse: unknown = null;

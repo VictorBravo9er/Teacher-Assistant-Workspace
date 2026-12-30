@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Supabase Edge Functions Incremental Deployment Script
 
-Uses the official Supabase CLI (`npx -y supabase functions list` and
-`npx -y supabase functions deploy`) alongside a tracked JSON state manifest
+Uses the official Supabase CLI (`pnpx supabase functions list` and
+`pnpx supabase functions deploy`) alongside a tracked JSON state manifest
 (`supabase/functions/deployed.json`) to detect and deploy only modified or
 unregistered Deno Edge Functions with remote drift detection and bounded concurrency.
 """
@@ -147,17 +147,15 @@ def save_single_record(
 def fetch_remote_functions(
     root_dir: Path, project_ref: str | None
 ) -> dict[str, dict[str, object]] | None:
-    """Queries `npx -y supabase functions list -o json` to fetch remote metadata for functions."""
+    """Queries `pnpx supabase functions list -o json` to fetch remote metadata for functions."""
     if not project_ref:
         return None
     cmd = [
-        "npx",
-        "-y",
+        "pnpx",
         "supabase",
         "functions",
         "list",
-        "--project-ref",
-        project_ref,
+        f"--remote={project_ref}",
         "-o",
         "json",
     ]
@@ -261,20 +259,25 @@ def deploy_single_function(
     root_dir: Path,
     project_ref: str | None = None,
     no_verify_jwt: bool = False,
+    use_api: bool = True,
+    yes: bool = False,
 ) -> tuple[bool, str, int | None]:
-    """Invokes `npx -y supabase functions deploy <fn_name>` and returns (success, output, new_version)."""
+    """Invokes `pnpx supabase functions deploy <fn_name>` and returns (success, output, new_version)."""
     cmd: list[str] = [
-        "npx",
-        "-y",
+        "pnpx",
         "supabase",
         "functions",
         "deploy",
         fn_name,
     ]
     if project_ref:
-        cmd.extend(["--project-ref", project_ref])
+        cmd.append(f"--remote={project_ref}")
+    if use_api:
+        cmd.append("--use-api")
     if no_verify_jwt or fn_name in NO_VERIFY_JWT_FUNCTIONS:
         cmd.append("--no-verify-jwt")
+    if yes:
+        cmd.append("--yes")
 
     result = subprocess.run(
         cmd,
@@ -282,11 +285,12 @@ def deploy_single_function(
         capture_output=True,
         text=True,
     )
-    output = (
-        result.stdout.strip()
-        if result.returncode == 0
-        else (result.stderr or result.stdout).strip()
-    )
+    if result.returncode == 0:
+        output = result.stdout.strip()
+    else:
+        output = "\n".join(
+            part.strip() for part in (result.stderr, result.stdout) if part.strip()
+        )
 
     new_version: int | None = None
     # Parse version if present in output (e.g., "Version: 10" or "version 10")
@@ -304,6 +308,8 @@ def _deploy_worker(
     project_key: str,
     resolved_ref: str,
     no_verify_jwt: bool,
+    use_api: bool,
+    yes: bool,
     remote_version: int,
     recorded_version: int,
 ) -> tuple[str, bool, str, DeploymentRecord | None]:
@@ -316,6 +322,8 @@ def _deploy_worker(
         root_dir=root_dir,
         project_ref=resolved_ref,
         no_verify_jwt=no_verify_jwt,
+        use_api=use_api,
+        yes=yes,
     )
 
     if success:
@@ -349,12 +357,13 @@ def deploy_modified_functions(
     target_functions: list[str] | None = None,
     project_ref: str | None = None,
     no_verify_jwt: bool = False,
+    use_api: bool = True,
     strict: bool = False,
     quiet: bool = False,
     concurrency: int = 4,
     yes: bool = False,
 ) -> int:
-    """Detects and deploys modified Supabase Edge Functions via `npx -y supabase functions deploy`."""
+    """Detects and deploys modified Supabase Edge Functions via `pnpx supabase functions deploy`."""
     root_dir = Path(__file__).resolve().parent.parent
     functions_root = root_dir / "supabase" / "functions"
     shared_dir = functions_root / "_shared"
@@ -565,6 +574,8 @@ def deploy_modified_functions(
                 project_key=project_key,
                 resolved_ref=resolved_ref,
                 no_verify_jwt=no_verify_jwt,
+                use_api=use_api,
+                yes=yes,
                 remote_version=rem_ver,
                 recorded_version=rec_ver,
             )
@@ -591,6 +602,7 @@ class _DeployCLIArgs(argparse.Namespace):
     functions: list[str] | None = None
     project_ref: str | None = None
     no_verify_jwt: bool = False
+    use_api: bool = True
     strict: bool = False
     concurrency: int = 4
     yes: bool = False
@@ -598,7 +610,7 @@ class _DeployCLIArgs(argparse.Namespace):
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Deploy modified Supabase Edge Functions via `npx -y supabase functions deploy`.",
+        description="Deploy modified Supabase Edge Functions via `pnpx supabase functions deploy`.",
     )
     _ = parser.add_argument(
         "--status",
@@ -632,6 +644,13 @@ def main() -> None:
         help="Pass --no-verify-jwt to all deployed functions (automatically applied to webhook functions).",
     )
     _ = parser.add_argument(
+        "--use-api",
+        dest="use_api",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Bundle functions server-side via the Supabase API without Docker (default: enabled; pass --no-use-api to disable).",
+    )
+    _ = parser.add_argument(
         "--strict",
         action="store_true",
         help="Exit with non-zero status code if any function deployment fails.",
@@ -657,6 +676,7 @@ def main() -> None:
         target_functions=args.functions,
         project_ref=args.project_ref,
         no_verify_jwt=args.no_verify_jwt,
+        use_api=args.use_api,
         strict=args.strict,
         concurrency=args.concurrency,
         yes=args.yes,

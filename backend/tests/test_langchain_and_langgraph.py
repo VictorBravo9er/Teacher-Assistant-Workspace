@@ -84,9 +84,11 @@ run_interactive_cell(test_prompt_formatters)
 # %% [3] OpenRouter LLM Factory & JSON Response Parser
 def test_llm_factory_and_json_parser() -> None:
     """Verify OpenRouter ChatOpenAI configuration and defensive markdown/JSON parsing."""
-    orig_referer = os.environ.get("OPENROUTER_HTTP_REFERER")
+    from src.lib.config import settings
+
+    orig_referer = settings.openrouter_http_referer
     try:
-        os.environ["OPENROUTER_HTTP_REFERER"] = "https://didactiq.test"
+        settings.openrouter_http_referer = "https://didactiq.test"
         llm = get_openrouter_llm("google/gemini-2.5-flash", "sk-or-test-key")
         assert llm.model_name == "google/gemini-2.5-flash"
         assert llm.openai_api_base == "https://openrouter.ai/api/v1"
@@ -94,10 +96,7 @@ def test_llm_factory_and_json_parser() -> None:
         extra_headers = llm.model_kwargs.get("extra_headers", {})
         assert extra_headers.get("HTTP-Referer") == "https://didactiq.test"
     finally:
-        if orig_referer is None:
-            os.environ.pop("OPENROUTER_HTTP_REFERER", None)
-        else:
-            os.environ["OPENROUTER_HTTP_REFERER"] = orig_referer
+        settings.openrouter_http_referer = orig_referer
 
     # Plain JSON
     assert parse_llm_response('{"text": "Hello", "visualization": null}') == {
