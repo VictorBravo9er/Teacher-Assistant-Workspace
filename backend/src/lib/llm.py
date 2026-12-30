@@ -7,22 +7,43 @@ from src.lib.config import settings
 from src.lib.logger import llm_logger
 
 
-def get_openrouter_llm(model: str, api_key: str) -> ChatOpenAI:
-    """Instantiate and return the LangChain OpenRouter-backed ChatOpenAI client."""
-    llm_logger.debug("Configuring OpenRouter LLM client: model=%s", model)
-    extra_headers: dict[str, str] = {
-        "X-Title": settings.openrouter_title,
-    }
-    site_url = settings.openrouter_http_referer or settings.app_url
-    if site_url:
-        extra_headers["HTTP-Referer"] = site_url
+def get_llm(
+    model: str | None = None,
+    api_key: str | None = None,
+    base_url: str | None = None,
+    temperature: float | None = None,
+) -> ChatOpenAI:
+    """Instantiate and return a LangChain ChatOpenAI client for any OpenAI-compatible provider."""
+    resolved_model = model or settings.resolved_llm_model
+    resolved_api_key = api_key or settings.resolved_llm_api_key
+    resolved_base_url = (base_url or settings.resolved_llm_base_url).rstrip("/")
+    resolved_temperature = (
+        temperature if temperature is not None else settings.llm_temperature
+    )
+
+    llm_logger.info(
+        "Configuring LLM client: base_url=%s, model=%s, timeout=%.1fs, max_retries=%d",
+        resolved_base_url,
+        resolved_model,
+        settings.llm_timeout,
+        settings.llm_max_retries,
+    )
+
+    model_kwargs: dict[str, object] = {}
+    if "openrouter.ai" in resolved_base_url.lower():
+        extra_headers: dict[str, str] = {"X-Title": settings.resolved_llm_title}
+        if settings.resolved_llm_http_referer:
+            extra_headers["HTTP-Referer"] = settings.resolved_llm_http_referer
+        model_kwargs["extra_headers"] = extra_headers
 
     return ChatOpenAI(
-        model=model,
-        api_key=SecretStr(api_key),
-        base_url="https://openrouter.ai/api/v1",
-        model_kwargs={"extra_headers": extra_headers},
-        temperature=0.7,
+        model=resolved_model,
+        api_key=SecretStr(resolved_api_key),
+        base_url=resolved_base_url,
+        model_kwargs=model_kwargs,
+        temperature=resolved_temperature,
+        timeout=settings.llm_timeout,
+        max_retries=settings.llm_max_retries,
     )
 
 

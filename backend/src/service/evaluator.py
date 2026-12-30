@@ -6,7 +6,7 @@ from typing import cast
 from langchain_core.messages import HumanMessage, SystemMessage
 from src.lib.config import settings
 from src.lib.db import execute, fetch_all, fetch_one
-from src.lib.llm import get_openrouter_llm, parse_llm_response
+from src.lib.llm import get_llm, parse_llm_response
 from src.lib.logger import eval_logger, measure_async
 from src.service.ontology import OntologyService
 from src.service.tree_indexer import TreeIndexerService
@@ -55,9 +55,9 @@ class EvaluatorService:
             len(req.rubric_criteria),
             len(req.submission_text),
         )
-        api_key_str = settings.openrouter_api_key
+        api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            raise ValueError("OPENROUTER_API_KEY environment variable is empty.")
+            raise ValueError("LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty.")
 
         criteria_lines: list[str] = []
         for c in req.rubric_criteria:
@@ -105,7 +105,7 @@ STUDENT SUBMISSION CONTENT:
 \"\"\"
 """
 
-        llm = get_openrouter_llm(model, api_key_str)
+        llm = get_llm(model, api_key_str)
         eval_messages = [
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_content),
@@ -307,9 +307,9 @@ STUDENT SUBMISSION CONTENT:
             len(req.extracted_text),
             req.page_count,
         )
-        api_key_str = settings.openrouter_api_key
+        api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            raise ValueError("OPENROUTER_API_KEY environment variable is empty.")
+            raise ValueError("LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty.")
 
         # PageIndex Tree Indexing Gate: documents >= 20 pages or >= 15,000 chars
         tree_indexed = False
@@ -382,7 +382,7 @@ MATERIAL EXTRACTED TEXT:
 \"\"\"
 """
 
-        llm = get_openrouter_llm(model, api_key_str)
+        llm = get_llm(model, api_key_str)
         mat_messages = [
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_content),

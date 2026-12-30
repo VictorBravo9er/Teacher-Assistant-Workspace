@@ -82,7 +82,12 @@ export interface ExtractOptions {
   enableOcr?: boolean;
   describeVisualAssets?: boolean;
   assetStoragePolicy?: AssetStoragePolicy;
+  llmBaseUrl?: string;
+  llmApiKey?: string;
+  llmModel?: string;
+  /** @deprecated Use `llmApiKey` instead. */
   openRouterApiKey?: string;
+  /** @deprecated Use `llmModel` instead. */
   openRouterModel?: string;
   maxOcrBytes?: number;
   maxVisualAssetsPerDoc?: number;
@@ -964,23 +969,43 @@ export function parseXlsxBytes(bytes: Uint8Array, maxAssets: number): DocumentPa
   };
 }
 
-/** Call OpenRouter multimodal chat completions for image transcription or scanned PDF OCR. */
-async function callOpenRouterVision(
+const DEFAULT_LLM_BASE_URL = "https://openrouter.ai/api/v1";
+const DEFAULT_LLM_MODEL = "google/gemini-2.5-flash";
+
+function resolveVisionLlmConfig(options: ExtractOptions): {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+} {
+  const baseUrl = (options.llmBaseUrl || DEFAULT_LLM_BASE_URL).replace(/\/+$/, "");
+  const apiKey = options.llmApiKey || options.openRouterApiKey || "";
+  const model = options.llmModel || options.openRouterModel || DEFAULT_LLM_MODEL;
+  return { baseUrl, apiKey, model };
+}
+
+/** Call an OpenAI-compatible multimodal chat completions endpoint for image transcription or scanned PDF OCR. */
+async function callVisionLlm(
   prompt: string,
   contentPart:
     | { type: "image_url"; image_url: { url: string } }
     | { type: "file"; file: { filename: string; file_data: string } },
   apiKey: string,
   model: string,
+  baseUrl: string = DEFAULT_LLM_BASE_URL,
 ): Promise<string> {
-  const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  const normalizedBaseUrl = baseUrl.replace(/\/+$/, "");
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${apiKey}`,
+  };
+  if (normalizedBaseUrl.toLowerCase().includes("openrouter.ai")) {
+    headers["HTTP-Referer"] = "https://didactiq.app";
+    headers["X-Title"] = "Didactiq Document Extractor";
+  }
+
+  const resp = await fetch(`${normalizedBaseUrl}/chat/completions`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-      "HTTP-Referer": "https://didactiq.app",
-      "X-Title": "Didactiq Document Extractor",
-    },
+    headers,
     body: JSON.stringify({
       model,
       temperature: 0.1,
@@ -996,7 +1021,7 @@ async function callOpenRouterVision(
 
   if (!resp.ok) {
     const errText = await resp.text();
-    throw new Error(`OpenRouter Vision ${resp.status}: ${errText.slice(0, 200)}`);
+    throw new Error(`Vision LLM ${resp.status}: ${errText.slice(0, 200)}`);
   }
 
   const json = await resp.json();
@@ -1019,8 +1044,7 @@ async function parsePdfBytes(
   const warnings: string[] = [];
   const maxAssets = options.maxVisualAssetsPerDoc ?? DEFAULT_MAX_ASSETS;
   const maxOcrBytes = options.maxOcrBytes ?? DEFAULT_MAX_OCR_BYTES;
-  const apiKey = options.openRouterApiKey || "";
-  const visionModel = options.openRouterModel || "google/gemini-2.5-flash";
+  const { baseUrl, apiKey, model: visionModel } = resolveVisionLlmConfig(options);
 
   let totalPages = 1;
   let pageTexts: string[] = [];
@@ -1103,7 +1127,7 @@ async function parsePdfBytes(
     if (bytes.byteLength <= maxOcrBytes) {
       try {
         const b64 = uint8ArrayToBase64(bytes);
-        const ocrMarkdown = await callOpenRouterVision(
+        const ocrMarkdown = await callVisionLlm(
           "Transcribe this educational PDF into clean Markdown, preserving headings (#, ##), tables, mathematical notation, and concise bracketed descriptions of any diagrams or figures.",
           {
             type: "file",
@@ -1114,6 +1138,7 @@ async function parsePdfBytes(
           },
           apiKey,
           visionModel,
+          baseUrl,
         );
         if (ocrMarkdown.length > combinedText.length) {
           combinedText = ocrMarkdown;
@@ -1121,7 +1146,7 @@ async function parsePdfBytes(
         }
       } catch (ocrErr) {
         warnings.push(
-          `OpenRouter PDF OCR fallback skipped: ${ocrErr instanceof Error ? ocrErr.message : String(ocrErr)}`,
+          `Vision PDF OCR fallback skipped: ${ocrErr instanceof Error ? ocrErr.message : String(ocrErr)}`,
         );
       }
     } else {
@@ -1130,7 +1155,7 @@ async function parsePdfBytes(
       );
     }
   } else if ((scannedHint || combinedText.length < 40) && !apiKey) {
-    warnings.push("PDF contains minimal selectable text (likely scanned); configure OPENROUTER_API_KEY for OCR.");
+    warnings.push("PDF contains minimal selectable text (likely scanned); configure LLM_API_KEY (or OPENROUTER_API_KEY) for OCR.");
   }
 
   return {
@@ -1168,9 +1193,10 @@ export async function analyzeVisualAssetWithVision(
   model: string,
   policy: AssetStoragePolicy = "auto",
   fallbackType: DocumentAssetType = classifyAssetType(filename),
+  baseUrl: string = DEFAULT_LLM_BASE_URL,
 ): Promise<VisionAssetAnalysis> {
   const b64 = uint8ArrayToBase64(bytes);
-  const raw = await callOpenRouterVision(
+  const raw = await callVisionLlm(
     VISUAL_ASSET_CLASSIFICATION_PROMPT,
     {
       type: "image_url",
@@ -1178,6 +1204,7 @@ export async function analyzeVisualAssetWithVision(
     },
     apiKey,
     model,
+    baseUrl,
   );
   if (!raw) {
     const decision = resolveRetentionDecision({
@@ -1206,8 +1233,7 @@ async function parseImageBytes(
   const resolvedMime = detectImageMimeFromBytes(bytes, fileName, mimeType);
   const ext = extensionFromMime(resolvedMime);
   const maxOcrBytes = options.maxOcrBytes ?? DEFAULT_MAX_OCR_BYTES;
-  const apiKey = options.openRouterApiKey || "";
-  const visionModel = options.openRouterModel || "google/gemini-2.5-flash";
+  const { baseUrl, apiKey, model: visionModel } = resolveVisionLlmConfig(options);
   const policy = options.assetStoragePolicy ?? "auto";
   const heuristicType = classifyAssetType(fileName);
 
@@ -1233,6 +1259,7 @@ async function parseImageBytes(
         visionModel,
         policy,
         heuristicType,
+        baseUrl,
       );
       assetType = analysis.assetType;
       decision = {
@@ -1253,7 +1280,7 @@ async function parseImageBytes(
       );
     }
   } else if (!apiKey) {
-    warnings.push("Image queued without Vision OCR; set OPENROUTER_API_KEY to enable automatic classification and transcription.");
+    warnings.push("Image queued without Vision OCR; set LLM_API_KEY (or OPENROUTER_API_KEY) to enable automatic classification and transcription.");
   }
 
   return {
@@ -1289,9 +1316,8 @@ async function enrichAssetsWithDescriptions(
   if (assets.length === 0) return;
 
   const policy = options.assetStoragePolicy ?? "auto";
-  const apiKey = options.openRouterApiKey || "";
+  const { baseUrl, apiKey, model: visionModel } = resolveVisionLlmConfig(options);
   const limit = options.maxDescribedAssetsPerDoc ?? DEFAULT_MAX_DESCRIBED_ASSETS;
-  const visionModel = options.openRouterModel || "google/gemini-2.5-flash";
   const maxImgBytes = Math.min(options.maxOcrBytes ?? DEFAULT_MAX_OCR_BYTES, 4 * 1024 * 1024);
 
   let processed = 0;
@@ -1313,6 +1339,7 @@ async function enrichAssetsWithDescriptions(
           visionModel,
           policy,
           asset.assetType,
+          baseUrl,
         );
         asset.assetType = analysis.assetType;
         asset.retainImageData = analysis.preserveImageData;

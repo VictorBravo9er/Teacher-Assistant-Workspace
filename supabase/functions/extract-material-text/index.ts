@@ -164,8 +164,17 @@ Deno.serve(async (req) => {
     const storageClient =
       explicitPath && !authCtx.isServiceRole ? authClient : adminSupabase;
 
-    const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY") || "";
-    const openRouterModel =
+    const llmBaseUrl =
+      Deno.env.get("LLM_BASE_URL") ||
+      Deno.env.get("OPENROUTER_BASE_URL") ||
+      "https://openrouter.ai/api/v1";
+    const llmApiKey =
+      Deno.env.get("LLM_API_KEY") ||
+      Deno.env.get("OPENROUTER_API_KEY") ||
+      "";
+    const llmModel =
+      Deno.env.get("LLM_VISION_MODEL") ||
+      Deno.env.get("LLM_MODEL") ||
       Deno.env.get("OPENROUTER_VISION_MODEL") ||
       Deno.env.get("OPENROUTER_MODEL") ||
       "google/gemini-2.5-flash";
@@ -178,8 +187,9 @@ Deno.serve(async (req) => {
         enableOcr: Boolean(enable_ocr),
         describeVisualAssets: Boolean(describe_assets),
         assetStoragePolicy: effectivePolicy,
-        openRouterApiKey,
-        openRouterModel,
+        llmBaseUrl,
+        llmApiKey,
+        llmModel,
       },
     });
 

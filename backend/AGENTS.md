@@ -14,6 +14,6 @@ backend/src/
 ├── server/   # FastAPI routers & HTTP exceptions only (no business logic)
 ├── service/  # Business logic & LLM workflows (no FastAPI Request objects)
 ├── types/    # Pydantic v2 models: db.py (read-only), schemas.py, ai.py
-└── lib/      # DB pools, LLM client helpers (get_openrouter_llm), logger, config
+└── lib/      # DB pools, LLM client helpers (get_llm), logger, config
 ```
 - Handlers use `async def`, FastAPI `Depends(...)`, and `src.lib.logger` (`backend-*.jsonl` with `X-Request-ID`).

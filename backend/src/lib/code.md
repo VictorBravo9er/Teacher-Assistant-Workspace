@@ -6,10 +6,10 @@ This directory provides shared infrastructure utilities, prompt formatters, LLM 
 
 ## 📁 Directory Files
 
-- [`config.py`](./config.py): Typed Pydantic Settings single source of truth (`Settings` / `settings`) loading configuration from the repository root `.env` (server port, environment, CORS origins, PostgreSQL URI, OpenRouter credentials/model/headers, and logging settings).
+- [`config.py`](./config.py): Typed Pydantic Settings single source of truth (`Settings` / `settings`) loading configuration from the repository root `.env` (server port, environment, CORS origins, PostgreSQL URI, provider-agnostic OpenAI-compatible `LLM_*` settings with legacy `OPENROUTER_*` fallbacks, and logging settings).
 - [`db.py`](./db.py): High-performance asynchronous database pool manager using `psycopg_pool.AsyncConnectionPool` and `psycopg.AsyncConnection` configured with dictionary row factory (`dict_row`), connection lifecycle controls (`init_db_pool`, `close_db_pool`), and helper query executors (`fetch_all`, `fetch_one`, `execute`).
 - [`formatter.py`](./formatter.py): Pure transformation functions that format incoming classroom data (`format_classroom_context`), student portfolios and grade histories (`format_students_context`), and custom session configs (`format_analysis_config_context`) into structured, token-efficient text prompts for LLM consumption.
-- [`llm.py`](./llm.py): Contains `get_openrouter_llm` for instantiating LangChain's `ChatOpenAI` client directed to the OpenRouter gateway, and `parse_llm_response` for sanitizing markdown-wrapped JSON text blocks into typed Python dictionaries.
+- [`llm.py`](./llm.py): Contains `get_llm` for instantiating LangChain's `ChatOpenAI` client against any OpenAI-compatible provider (OpenRouter by default, attaching `HTTP-Referer`/`X-Title` only for `openrouter.ai`), and `parse_llm_response` for sanitizing markdown-wrapped JSON text blocks into typed Python dictionaries.
 - [`logger.py`](./logger.py): Production-grade structured logging engine featuring context-aware request ID tracing (`x-request-id`), dual stream and rotating file output, coordinated 5000-entry timestamped cohorts, JSON Lines telemetry, and async execution measurement (`measure_async`).
 
 ---
@@ -27,8 +27,8 @@ flowchart LR
     Formatter --> ConfigCtx["Session Config String"]
     
     ClassCtx & StudentCtx & ConfigCtx --> PromptBuilder["ChatPromptTemplate"]
-    PromptBuilder --> LLMClient["llm.get_openrouter_llm()"]
-    LLMClient --> OpenRouter["OpenRouter API Gateway"]
+    PromptBuilder --> LLMClient["llm.get_llm()"]
+    LLMClient --> OpenRouter["OpenAI-Compatible LLM API"]
     OpenRouter --> RawResponse["Raw LLM Output (Markdown/JSON)"]
     RawResponse --> Parser["llm.parse_llm_response()"]
     Parser --> ParsedJSON["Validated Dict Payload"]
@@ -44,7 +44,7 @@ flowchart LR
 - **`format_analysis_config_context(config)`**: Formats targeted analysis types, scope filters, and custom instructions.
 
 ### 2. `llm.py` Transport & Sanitization:
-- **`get_openrouter_llm(model, api_key)`**: Instantiates `ChatOpenAI` configured with OpenRouter `base_url`, custom referrer headers (`HTTP-Referer`, `X-Title`), and fixed temperature (`0.7`).
+- **`get_llm(model, api_key, base_url, temperature)`**: Instantiates `ChatOpenAI` configured with resolved `settings.resolved_llm_*` values (defaulting to OpenRouter), conditionally attaching `HTTP-Referer` and `X-Title` only when targeting `openrouter.ai`, and configurable temperature (`0.7` default).
 - **`parse_llm_response(raw_content)`**: Implements defensive JSON extraction by stripping leading/trailing markdown code fences (```json ... ```) prior to `json.loads` parsing.
 
 ### 3. `logger.py` Observability & Diagnostic Engine:

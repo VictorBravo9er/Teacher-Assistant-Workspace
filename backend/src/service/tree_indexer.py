@@ -6,7 +6,7 @@ from typing import Any
 import uuid
 
 from src.lib.db import fetch_one
-from src.lib.llm import get_openrouter_llm, parse_llm_response
+from src.lib.llm import get_llm, parse_llm_response
 from src.lib.logger import eval_logger, measure_async
 from src.types.ai import (
     MaterialTree,
@@ -109,7 +109,7 @@ SECTIONS:
             sections_summary_prompt += f"{idx}. {s['title']}: {excerpt}...\n"
 
         try:
-            llm = get_openrouter_llm(model, api_key)
+            llm = get_llm(model, api_key)
             response = await measure_async(
                 eval_logger,
                 f"build_tree_sections_llm:{material_id}",

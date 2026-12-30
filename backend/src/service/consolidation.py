@@ -6,7 +6,7 @@ import uuid
 
 from src.lib.config import settings
 from src.lib.db import execute, fetch_all, fetch_one
-from src.lib.llm import get_openrouter_llm, parse_llm_response
+from src.lib.llm import get_llm, parse_llm_response
 from src.lib.logger import eval_logger, measure_async
 from src.types.ai import (
     ConsolidationRequest,
@@ -99,9 +99,9 @@ class ConsolidationService:
     ) -> list[OntologyMisconception]:
         """Synthesize cross-submission error patterns into proposed misconceptions."""
         eval_logger.info("Executing autonomous Misconception Dreaming cycle")
-        api_key_str = settings.openrouter_api_key
+        api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            eval_logger.warning("OPENROUTER_API_KEY missing, skipping Misconception Dreaming")
+            eval_logger.warning("LLM_API_KEY / OPENROUTER_API_KEY missing, skipping Misconception Dreaming")
             return []
 
         # Query recent submission evaluations
@@ -157,7 +157,7 @@ Return strictly JSON matching this structure:
 }}
 """
         try:
-            llm = get_openrouter_llm(model, api_key_str)
+            llm = get_llm(model, api_key_str)
             response = await measure_async(
                 eval_logger,
                 "dream_misconceptions_llm",

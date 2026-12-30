@@ -12,7 +12,7 @@ from src.lib.formatter import (
     format_classroom_context,
     format_students_context,
 )
-from src.lib.llm import get_openrouter_llm, parse_llm_response
+from src.lib.llm import get_llm, parse_llm_response
 from src.lib.logger import chat_logger, measure_async
 from src.service.ontology import OntologyService
 from src.service.tree_indexer import TreeIndexerService
@@ -135,10 +135,10 @@ class ChatService:
             len(payload.students),
         )
 
-        api_key_str = settings.openrouter_api_key
+        api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            chat_logger.error("Missing OPENROUTER_API_KEY environment variable")
-            raise ValueError("OPENROUTER_API_KEY environment variable is empty.")
+            chat_logger.error("Missing LLM_API_KEY / OPENROUTER_API_KEY environment variable")
+            raise ValueError("LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty.")
 
         last_user_message = payload.messages[-1].text if payload.messages else ""
         query_terms = _extract_query_terms(last_user_message)
@@ -225,7 +225,7 @@ Data Schema Guidelines for "visualization":
 """
 
         # 4. Setup LangChain LLM Client
-        llm = get_openrouter_llm(model, api_key_str)
+        llm = get_llm(model, api_key_str)
 
         prompt_template = ChatPromptTemplate.from_messages(
             [

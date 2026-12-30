@@ -22,8 +22,8 @@ from src.types.ai import (
 )
 from src.types.schemas import ChatPayload
 
-# OpenRouter / LangChain Config
-OPENROUTER_MODEL = settings.openrouter_model
+# LLM Gateway Config (provider-agnostic)
+LLM_MODEL = settings.resolved_llm_model
 
 router = APIRouter(prefix="/api")
 
@@ -38,7 +38,7 @@ async def health_check() -> dict[str, str]:
 async def chat_endpoint(payload: ChatPayload):
     chat_logger.info("POST /api/chat received")
     try:
-        result = await ChatService.process_chat_message(payload, OPENROUTER_MODEL)
+        result = await ChatService.process_chat_message(payload, LLM_MODEL)
         chat_logger.info("POST /api/chat processed successfully")
         return result
     except Exception as e:
@@ -50,7 +50,7 @@ async def chat_endpoint(payload: ChatPayload):
 async def grade_endpoint(req: GradeRequest) -> GradeResponse:
     eval_logger.info("POST /api/grade received for submission_id=%s", req.submission_id)
     try:
-        result = await EvaluatorService.grade_submission(req, OPENROUTER_MODEL)
+        result = await EvaluatorService.grade_submission(req, LLM_MODEL)
         eval_logger.info("POST /api/grade completed for submission_id=%s", req.submission_id)
         return result
     except Exception as e:
@@ -64,7 +64,7 @@ async def analyze_material_endpoint(
 ) -> MaterialAnalyzeResponse:
     eval_logger.info("POST /api/materials/analyze received for material_id=%s", req.material_id)
     try:
-        result = await EvaluatorService.analyze_material(req, OPENROUTER_MODEL)
+        result = await EvaluatorService.analyze_material(req, LLM_MODEL)
         eval_logger.info(
             "POST /api/materials/analyze completed for material_id=%s", req.material_id
         )
@@ -99,12 +99,12 @@ async def get_or_build_material_tree(req: MaterialTreeRequest) -> MaterialTreeRe
                 detail=f"Material {req.material_id} content not found to build tree.",
             )
 
-        api_key_str = settings.openrouter_api_key
+        api_key_str = settings.resolved_llm_api_key
         tree = await TreeIndexerService.build_tree_from_text(
             material_id=req.material_id,
             material_name=str(mat_row["name"]),
             text=str(mat_row["content"]),
-            model=OPENROUTER_MODEL,
+            model=LLM_MODEL,
             api_key=api_key_str,
         )
         await TreeIndexerService.persist_tree(tree)
@@ -129,7 +129,7 @@ async def run_consolidation_endpoint(
     eval_logger.info("POST /api/consolidation/run received for class_id=%s", req.class_id)
     try:
         result = await ConsolidationService.run_daily_consolidation(
-            req, OPENROUTER_MODEL
+            req, LLM_MODEL
         )
         eval_logger.info("POST /api/consolidation/run completed successfully")
         return result

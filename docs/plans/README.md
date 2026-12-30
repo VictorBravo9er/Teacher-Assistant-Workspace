@@ -10,13 +10,13 @@ Following the historical LMS-only decoupling milestone (tag `ui/lms-only-develop
 
 | Metric | Current Status |
 | :--- | :--- |
-| **Total Plans** | **21 Plans** (17 core + 3 checkpoints + 1 deferred Knowledge Store plan) |
-| **Plans Completed** | **20 / 21** (`95.2%`) |
-| **Plans Deferred** | **1 / 21** (`4.8%`) — *Plan 13.5 Knowledge Store Implementation* |
-| **Plans In Progress** | **0 / 21** (`0%`) |
-| **Plans Planned / Incomplete** | **0 / 21** (`0%`) |
+| **Total Plans** | **22 Plans** (18 core + 3 checkpoints + 1 deferred Knowledge Store plan) |
+| **Plans Completed** | **21 / 22** (`95.5%`) |
+| **Plans Deferred** | **1 / 22** (`4.5%`) — *Plan 13.5 Knowledge Store Implementation* |
+| **Plans In Progress** | **0 / 22** (`0%`) |
+| **Plans Planned / Incomplete** | **0 / 22** (`0%`) |
 | **Current Execution Target** | **Plan 13.5 deferred pending live AI wiring** |
-| **Historical Milestone Snapshot** | Phases 0–9 LMS core complete; Plan 13.5 deferred after Nov 2026 backend/schema groundwork; Plan 14 Docker removal & config overhaul complete. |
+| **Historical Milestone Snapshot** | Phases 0–9 LMS core complete; Plan 13.5 deferred after Nov 2026 backend/schema groundwork; Plan 14 Docker removal & config overhaul complete; Plan 15 provider-agnostic LLM gateway complete. |
 
 ---
 
@@ -69,6 +69,7 @@ flowchart TD
 
     subgraph Phase 10: System Configuration Overhaul
         P14["14: System Overhaul — Remove Docker & Config SSOT<br/>(Concurrent dev, root .env, Pydantic Settings, CI/CD & CORS)"]
+        P15["15: Provider-Agnostic LLM Gateway<br/>(LLM_* config, conditional OpenRouter headers, Edge deploy)"]
     end
 
     P00 -.-> P01
@@ -97,6 +98,7 @@ flowchart TD
     P13 --> P14
     P09 -.-> P14
     P14 -.-> P135
+    P14 --> P15
 ```
 
 ---
@@ -126,6 +128,7 @@ flowchart TD
 | [**`13-concurrent-pipeline-guarded-edge-deployments.md`**](./13-concurrent-pipeline-guarded-edge-deployments.md) | Two-Tier Concurrent Pipeline & Guarded Edge Functions Deployment | Phase 8 | `DEVOPS/PERF` | 🟢 **COMPLETED** | `4/4` (`100%`) | 🟢 Verified | Two-tier concurrent db_setup (21s), deployed.json manifest tracking, remote drift guardrails. |
 | [**`13.5-knowledge-store-implementation.md`**](./13.5-knowledge-store-implementation.md) | Knowledge Store Implementation & Verification (relocated from `docs/knowledge_store/`) | Phase 8 | `AI/RAG` | ⚫ **DEFERRED** | `17/23` (`73.9%`) | ⚫ Deferred | Created 2026-11-07; deferred pending Plan 14 & live AI wiring. |
 | [**`14-system-overhaul-remove-docker.md`**](./14-system-overhaul-remove-docker.md) | System Configuration Overhaul (Remove Docker, Root `.env` SSOT, CI/CD & CORS) | Phase 10 | `INFRA` | 🟢 **COMPLETED** | `9/9` (`100%`) | 🟢 Verified | Phases 1–6 and all follow-ups complete; 11 Edge Functions synced via `--use-api`. |
+| [**`15-provider-agnostic-llm-gateway.md`**](./15-provider-agnostic-llm-gateway.md) | Provider-Agnostic LLM Gateway (Backend & Edge Functions) | Phase 10 | `AI/INFRA` | 🟢 **COMPLETED** | `8/8` (`100%`) | 🟢 Verified | `LLM_*` config with `OPENROUTER_*` fallbacks; 11 Edge Functions deployed via `--use-api`. |
 
 ---
 
@@ -171,6 +174,7 @@ flowchart TD
 
 ### Phase 10: System Configuration Overhaul
 - [x] **Plan 14**: Remove Docker scaffolding, align local ports (`:3000`/`:3001`) with `make dev` (`pnpx concurrently`), prune redundant scripts/`Makefile` targets, consolidate root `.env` with `backend/src/lib/config.py`, trim `supabase/config.toml`, harden CI/CD & CORS, align docs, delete duplicate `.env` files, patch remaining `8000`→`3001` fallbacks, and reconcile all 11 Edge Functions via `--use-api`.
+- [x] **Plan 15**: Decouple backend (`config.py`, `llm.py`, services/router) and Edge Functions (`documentExtractor.ts` + 3 callers) from hardcoded OpenRouter config into provider-agnostic `LLM_*` settings with `OPENROUTER_*` fallbacks, conditional OpenRouter headers, updated templates/micro-docs, and deployed all 11 Edge Functions.
 
 ---
 
