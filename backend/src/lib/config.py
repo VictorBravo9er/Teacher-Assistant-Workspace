@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.7
     llm_timeout: float = 60.0
     llm_max_retries: int = 1
+    llm_enable_thinking: bool | None = None
     llm_http_referer: str = ""
     llm_title: str = ""
 

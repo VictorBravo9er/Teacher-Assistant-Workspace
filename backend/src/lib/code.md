@@ -44,7 +44,7 @@ flowchart LR
 - **`format_analysis_config_context(config)`**: Formats targeted analysis types, scope filters, and custom instructions.
 
 ### 2. `llm.py` Transport & Sanitization:
-- **`get_llm(model, api_key, base_url, temperature)`**: Instantiates `ChatOpenAI` configured with resolved `settings.resolved_llm_*` values (defaulting to OpenRouter), conditionally attaching `HTTP-Referer` and `X-Title` only when targeting `openrouter.ai`, and configurable temperature (`0.7` default).
+- **`get_llm(model, api_key, base_url, temperature, enable_thinking, json_mode)`**: Instantiates `ChatOpenAI` configured with resolved `settings.resolved_llm_*` values (defaulting to OpenRouter), JSON output mode (`response_format: {"type": "json_object"}` by default), conditionally attaching `HTTP-Referer` and `X-Title` only when targeting `openrouter.ai`, optional reasoning-toggle `extra_body` (`reasoning.enabled` on OpenRouter; `chat_template_kwargs.enable_thinking` on NVIDIA NIM/vLLM-compatible APIs), and configurable temperature (`0.7` default).
 - **`parse_llm_response(raw_content)`**: Implements defensive JSON extraction by stripping leading/trailing markdown code fences (```json ... ```) prior to `json.loads` parsing.
 
 ### 3. `logger.py` Observability & Diagnostic Engine:

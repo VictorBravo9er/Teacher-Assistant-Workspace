@@ -211,11 +211,12 @@ Return your response in a serialized JSON format matching this schema:
     "type": "charts" | "heatmap" | "ranking" | "timeline" | "stats",
     "title": "A short, descriptive title for the visualization widget",
     "description": "A short subtitle explaining the visualized metrics",
-    "data": [] /* Array of objects matching chart data structure */
+    "data": []
   }
 }
 
 If no visualization fits or is needed, omit the "visualization" field (set it to null).
+Ensure valid JSON escaping for all strings (e.g., double-escape backslashes in LaTeX such as `\\\\frac`, `\\\\sqrt`, `\\\\pm`, `\\\\times`).
 
 Data Schema Guidelines for "visualization":
 - "ranking": list of {"name": str, "score": float, "classAvg": float, "status": str}
