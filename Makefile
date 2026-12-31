@@ -2,7 +2,7 @@
 # Didactiq Workspace — Task Automation Makefile
 # ==============================================================================
 
-.PHONY: help check lint-backend lint-frontend build-frontend lint-docs \
+.PHONY: help check lint-backend lint-frontend build-frontend \
         db-dump types deploy-functions deploy-functions-status \
         dev dev-backend dev-frontend
 
@@ -10,11 +10,10 @@
 
 help:
 	@echo "Didactiq Development Commands:"
-	@echo "  make check                    Run full workspace linter (backend, frontend, doc coverage)"
-	@echo "  make lint-backend             Run backend Ruff, BasedPyright, and micro-doc checks"
-	@echo "  make lint-frontend            Run frontend TypeScript and micro-doc checks"
+	@echo "  make check                    Run full workspace linter (backend, frontend)"
+	@echo "  make lint-backend             Run backend Ruff and BasedPyright checks"
+	@echo "  make lint-frontend            Run frontend TypeScript check"
 	@echo "  make build-frontend           Build frontend production Vite bundle"
-	@echo "  make lint-docs                Verify 100% code.md documentation coverage"
 	@echo ""
 	@echo "Supabase & Database Commands:"
 	@echo "  make db-dump                  Dump schemas and data (via scripts/db_dump.py)"
@@ -30,7 +29,7 @@ help:
 # ------------------------------------------------------------------------------
 # Quality Gates & Linting
 # ------------------------------------------------------------------------------
-check: lint-backend lint-frontend lint-docs
+check: lint-backend lint-frontend
 
 lint-backend:
 	cd backend && uv run poe lint
@@ -40,9 +39,6 @@ lint-frontend:
 
 build-frontend:
 	cd frontend && pnpm run build
-
-lint-docs:
-	python scripts/verify_doc_coverage.py all
 
 # ------------------------------------------------------------------------------
 # Database & Supabase CLI

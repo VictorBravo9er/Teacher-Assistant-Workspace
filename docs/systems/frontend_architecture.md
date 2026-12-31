@@ -114,7 +114,7 @@ flowchart TD
 ## 3. Core Feature Modules
 
 ### 3.1 Classroom Management (`features/classroom/`)
-- **`ClassDetails.tsx`**: Central hub displaying class metadata, syllabus materials, active AI instructions, class announcements, and quick action bars. Profile Edit/Save/Cancel controls (`class-profile-edit-button`, `class-profile-save-button`, `class-profile-cancel-button`) reside directly inside the **Class Profile** tab header (`class-details-tab-profile`), while CRUD buttons for **Materials** (`materials-upload-file-button`, remove `Trash2`) and **Class Guidelines** (`instructions-new-guideline-button`, delete `Trash2`) are always visible.
+- **`ClassDetails.tsx`**: Central hub displaying class metadata, syllabus materials (3-mode creation: `File`, `URL`, `Text`), active AI instructions, class announcements, and quick action bars. Profile Edit/Save/Cancel controls (`class-profile-edit-button`, `class-profile-save-button`, `class-profile-cancel-button`) reside directly inside the **Class Profile** tab header (`class-details-tab-profile`), while CRUD buttons for **Materials** (`materials-upload-file-button`, remove `Trash2`) and **Class Guidelines** (`instructions-new-guideline-button`, delete `Trash2`) are always visible. Profile inputs maintain a fixed box model (`border rounded-md px-1.5 py-1` / `min-h-[38px]`) across view and edit modes, swapping only border/background colors (`transition-colors`) for zero layout shift. Assessment creation enforces `to_be_scored = false OR (due_at IS NOT NULL AND max_score IS NOT NULL)` before dispatch, and `notify-material` fires only after `public.materials` persistence (`newMat.id`).
 - **`CreateClassModal.tsx`**: Multi-step modal for creating new classes from scratch or cloning reusable templates (selecting Fork / Independent Copies vs Shared Reference for template materials).
 - **`GradebookMatrix.tsx`**: Realtime spreadsheet-style matrix cross-referencing enrolled students against assigned materials, displaying current scores, submission badges (`Submitted`, `Evaluated`, `Graded`), and class averages. *(Proposed misconception review badges from `/api/misconceptions/proposed` are backend-ready and pending frontend integration.)*
 - **`MaterialPreviewModal.tsx`**: Interactive polymorphic previewer displaying files (via signed URLs from `get-material-url`), external URLs, and native inline text content. *(AI syllabus insights panel via `get_material_ai_insights()` is pending UI wiring.)*
@@ -125,9 +125,9 @@ flowchart TD
 ### 3.2 Student Portfolios & Assessment (`features/students/`)
 - **`StudentRegister.tsx`**: Comprehensive student directory with performance tier badges (`High`, `Average`, `At Risk`, `Unassessed`) and 0ms optimistic student enrollment/invitation cards (`"Inviting..."`).
 - **`StudentDetailModal.tsx`**: 360-degree student portfolio showing cumulative score, assignment history, attendance rate, accommodation `customFields`, and a section-scoped `Edit / Save / Cancel` toggle (`student-detail-edit-dossier-button`, `student-detail-save-dossier-button`, `student-detail-cancel-dossier-button`) governing **Contact Dossier** and **Family & Guardians**. *(Concept gap integration via `get_student_concept_gaps()` is pending UI wiring.)*
-- **`AttendanceManagerModal.tsx`**: Fast daily roll-call modal supporting quick status marking (`Present`, `Absent`, `Late`, `Excused`) with aggregate attendance rate recalculation.
-- **`ReportCardModal.tsx`**: Printable and exportable student report card generator compiling grades, attendance records, teacher comments, and printable PDF layouts.
-- **`SubmissionGradingModal.tsx`**: Side-by-side grading workbench allowing teachers to review student work (File/URL/Text), adjust criterion scores, author student feedback, and trigger `"Diagnose with AI"` *(currently runs a local heuristic stub before opening `AIDiagnosticDiffModal.tsx`; live `/api/grade` and `get_submission_ai_diagnostic()` wiring is pending)*.
+- **`AttendanceManagerModal.tsx`**: Fast daily roll-call modal supporting quick status marking (`Present`, `Absent`, `Late`, `Excused`) with aggregate attendance rate recalculation via `calculateAttendanceRate(records, lateWeight = 0.5)`: `(Present + Excused + lateWeight * Late) / Total * 100`.
+- **`ReportCardModal.tsx`**: Printable and exportable student report card generator compiling grades, attendance records, teacher comments, and printable PDF layouts (`@media print` targeting `#report-card-printable`, `print-color-adjust: exact`, `print-avoid-break`, and temporarily setting `document.title` to `Report_Card_<Student>_<Course>` for clean PDF filenames).
+- **`SubmissionGradingModal.tsx`**: Side-by-side grading workbench allowing teachers to review student work (File/URL/Text, with `getSubmissionDownloadUrl` safely ignoring `grade://`, `text://`, and empty paths), adjust criterion scores, author student feedback, and trigger `"Diagnose with AI"` *(currently runs a local heuristic stub before opening `AIDiagnosticDiffModal.tsx`; live `/api/grade` and `get_submission_ai_diagnostic()` wiring is pending)*.
 - **`StudentSubmissionUploadModal.tsx`**: Teacher-assisted submission modal allowing educators to directly upload, link, or record student assignment submissions on behalf of students.
 
 ---
@@ -217,7 +217,10 @@ flowchart LR
     SvcNotif --> EdgeFunctions
 ```
 
-### Hook Responsibilities:
+### Hook & Context Invariants:
+0. **`AuthContext`**:
+   - `useAuth()` throws outside `<AuthProvider>`; persists JWT sessions via Supabase's `localStorage` adapter; subscribes to `onAuthStateChange` so login, logout, and token refresh propagate immediately.
+   - `themeStyles.ts` serves as the Tier 3 Tailwind style dictionary (`STYLES.modalBackdrop`, `STYLES.inputBase`, `STYLES.cardSurface`, `STYLES.badgePill`) to prevent class drift across components.
 1. **`useWorkspaceData`**:
    - Fetches and caches the user's institutes, active classes, and curriculum templates on login.
    - Manages active institute and class selection states.
@@ -263,7 +266,7 @@ For operations where browser cancellation or premature tab closure corrupts stat
   - `handleUpdateClass` checks whether `updatedFields` includes any persisted `public.classes` columns before calling `classService.updateClass`, and `classService.updateClass` short-circuits immediately when `Object.keys(dbUpdates).length === 0`. Synchronizing child collections (`students`, `materials`, `instructions`, `ragSessions`) in local React state dispatches **zero** `UPDATE public.classes` queries.
 - **Buffered Student Dossier Drafts (`StudentDetailModal.tsx` & `StudentRegister.tsx`)**:
   - Contact Dossier and Family/Guardian fields (`phone`, `address`, `parentName`, `parentContact`, `parentNotes`, `statusIndicator`) are buffered in local `dossierDraft` state and persisted once via the **Save Dossier** button (`student-detail-save-dossier-button`).
-  - `handleUpdateStudentDetails` forwards only `updatedFields` to `studentService.updateStudentClassData`, which short-circuits when `dbUpdates` is empty, preventing submission list updates (`{ submissions }`) from firing redundant `UPDATE public.class_students` queries.
+  - `handleUpdateStudentDetails` forwards only `updatedFields` to `studentService.updateStudentClassData`, which splits updates into `studentUpdates` (`public.students`: `phone`, `address`, `parent_name`, `parent_contact`) and `classStudentUpdates` (`public.class_students`: `roll_number`, `parent_notes`, `custom_fields`, `performance_tier`, `current_score`, etc.), firing each query only when non-empty. This prevents submission list updates (`{ submissions }`) from firing redundant database writes.
   - Inline class renaming in `Sidebar.tsx` guards `handleSaveRename` with `renameCommittedRef` and a dirty check (`trimmed !== ws.name`) to prevent `Enter` + `onBlur` double-firing and skip unchanged class names.
 
 

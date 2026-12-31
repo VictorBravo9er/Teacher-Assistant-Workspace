@@ -20,15 +20,15 @@ backend/
     │   ├── ontology.py         # OntologyService managing OKF v0.2 graph nodes, recursive CTE traversals, and misconception reviews
     │   └── tree_indexer.py     # TreeIndexerService for PageIndex-inspired hierarchical JSONB outline & summary trees
     ├── lib/
-    │   ├── config.py           # Pydantic Settings SSOT loaded from repository root .env
+    │   ├── config.py           # Pydantic Settings SSOT loaded from repository root .env (LLM_* + legacy OPENROUTER_*)
     │   ├── db.py               # Asynchronous PostgreSQL connection pool (psycopg_pool.AsyncConnectionPool) with lifespan management
     │   ├── formatter.py        # String and context serializers for prompts
-    │   ├── llm.py              # OpenRouter ChatOpenAI client factory and JSON parser
-    │   └── logger.py           # Centralized structured logger
+    │   ├── llm.py              # Provider-agnostic ChatOpenAI client factory (get_llm) and JSON parser
+    │   └── logger.py           # Centralized structured logger (x-request-id, cohort rotation, JSONL telemetry)
     └── types/
         ├── ai.py               # Pydantic models for grading, trees, OKF v0.2 graph nodes, misconceptions, and consolidation
         ├── schemas.py          # Pydantic models for chat payloads, messages, and student portfolios
-        └── db.py               # Auto-generated database table representations
+        └── db.py               # Auto-generated read-only database TypedDicts (regenerate via make types; never edit manually)
 ```
 
 ---
@@ -174,31 +174,22 @@ flowchart TD
 
 ---
 
-## 3. LLM Integration & Parser Subsystem (`src/lib/llm.py`)
+## 3. LLM Integration, Parser & Observability (`src/lib/llm.py`, `src/lib/logger.py`)
 
-The backend connects to external LLM providers via OpenRouter using LangChain's `ChatOpenAI`:
+The backend connects to any OpenAI-compatible LLM provider (defaulting to OpenRouter via `LLM_*` settings with legacy `OPENROUTER_*` fallbacks in `src/lib/config.py`) using LangChain's `ChatOpenAI`:
 
-```python
-def get_openrouter_llm(model: str, api_key: str) -> ChatOpenAI:
-    """Instantiate and return the LangChain OpenRouter-backed ChatOpenAI client."""
-    extra_headers: dict[str, str] = {
-        "X-Title": os.getenv("OPENROUTER_TITLE", "Didactiq"),
-    }
-    site_url = os.getenv("OPENROUTER_HTTP_REFERER") or os.getenv("APP_URL")
-    if site_url:
-        extra_headers["HTTP-Referer"] = site_url
-
-    return ChatOpenAI(
-        model=model,
-        api_key=SecretStr(api_key),
-        base_url="https://openrouter.ai/api/v1",
-        model_kwargs={"extra_headers": extra_headers},
-        temperature=0.7,
-    )
-```
+- **`get_llm(model, api_key, base_url, temperature, enable_thinking, json_mode)`**:
+  - Resolves defaults from `settings.resolved_llm_*`, enables `response_format: {"type": "json_object"}` by default, and sets `temperature=0.7`.
+  - Attaches `HTTP-Referer` and `X-Title` headers **only** when targeting `openrouter.ai`.
+  - Maps optional reasoning-toggle `extra_body` per provider (`reasoning.enabled` on OpenRouter; `chat_template_kwargs.enable_thinking` on NVIDIA NIM / vLLM-compatible APIs).
 
 ### Resilient JSON Extraction:
-LLM responses can occasionally wrap JSON in markdown blocks (` ```json ... ``` `) or include conversational preamble. The `parse_llm_response()` utility robustly isolates and parses JSON objects using regex delimiters and fallback cleaning routines.
+LLM responses can occasionally wrap JSON in markdown blocks (` ```json ... ``` `) or include conversational preamble. The `parse_llm_response()` utility strips leading/trailing markdown code fences prior to `json.loads` parsing.
+
+### Structured Logging & Telemetry (`src/lib/logger.py`):
+- **Request ID Tracing**: ContextVar-backed `RequestIdFilter` injects active `x-request-id` into all log records across async tasks.
+- **Coordinated Cohort Rotation**: Synchronizes file rotation across `.log`, `-error.log`, and `.jsonl` streams every 5,000 primary entries.
+- **Execution Telemetry**: `measure_async` logs async execution durations in milliseconds for automated analysis.
 
 ---
 
@@ -272,7 +263,7 @@ The service layer implements the **Lean Dual-Engine Knowledge Architecture**, re
 - **Purpose**: Solves context fragmentation for long documents ($\ge 20$ pages or $\ge 15,000$ characters) such as textbooks, state curriculum standards, and multi-unit syllabi.
 - **PageIndex Hierarchical Tree Construction**:
   - Splits Markdown text by headings (`#`, `##`, `###`) with a 3,500-character chunk fallback when headings are absent (`depth` 1–2 hierarchy).
-  - Synthesizes single-pass LLM section summaries, key pedagogical concepts, and estimated token counts (`root_node` JSONB includes computed metadata and child nodes).
+  - Synthesizes single-pass LLM section summaries over up to 15 section excerpts (`[:400]` chars each), extracting key pedagogical concepts and estimated token counts, and falling back to 200-char heuristic excerpts on LLM failure.
   - Persists JSONB tree representation to `ai.material_trees` indexed by B-Tree `idx_ai_mat_trees_material_id`.
 - **Top-Down Branch Navigation (`traverse_tree`)**: Traverses from document root $\to$ target unit $\to$ target section in $<15\text{ms}$ on cached trees, extracting only the top matching leaf passage with section breadcrumbs rather than loading entire documents.
 
@@ -287,7 +278,8 @@ The service layer implements the **Lean Dual-Engine Knowledge Architecture**, re
   - Orphaned concept nodes lacking parent linkages or material bindings.
   - Cyclic prerequisite dependencies ($A \to B \to A$) via recursive cycle detection.
   - Records detailed lint results into `ai.knowledge_lint_reports` and execution metrics into `ai.consolidation_runs`.
-- **Autonomous Misconception Dreaming**: Synthesizes student errors across evaluated submissions to detect recurrent pedagogical pitfalls, inserting them into `ai.ontology_misconceptions` with `status = 'proposed'`.
+- **Autonomous Misconception Dreaming**: Synthesizes student errors across recent evaluated submissions (`>= 2` rows required) to detect recurrent pedagogical pitfalls, inserting them into `ai.ontology_misconceptions` with `status = 'proposed'`.
+- **Dynamic Mastery Sync (`EvaluatorService` → `OntologyService`)**: `update_student_mastery()` upserts `ai.student_concept_mastery` (currently overwrites `mastery_score` on conflict; $\alpha = 0.35$ exponential moving average smoothing is the planned target formula).
 
 ### 7.4 Chat Service (`src/service/chat.py`)
 - **Pre-Query Soft-Warning Gate**: Checks query concepts against classroom materials using `ai.check_answerable`. If coverage is low ($< 0.4$), returns a cooperative soft-warning caveat (`is_soft_warning: true`, `requires_confirmation: true`) asking if the teacher wishes to proceed.

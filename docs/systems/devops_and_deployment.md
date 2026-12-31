@@ -56,7 +56,6 @@ flowchart TD
 
     GenTypes["_generate_types.py (Concurrent TS & Python Gen)"]
     TooltipAudit["_verify_enum_tooltips.py"]
-    DocLinter["verify_doc_coverage.py (Doc Linter)"]
     EdgeDeploy["deploy_edge_functions.py (Guarded Edge Deployer)"]
     DBDump["db_dump.py (Parallel DDL & Fixture Dumper)"]
     VerifySB["verify_supabase.mjs (CI Static Gate)"]
@@ -88,13 +87,12 @@ flowchart TD
    - Dumps per-schema DDL (`schema.<name>.sql` for `public`, `ai`, and `langgraph` in `supabase/schemas/`) and table fixtures (`supabase/seed.sql`) via `pnpx supabase --remote`. Available via `make db-dump`.
 4. **`verify_supabase.mjs`**:
    - CI static gate validating migration filename format/uniqueness/non-empty contents, `deployed.json` validity, and TypeScript transpilation of `supabase/functions/**/*.ts`.
-5. **`verify_doc_coverage.py`**:
-   - Documentation coverage linter attached to `uv run poe lint`, `pnpm run lint`, and `make lint-docs`.
 
 Database migrations and resets are run directly via the Supabase CLI:
 - `pnpx supabase migration list --remote` — inspect applied vs. pending migrations.
 - `pnpx supabase db push --remote --include-all` — push pending migrations.
 - `pnpx supabase db reset --remote` — reset the remote database.
+- `supabase/schemas/schema-reset.sql` — local teardown script that drops/recreates `public`, `ai`, and `langgraph` schemas and resets `supabase_migrations.schema_migrations` alongside `schema.<name>.sql` DDL dumps.
 
 ---
 
@@ -179,6 +177,6 @@ flowchart LR
    - Executes `python scripts/deploy_edge_functions.py --use-api --yes --strict` authenticated with `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF`.
    - Uses `supabase/functions/deployed.json` composite hashes to deploy only changed or unregistered functions non-interactively, then commits and pushes updated `deployed.json` with `permissions: contents: write` and `[skip ci]`. Also supports manual triggers via `workflow_dispatch`.
 3. **CI Validation Gate (`.github/workflows/ci.yml`)**:
-   - Validates docs (`verify_doc_coverage.py`), backend (`uv run poe lint`), frontend (`pnpm run lint` + Vite build), and Supabase migration ordering + Edge Function TypeScript syntax (`scripts/verify_supabase.mjs`).
+   - Validates backend (`uv run poe lint`), frontend (`pnpm run lint` + Vite build), and Supabase migration ordering + Edge Function TypeScript syntax (`scripts/verify_supabase.mjs`).
 4. **Application Hosting Stage**:
    - Managed automatically by Vercel's Git integration using [`bash-decide.sh`](../../bash-decide.sh) as the Ignored Build Step.

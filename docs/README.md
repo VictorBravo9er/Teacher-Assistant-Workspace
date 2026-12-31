@@ -22,11 +22,10 @@ The workspace includes a root [`Makefile`](../Makefile) to streamline quality ga
 
 | Target | Description | Equivalent Underlying Command |
 | :--- | :--- | :--- |
-| **`make check`** | Run full workspace quality gate | `make lint-backend && make lint-frontend && make lint-docs` |
+| **`make check`** | Run full workspace quality gate | `make lint-backend && make lint-frontend` |
 | **`make lint-backend`** | Verify Python types & formatting | `cd backend && uv run poe lint` |
 | **`make lint-frontend`** | Verify TypeScript types & contracts | `cd frontend && pnpm run lint` |
 | **`make build-frontend`** | Compile production Vite bundle | `cd frontend && pnpm run build` |
-| **`make lint-docs`** | Audit 100% `code.md` micro-doc coverage | `python scripts/verify_doc_coverage.py all` |
 | **`make db-dump`** | Dump both schemas and table data | `python scripts/db_dump.py --both` |
 | **`make types`** | Regenerate TS & Python DB contracts | `python scripts/_generate_types.py` |
 | **`make deploy-functions`** | Deploy modified Supabase Edge Functions (no Docker) | `python scripts/deploy_edge_functions.py --use-api` |
