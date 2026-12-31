@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Local pre-commit quality gate: run only checks for staged subsystems.
+staged_files="$(git diff --cached --name-only --diff-filter=ACMR)"
+if [ -z "$staged_files" ]; then
+  exit 0
+fi
+
+run_backend=0
+run_frontend=0
+run_supabase=0
+
+while IFS= read -r file; do
+  case "$file" in
+    backend/*) run_backend=1 ;;
+    frontend/*) run_frontend=1 ;;
+    supabase/*|scripts/verify_supabase.mjs) run_supabase=1 ;;
+  esac
+done <<< "$staged_files"
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+if [ "$run_backend" -eq 1 ]; then
+  echo "[pre-commit] Running backend lint (ruff + basedpyright)..."
+  (cd backend && uv run poe lint)
+fi
+
+if [ "$run_frontend" -eq 1 ]; then
+  echo "[pre-commit] Running frontend lint (tsc --noEmit)..."
+  (cd frontend && pnpm run lint)
+fi
+
+if [ "$run_supabase" -eq 1 ]; then
+  echo "[pre-commit] Verifying Supabase migrations & Edge Functions..."
+  node scripts/verify_supabase.mjs
+fi

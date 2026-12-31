@@ -2,7 +2,7 @@
 # Didactiq Workspace — Task Automation Makefile
 # ==============================================================================
 
-.PHONY: help check lint-backend lint-frontend build-frontend \
+.PHONY: help check lint-backend lint-frontend build-frontend setup-hooks \
         db-dump types deploy-functions deploy-functions-status \
         dev dev-backend dev-frontend
 
@@ -14,6 +14,7 @@ help:
 	@echo "  make lint-backend             Run backend Ruff and BasedPyright checks"
 	@echo "  make lint-frontend            Run frontend TypeScript check"
 	@echo "  make build-frontend           Build frontend production Vite bundle"
+	@echo "  make setup-hooks              Enable local .githooks/pre-commit checks"
 	@echo ""
 	@echo "Supabase & Database Commands:"
 	@echo "  make db-dump                  Dump schemas and data (via scripts/db_dump.py)"
@@ -39,6 +40,11 @@ lint-frontend:
 
 build-frontend:
 	cd frontend && pnpm run build
+
+setup-hooks:
+	git config core.hooksPath .githooks
+	chmod +x .githooks/pre-commit
+	@echo "Enabled git hooks from .githooks/"
 
 # ------------------------------------------------------------------------------
 # Database & Supabase CLI
