@@ -4,6 +4,7 @@ from typing import cast
 
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
+
 from src.lib.config import settings
 from src.lib.logger import llm_logger
 
@@ -24,9 +25,7 @@ def get_llm(
         temperature if temperature is not None else settings.llm_temperature
     )
     resolved_enable_thinking = (
-        enable_thinking
-        if enable_thinking is not None
-        else settings.llm_enable_thinking
+        enable_thinking if enable_thinking is not None else settings.llm_enable_thinking
     )
 
     llm_logger.info(
@@ -81,16 +80,16 @@ def _repair_invalid_json_escapes(text: str) -> str:
     )
 
 
-def parse_llm_response(raw_content: str | list[str | dict[str, object]]) -> dict[str, object]:
+def parse_llm_response(
+    raw_content: str | list[str | dict[str, object]],
+) -> dict[str, object]:
     """Clean Markdown formatting blocks and load string payload into structured dict with diagnostic logging."""
     if not isinstance(raw_content, str):
         raw_content = str(raw_content)
 
     clean_text = raw_content.strip()
-    if clean_text.startswith("```json"):
-        clean_text = clean_text[7:]
-    if clean_text.endswith("```"):
-        clean_text = clean_text[:-3]
+    clean_text = clean_text.removeprefix("```json")
+    clean_text = clean_text.removesuffix("```")
     clean_text = clean_text.strip()
 
     try:
@@ -118,5 +117,7 @@ def parse_llm_response(raw_content: str | list[str | dict[str, object]]) -> dict
             "Successfully parsed LLM JSON response (keys=%s)", list(dict_val.keys())
         )
         return dict_val
-    llm_logger.warning("LLM response parsed into non-dict type: %s", type(parsed).__name__)
+    llm_logger.warning(
+        "LLM response parsed into non-dict type: %s", type(parsed).__name__
+    )
     return {"raw": parsed}

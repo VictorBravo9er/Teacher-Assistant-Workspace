@@ -5,6 +5,7 @@ from typing import Any, cast
 
 from langchain_core.messages import BaseMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
+
 from src.lib.config import settings
 from src.lib.db import fetch_all, fetch_one
 from src.lib.formatter import (
@@ -19,9 +20,31 @@ from src.service.tree_indexer import TreeIndexerService
 from src.types.schemas import ChatPayload
 
 _STOP_WORDS = {
-    "the", "and", "for", "with", "that", "this", "from", "have", "what",
-    "how", "why", "when", "where", "who", "which", "about", "show", "tell",
-    "give", "please", "help", "class", "student", "teacher", "workspace",
+    "the",
+    "and",
+    "for",
+    "with",
+    "that",
+    "this",
+    "from",
+    "have",
+    "what",
+    "how",
+    "why",
+    "when",
+    "where",
+    "who",
+    "which",
+    "about",
+    "show",
+    "tell",
+    "give",
+    "please",
+    "help",
+    "class",
+    "student",
+    "teacher",
+    "workspace",
 }
 
 
@@ -137,8 +160,12 @@ class ChatService:
 
         api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            chat_logger.error("Missing LLM_API_KEY / OPENROUTER_API_KEY environment variable")
-            raise ValueError("LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty.")
+            chat_logger.error(
+                "Missing LLM_API_KEY / OPENROUTER_API_KEY environment variable"
+            )
+            raise ValueError(
+                "LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty."
+            )
 
         last_user_message = payload.messages[-1].text if payload.messages else ""
         query_terms = _extract_query_terms(last_user_message)
@@ -152,7 +179,10 @@ class ChatService:
                 check_res = await OntologyService.check_answerable(
                     resolved_class_id, query_terms
                 )
-                if check_res.requires_confirmation and not payload.confirmed_soft_warning:
+                if (
+                    check_res.requires_confirmation
+                    and not payload.confirmed_soft_warning
+                ):
                     chat_logger.info(
                         "Pre-query soft warning triggered: coverage=%.2f, missing=%s",
                         check_res.coverage_score,
@@ -182,8 +212,10 @@ class ChatService:
                         "> [!NOTE]\n"
                         "> *Notice: Course material processing and knowledge consolidation for this topic are incomplete. Response generated with caveats.*\n\n"
                     )
-            except Exception as exc:
-                chat_logger.warning("Soft warning gate check encountered error: %s", exc)
+            except Exception as exc:  # noqa: BLE001
+                chat_logger.warning(
+                    "Soft warning gate check encountered error: %s", exc
+                )
 
         # 2. Dual-Engine Retrieval (Tree Navigation + Prerequisite Chains)
         knowledge_context = ""
@@ -191,15 +223,13 @@ class ChatService:
             knowledge_context = await cls._retrieve_knowledge_context(
                 resolved_class_id, query_terms
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             chat_logger.warning("Dual-engine retrieval encountered error: %s", exc)
 
         # 3. Format classroom, students, and session configurations
         class_context = format_classroom_context(payload)
         students_context = format_students_context(payload.students)
-        analysis_config_text = format_analysis_config_context(
-            payload.newAnalysisConfig
-        )
+        analysis_config_text = format_analysis_config_context(payload.newAnalysisConfig)
 
         system_instruction = """You are an AI pedagogical assistant and educational data analyst.
 Your target is to help teachers manage student portfolios, draft personalized grading feedback, evaluate syllabus materials, and diagnose learning gaps. Ground your advice in the provided curriculum materials and prerequisite knowledge chains whenever available.
@@ -246,7 +276,8 @@ Data Schema Guidelines for "visualization":
         formatted_messages = prompt_template.format_messages(
             history=history_msgs,
             class_context=class_context,
-            knowledge_context=knowledge_context or "No active material tree excerpts indexed.",
+            knowledge_context=knowledge_context
+            or "No active material tree excerpts indexed.",
             students_context=students_context,
             analysis_config_text=analysis_config_text,
             user_prompt=last_user_message,

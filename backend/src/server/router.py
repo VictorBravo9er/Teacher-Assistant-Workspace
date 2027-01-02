@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
 import time
+from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
+
 from src.lib.config import settings
 from src.lib.db import fetch_one
 from src.lib.logger import chat_logger, eval_logger, http_logger
@@ -59,15 +60,19 @@ async def health_check() -> JSONResponse:
             db_check = DatabaseHealthCheck(status="ok", latency_ms=db_latency_ms)
     except TimeoutError:
         db_latency_ms = round((time.perf_counter() - db_start) * 1000.0, 2)
-        http_logger.warning("Health check database probe timed out after %.1fms", db_latency_ms)
+        http_logger.warning(
+            "Health check database probe timed out after %.1fms", db_latency_ms
+        )
         db_check = DatabaseHealthCheck(
             status="error",
             latency_ms=db_latency_ms,
             error="Database check timed out",
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         db_latency_ms = round((time.perf_counter() - db_start) * 1000.0, 2)
-        http_logger.warning("Health check database probe failed: %s", type(exc).__name__)
+        http_logger.warning(
+            "Health check database probe failed: %s", type(exc).__name__
+        )
         db_check = DatabaseHealthCheck(
             status="error",
             latency_ms=db_latency_ms,
@@ -119,7 +124,9 @@ async def grade_endpoint(req: GradeRequest) -> GradeResponse:
     eval_logger.info("POST /api/grade received for submission_id=%s", req.submission_id)
     try:
         result = await EvaluatorService.grade_submission(req, LLM_MODEL)
-        eval_logger.info("POST /api/grade completed for submission_id=%s", req.submission_id)
+        eval_logger.info(
+            "POST /api/grade completed for submission_id=%s", req.submission_id
+        )
         return result
     except Exception as e:
         eval_logger.error("Error processing POST /api/grade: %s", str(e), exc_info=True)
@@ -130,7 +137,9 @@ async def grade_endpoint(req: GradeRequest) -> GradeResponse:
 async def analyze_material_endpoint(
     req: MaterialAnalyzeRequest,
 ) -> MaterialAnalyzeResponse:
-    eval_logger.info("POST /api/materials/analyze received for material_id=%s", req.material_id)
+    eval_logger.info(
+        "POST /api/materials/analyze received for material_id=%s", req.material_id
+    )
     try:
         result = await EvaluatorService.analyze_material(req, LLM_MODEL)
         eval_logger.info(
@@ -138,13 +147,17 @@ async def analyze_material_endpoint(
         )
         return result
     except Exception as e:
-        eval_logger.error("Error processing POST /api/materials/analyze: %s", str(e), exc_info=True)
+        eval_logger.error(
+            "Error processing POST /api/materials/analyze: %s", str(e), exc_info=True
+        )
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.post("/materials/tree", response_model=MaterialTreeResponse)
 async def get_or_build_material_tree(req: MaterialTreeRequest) -> MaterialTreeResponse:
-    eval_logger.info("POST /api/materials/tree received for material_id=%s", req.material_id)
+    eval_logger.info(
+        "POST /api/materials/tree received for material_id=%s", req.material_id
+    )
     try:
         existing = await TreeIndexerService.get_tree(req.material_id)
         if existing and not req.force_rebuild:
@@ -186,7 +199,9 @@ async def get_or_build_material_tree(req: MaterialTreeRequest) -> MaterialTreeRe
     except HTTPException:
         raise
     except Exception as e:
-        eval_logger.error("Error processing POST /api/materials/tree: %s", str(e), exc_info=True)
+        eval_logger.error(
+            "Error processing POST /api/materials/tree: %s", str(e), exc_info=True
+        )
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
@@ -194,15 +209,17 @@ async def get_or_build_material_tree(req: MaterialTreeRequest) -> MaterialTreeRe
 async def run_consolidation_endpoint(
     req: ConsolidationRequest,
 ) -> ConsolidationResponse:
-    eval_logger.info("POST /api/consolidation/run received for class_id=%s", req.class_id)
+    eval_logger.info(
+        "POST /api/consolidation/run received for class_id=%s", req.class_id
+    )
     try:
-        result = await ConsolidationService.run_daily_consolidation(
-            req, LLM_MODEL
-        )
+        result = await ConsolidationService.run_daily_consolidation(req, LLM_MODEL)
         eval_logger.info("POST /api/consolidation/run completed successfully")
         return result
     except Exception as e:
-        eval_logger.error("Error processing POST /api/consolidation/run: %s", str(e), exc_info=True)
+        eval_logger.error(
+            "Error processing POST /api/consolidation/run: %s", str(e), exc_info=True
+        )
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
@@ -215,7 +232,9 @@ async def get_proposed_misconceptions_endpoint(
         result = await OntologyService.get_proposed_misconceptions(class_id)
         return result
     except Exception as e:
-        eval_logger.error("Error fetching proposed misconceptions: %s", str(e), exc_info=True)
+        eval_logger.error(
+            "Error fetching proposed misconceptions: %s", str(e), exc_info=True
+        )
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
@@ -231,7 +250,16 @@ async def review_misconception_endpoint(
         await OntologyService.review_misconception(
             misconception_id, req.status, req.reviewer_id
         )
-        return {"status": "ok", "misconception_id": misconception_id, "new_status": req.status}
+        return {
+            "status": "ok",
+            "misconception_id": misconception_id,
+            "new_status": req.status,
+        }
     except Exception as e:
-        eval_logger.error("Error reviewing misconception %s: %s", misconception_id, str(e), exc_info=True)
+        eval_logger.error(
+            "Error reviewing misconception %s: %s",
+            misconception_id,
+            str(e),
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e)) from e

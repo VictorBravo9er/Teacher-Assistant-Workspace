@@ -9,25 +9,28 @@ Supports two execution modes controlled by ``DIDACTIQ_TEST_MODE`` (or ``TEST_MOD
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator, Callable, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack, asynccontextmanager
 import asyncio
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
 import inspect
 import json
 import os
-from pathlib import Path
 import sys
+import uuid
+from collections.abc import AsyncGenerator, Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, asynccontextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Literal, cast
 from unittest.mock import patch
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
-import uuid
 
 from dotenv import load_dotenv
 from httpx import ASGITransport, AsyncClient
-from langchain_core.callbacks import AsyncCallbackManagerForLLMRun, CallbackManagerForLLMRun
+from langchain_core.callbacks import (
+    AsyncCallbackManagerForLLMRun,
+    CallbackManagerForLLMRun,
+)
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
@@ -60,12 +63,18 @@ class TestConfig:
 def get_test_config(override_mode: TestMode | None = None) -> TestConfig:
     """Resolve current test execution configuration without printing secret values."""
     raw_mode = (
-        override_mode
-        or os.getenv("DIDACTIQ_TEST_MODE")
-        or os.getenv("TEST_MODE")
-        or "offline"
-    ).strip().lower()
-    mode: TestMode = "live" if raw_mode == "live" else ("auto" if raw_mode == "auto" else "offline")
+        (
+            override_mode
+            or os.getenv("DIDACTIQ_TEST_MODE")
+            or os.getenv("TEST_MODE")
+            or "offline"
+        )
+        .strip()
+        .lower()
+    )
+    mode: TestMode = (
+        "live" if raw_mode == "live" else ("auto" if raw_mode == "auto" else "offline")
+    )
     raw_url = (os.getenv("TEST_BASE_URL") or "").strip()
     return TestConfig(
         mode=mode,
@@ -83,7 +92,9 @@ def build_langgraph_postgres_uri(base_uri: str | None = None) -> str:
         raise ValueError("POSTGRES_URI is not set.")
     parsed = urlparse(raw)
     query_items = dict(parse_qsl(parsed.query, keep_blank_values=True))
-    query_items.setdefault("options", os.getenv("DB_OPTIONS", "-c search_path=langgraph"))
+    query_items.setdefault(
+        "options", os.getenv("DB_OPTIONS", "-c search_path=langgraph")
+    )
     new_query = urlencode(query_items, quote_via=quote)
     return urlunparse(parsed._replace(query=new_query))
 
@@ -96,15 +107,19 @@ async def is_postgres_reachable() -> bool:
     try:
         import psycopg
 
-        async with await psycopg.AsyncConnection.connect(uri, connect_timeout=3) as conn:
-            async with conn.cursor() as cur:
-                _ = await cur.execute("SELECT 1")
+        async with (
+            await psycopg.AsyncConnection.connect(uri, connect_timeout=3) as conn,
+            conn.cursor() as cur,
+        ):
+            _ = await cur.execute("SELECT 1")
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 
-def print_environment_banner(suite_name: str, cfg: TestConfig | None = None) -> TestConfig:
+def print_environment_banner(
+    suite_name: str, cfg: TestConfig | None = None
+) -> TestConfig:
     """Print non-sensitive environment status for interactive test sessions."""
     resolved = cfg or get_test_config()
     print(f"=== {suite_name} ===")
@@ -171,23 +186,38 @@ class FakeOpenRouterLLM(BaseChatModel):
                         {
                             "title": "Section 1: Reaction Rates & Collision Theory",
                             "summary": "Covers average vs instantaneous reaction rates and activation energy barriers.",
-                            "key_concepts": ["Reaction Rates", "Collision Theory", "Activation Energy"],
+                            "key_concepts": [
+                                "Reaction Rates",
+                                "Collision Theory",
+                                "Activation Energy",
+                            ],
                         },
                         {
                             "title": "Section 2: Rate Laws & Reaction Order",
                             "summary": "Derives differential rate laws and explains zero, first, and second order kinetics.",
-                            "key_concepts": ["Rate Laws", "Reaction Order", "Rate Constant"],
+                            "key_concepts": [
+                                "Rate Laws",
+                                "Reaction Order",
+                                "Rate Constant",
+                            ],
                         },
                         {
                             "title": "Section 3: Catalysis & Mechanisms",
                             "summary": "Explains elementary steps, rate-determining steps, and catalytic pathways.",
-                            "key_concepts": ["Catalysis", "Reaction Mechanism", "Rate-Determining Step"],
+                            "key_concepts": [
+                                "Catalysis",
+                                "Reaction Mechanism",
+                                "Rate-Determining Step",
+                            ],
                         },
                     ]
                 }
             )
 
-        if "pedagogical assessor" in lower or "evaluate student work against the provided rubric" in lower:
+        if (
+            "pedagogical assessor" in lower
+            or "evaluate student work against the provided rubric" in lower
+        ):
             return json.dumps(
                 {
                     "rubric_breakdown": [
@@ -215,7 +245,10 @@ class FakeOpenRouterLLM(BaseChatModel):
                 }
             )
 
-        if "ai curriculum specialist" in lower or "analyze the provided educational material" in lower:
+        if (
+            "ai curriculum specialist" in lower
+            or "analyze the provided educational material" in lower
+        ):
             return json.dumps(
                 {
                     "summary": "Comprehensive AP Chemistry unit on Chemical Kinetics, rate laws, and catalysis.",
@@ -244,7 +277,12 @@ class FakeOpenRouterLLM(BaseChatModel):
                     "sample_questions": [
                         {
                             "question": "If doubling [A] quadruples the initial reaction rate, what is the order with respect to A?",
-                            "options": ["Zero order", "First order", "Second order", "Third order"],
+                            "options": [
+                                "Zero order",
+                                "First order",
+                                "Second order",
+                                "Third order",
+                            ],
                             "answer": "Second order",
                             "explanation": "Since 2^2 = 4, the reaction is second order in A.",
                             "difficulty": "Intermediate",
@@ -282,8 +320,18 @@ class FakeOpenRouterLLM(BaseChatModel):
                         "title": "Class Mastery Snapshot",
                         "description": "Student scores compared with class average",
                         "data": [
-                            {"name": "Ada Lovelace", "score": 94.0, "classAvg": 82.0, "status": "High"},
-                            {"name": "Alan Turing", "score": 70.0, "classAvg": 82.0, "status": "Needs Review"},
+                            {
+                                "name": "Ada Lovelace",
+                                "score": 94.0,
+                                "classAvg": 82.0,
+                                "status": "High",
+                            },
+                            {
+                                "name": "Alan Turing",
+                                "score": 70.0,
+                                "classAvg": 82.0,
+                                "status": "Needs Review",
+                            },
                         ],
                     },
                 }
@@ -335,7 +383,9 @@ class MockDBState:
     ontology_concepts: dict[str, dict[str, Any]] = field(default_factory=dict)
     ontology_relationships: dict[str, dict[str, Any]] = field(default_factory=dict)
     material_concept_mappings: list[dict[str, Any]] = field(default_factory=list)
-    student_concept_mastery: dict[tuple[str, str, str], dict[str, Any]] = field(default_factory=dict)
+    student_concept_mastery: dict[tuple[str, str, str], dict[str, Any]] = field(
+        default_factory=dict
+    )
     submission_evaluations: dict[str, dict[str, Any]] = field(default_factory=dict)
     material_insights: dict[str, dict[str, Any]] = field(default_factory=dict)
     ontology_misconceptions: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -356,7 +406,11 @@ class MockDBState:
         # 1. ChatService: tree materials for class
         if "from public.materials m join public.class_materials cm" in norm:
             class_id = str(p[0])
-            mat_ids = {cm["material_id"] for cm in self.class_materials if cm["class_id"] == class_id}
+            mat_ids = {
+                cm["material_id"]
+                for cm in self.class_materials
+                if cm["class_id"] == class_id
+            }
             rows = [
                 {"id": mid, "name": self.materials[mid]["name"]}
                 for mid in mat_ids
@@ -418,7 +472,9 @@ class MockDBState:
                                     "concept_id": src,
                                     "concept_name": concept["name"],
                                     "code": concept.get("code"),
-                                    "bloom_level": concept.get("bloom_level", "Understand"),
+                                    "bloom_level": concept.get(
+                                        "bloom_level", "Understand"
+                                    ),
                                     "description": concept.get("description", ""),
                                 }
                             )
@@ -436,7 +492,9 @@ class MockDBState:
                     cid = str(m["concept_id"])
                     if cid not in seen and cid in self.ontology_concepts:
                         seen.add(cid)
-                        out.append({"id": cid, "name": self.ontology_concepts[cid]["name"]})
+                        out.append(
+                            {"id": cid, "name": self.ontology_concepts[cid]["name"]}
+                        )
             return out
 
         # 6. OntologyService: proposed misconceptions
@@ -445,7 +503,8 @@ class MockDBState:
             rows = [
                 dict(m)
                 for m in self.ontology_misconceptions.values()
-                if m["status"] == "proposed" and (class_filter is None or m.get("class_id") == class_filter)
+                if m["status"] == "proposed"
+                and (class_filter is None or m.get("class_id") == class_filter)
             ]
             rows.sort(key=lambda r: cast(datetime, r["created_at"]), reverse=True)
             return rows
@@ -480,9 +539,13 @@ class MockDBState:
             return orphans[:50]
 
         # 9. ConsolidationService: 2-node prerequisite_of cycles
-        if "from ai.ontology_relationships r1 join ai.ontology_relationships r2" in norm:
+        if (
+            "from ai.ontology_relationships r1 join ai.ontology_relationships r2"
+            in norm
+        ):
             prereqs = [
-                r for r in self.ontology_relationships.values()
+                r
+                for r in self.ontology_relationships.values()
                 if r["relationship_type"] == "prerequisite_of"
             ]
             cycles: list[dict[str, Any]] = []
@@ -547,7 +610,11 @@ class MockDBState:
         # 4. OntologyService: ai.check_answerable
         if "from ai.check_answerable(" in norm:
             class_id = str(p[0])
-            terms = [str(t).strip().lower() for t in cast(list[object], p[1]) if str(t).strip()]
+            terms = [
+                str(t).strip().lower()
+                for t in cast(list[object], p[1])
+                if str(t).strip()
+            ]
             if not terms:
                 return {
                     "is_answerable": True,
@@ -561,13 +628,16 @@ class MockDBState:
             cls_row = self.classes.get(class_id)
             cls_subject = cls_row.get("subject") if cls_row else None
             scoped_concepts = [
-                c for c in self.ontology_concepts.values()
+                c
+                for c in self.ontology_concepts.values()
                 if cls_subject is not None and c.get("subject") == cls_subject
             ]
             matched_ids: set[str] = set()
             missing: list[str] = []
             for term in terms:
-                term_hits = [c["id"] for c in scoped_concepts if term in str(c["name"]).lower()]
+                term_hits = [
+                    c["id"] for c in scoped_concepts if term in str(c["name"]).lower()
+                ]
                 if term_hits:
                     matched_ids.update(term_hits)
                 else:
@@ -718,7 +788,9 @@ class MockDBState:
                 "suggested_grade": p[3],
                 "suggested_feedback": p[4],
                 "suggested_teacher_notes": p[5],
-                "suggested_rubric_breakdown": json.loads(str(p[6])) if isinstance(p[6], str) else p[6],
+                "suggested_rubric_breakdown": json.loads(str(p[6]))
+                if isinstance(p[6], str)
+                else p[6],
                 "rationale": p[7],
                 "status": p[8],
                 "model_used": p[9],
@@ -731,9 +803,15 @@ class MockDBState:
             mat_id = str(p[0])
             self.material_insights[mat_id] = {
                 "material_id": mat_id,
-                "syllabus_alignment": json.loads(str(p[1])) if isinstance(p[1], str) else p[1],
-                "prerequisite_gaps": json.loads(str(p[2])) if isinstance(p[2], str) else p[2],
-                "sample_questions": json.loads(str(p[3])) if isinstance(p[3], str) else p[3],
+                "syllabus_alignment": json.loads(str(p[1]))
+                if isinstance(p[1], str)
+                else p[1],
+                "prerequisite_gaps": json.loads(str(p[2]))
+                if isinstance(p[2], str)
+                else p[2],
+                "sample_questions": json.loads(str(p[3]))
+                if isinstance(p[3], str)
+                else p[3],
                 "summary": p[4],
                 "difficulty_level": p[5],
                 "model_used": p[6],
@@ -780,7 +858,9 @@ class MockDBState:
                         "concepts_audited": int(cast(int, p[2])),
                         "hypotheses_generated": int(cast(int, p[3])),
                         "lint_issues_detected": int(cast(int, p[4])),
-                        "metrics": json.loads(str(p[5])) if isinstance(p[5], str) else p[5],
+                        "metrics": json.loads(str(p[5]))
+                        if isinstance(p[5], str)
+                        else p[5],
                         "completed_at": self._now(),
                     }
                 )
@@ -813,14 +893,14 @@ class OfflineRuntime:
 
 def _import_backend_modules() -> None:
     """Ensure all backend modules exist in sys.modules before patching imported bindings."""
-    import src.lib.db  # noqa: F401
-    import src.lib.llm  # noqa: F401
-    import src.main  # noqa: F401
-    import src.server.router  # noqa: F401
-    import src.service.chat  # noqa: F401
-    import src.service.consolidation  # noqa: F401
-    import src.service.evaluator  # noqa: F401
-    import src.service.ontology  # noqa: F401
+    import src.lib.db
+    import src.lib.llm
+    import src.main
+    import src.server.router
+    import src.service.chat
+    import src.service.consolidation
+    import src.service.evaluator
+    import src.service.ontology
     import src.service.tree_indexer  # noqa: F401
 
 
@@ -858,7 +938,9 @@ async def offline_runtime(
                 from src.lib.config import settings
 
                 stack.enter_context(
-                    patch.object(settings, "openrouter_api_key", env_patch["OPENROUTER_API_KEY"])
+                    patch.object(
+                        settings, "openrouter_api_key", env_patch["OPENROUTER_API_KEY"]
+                    )
                 )
 
         # Patch DB pool lifecycle & query functions everywhere they were imported
@@ -891,7 +973,10 @@ async def offline_runtime(
             ):
                 if hasattr(sys.modules[llm_mod], "get_openrouter_llm"):
                     stack.enter_context(
-                        patch(f"{llm_mod}.get_openrouter_llm", side_effect=_fake_llm_factory)
+                        patch(
+                            f"{llm_mod}.get_openrouter_llm",
+                            side_effect=_fake_llm_factory,
+                        )
                     )
 
         yield OfflineRuntime(db=db, llm=llm)
@@ -1017,11 +1102,15 @@ async def live_db_sandbox() -> AsyncGenerator[LiveSandboxContext]:
             "SELECT concept_id FROM ai.material_concept_mappings WHERE material_id = %s",
             (material_id,),
         )
-        all_concept_ids = list({*ctx.created_concept_ids, *(str(r["concept_id"]) for r in mapped)})
+        all_concept_ids = list(
+            {*ctx.created_concept_ids, *(str(r["concept_id"]) for r in mapped)}
+        )
         for rid in ctx.created_run_ids:
             _ = await execute("DELETE FROM ai.consolidation_runs WHERE id = %s", (rid,))
         for sid in submission_ids:
-            _ = await execute("DELETE FROM public.student_submissions WHERE id = %s", (sid,))
+            _ = await execute(
+                "DELETE FROM public.student_submissions WHERE id = %s", (sid,)
+            )
         _ = await execute("DELETE FROM public.materials WHERE id = %s", (material_id,))
         _ = await execute("DELETE FROM public.classes WHERE id = %s", (class_id,))
         for cid in all_concept_ids:
@@ -1046,7 +1135,9 @@ async def api_client(base_url: str | None = None) -> AsyncGenerator[AsyncClient]
 
     async with app.router.lifespan_context(app):
         transport = ASGITransport(app=app)
-        async with AsyncClient(transport=transport, base_url="http://testserver", timeout=60.0) as client:
+        async with AsyncClient(
+            transport=transport, base_url="http://testserver", timeout=60.0
+        ) as client:
             yield client
 
 
@@ -1084,7 +1175,9 @@ def sample_long_curriculum_markdown(min_chars: int = 16000) -> str:
     repeat_count = max(1, (min_chars // len(block)) + 1)
     # Keep distinct headings across repeated chapters so section parser preserves hierarchy
     chapters = [
-        block.replace("Unit 1", f"Unit {i + 1}").replace("1.1", f"{i + 1}.1").replace("1.2", f"{i + 1}.2")
+        block.replace("Unit 1", f"Unit {i + 1}")
+        .replace("1.1", f"{i + 1}.1")
+        .replace("1.2", f"{i + 1}.2")
         for i in range(repeat_count)
     ]
     return "\n\n".join(chapters)
@@ -1130,10 +1223,18 @@ def sample_chat_payload(
         "specialNotes": "Focus on prerequisite stoichiometry gaps.",
         "assessmentPreferences": "Rubric-driven lab diagnostics",
         "materials": [
-            {"name": "Chemical Kinetics Textbook", "type": "Study Material", "tags": ["kinetics", "rate-laws"]}
+            {
+                "name": "Chemical Kinetics Textbook",
+                "type": "Study Material",
+                "tags": ["kinetics", "rate-laws"],
+            }
         ],
         "instructions": [
-            {"title": "Lab Feedback Tone", "type": "Grading Rubric", "content": "Be encouraging and evidence-based."}
+            {
+                "title": "Lab Feedback Tone",
+                "type": "Grading Rubric",
+                "content": "Be encouraging and evidence-based.",
+            }
         ],
         "students": [
             {
@@ -1142,7 +1243,9 @@ def sample_chat_payload(
                 "email": "ada@school.edu",
                 "performanceIndicator": "High",
                 "attendance": 98.0,
-                "grades": [{"assessmentName": "Lab 1", "score": 94.0, "maxScore": 100.0}],
+                "grades": [
+                    {"assessmentName": "Lab 1", "score": 94.0, "maxScore": 100.0}
+                ],
                 "customFields": [{"label": "Goal", "value": "AP Honors"}],
                 "parentName": "Anne Byron",
                 "parentContact": "555-0101",
@@ -1154,7 +1257,9 @@ def sample_chat_payload(
                 "email": "alan@school.edu",
                 "performanceIndicator": "Needs Review",
                 "attendance": 92.0,
-                "grades": [{"assessmentName": "Lab 1", "score": 70.0, "maxScore": 100.0}],
+                "grades": [
+                    {"assessmentName": "Lab 1", "score": 70.0, "maxScore": 100.0}
+                ],
                 "customFields": [],
                 "parentName": "Julius Turing",
                 "parentContact": "555-0102",
@@ -1285,7 +1390,7 @@ async def run_interactive_suite(
         except pytest.skip.Exception as exc:
             skipped += 1
             print(f"  [SKIP] {label}: {exc}")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             failures.append((label, exc))
             print(f"  [FAIL] {label}: {exc}")
     if failures:

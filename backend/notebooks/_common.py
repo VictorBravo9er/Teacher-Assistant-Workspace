@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from contextlib import AsyncExitStack
 import json
 import os
-from pathlib import Path
 import sys
-from typing import Any, Literal, cast, override
 import uuid
+from collections.abc import Sequence
+from contextlib import AsyncExitStack
+from pathlib import Path
+from typing import Annotated, Any, Literal, cast, override
 
 from dotenv import load_dotenv
 from httpx import AsyncClient
@@ -20,7 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.store.memory import InMemoryStore
 from pydantic import BaseModel
-from typing_extensions import Annotated, TypedDict
+from typing_extensions import TypedDict
 
 
 def setup_backend_env() -> Path:
@@ -29,7 +29,12 @@ def setup_backend_env() -> Path:
     backend_dir = next(
         (
             p
-            for p in (cwd, *cwd.parents, cwd / "backend", Path(__file__).resolve().parent.parent)
+            for p in (
+                cwd,
+                *cwd.parents,
+                cwd / "backend",
+                Path(__file__).resolve().parent.parent,
+            )
             if (p / "src" / "main.py").exists()
         ),
         Path(__file__).resolve().parent.parent,
@@ -43,9 +48,9 @@ def setup_backend_env() -> Path:
 
 _ = setup_backend_env()
 
-from src.lib.db import fetch_one  # noqa: E402
-from src.lib.llm import get_openrouter_llm, parse_llm_response  # noqa: E402
-from tests._harness import (  # noqa: E402
+from src.lib.db import fetch_one
+from src.lib.llm import get_openrouter_llm, parse_llm_response
+from tests._harness import (
     FakeOpenRouterLLM,
     LiveSandboxContext,
     MockDBState,
@@ -89,7 +94,10 @@ class DemoOpenRouterLLM(FakeOpenRouterLLM):
     @override
     def _build_reply(self, prompt_text: str) -> str:
         lower = prompt_text.lower()
-        if "pedagogical assessor" in lower or "evaluate student work against the provided rubric" in lower:
+        if (
+            "pedagogical assessor" in lower
+            or "evaluate student work against the provided rubric" in lower
+        ):
             if "lower both forward and reverse barriers equally" in lower:
                 return json.dumps(
                     {
@@ -137,7 +145,9 @@ class DemoOpenRouterLLM(FakeOpenRouterLLM):
                         "feedback": "Nice job finding the reaction order! Note that catalysts speed up attainment of equilibrium without changing final product yield.",
                         "private_teacher_notes": "Student exhibits classic catalyst-equilibrium shift misconception.",
                         "rationale": "Strong math (40/50) offset by conceptual misconception on catalysis (22/50).",
-                        "detected_misconceptions": ["Catalyst Equilibrium Shift Misconception"],
+                        "detected_misconceptions": [
+                            "Catalyst Equilibrium Shift Misconception"
+                        ],
                     }
                 )
         return super()._build_reply(prompt_text)
@@ -165,7 +175,9 @@ def banner(step: str, title: str) -> None:
     print(f"\n{line}\n[{step}] {title}\n{line}")
 
 
-def render_material_tree(tree_payload: dict[str, Any] | BaseModel, max_children: int = 8) -> None:
+def render_material_tree(
+    tree_payload: dict[str, Any] | BaseModel, max_children: int = 8
+) -> None:
     """Render a PageIndex MaterialTree dict or model as an ASCII hierarchy."""
     payload = (
         tree_payload.model_dump(mode="json")
@@ -177,12 +189,18 @@ def render_material_tree(tree_payload: dict[str, Any] | BaseModel, max_children:
         f"Tree Summary: total_nodes={payload.get('total_nodes')} | "
         f"max_depth={payload.get('max_depth')} | pages={payload.get('page_count', root.get('page_end'))}"
     )
-    print(f"ROOT: {root.get('title')} (pp. {root.get('page_start', 1)}-{root.get('page_end', 1)})")
+    print(
+        f"ROOT: {root.get('title')} (pp. {root.get('page_start', 1)}-{root.get('page_end', 1)})"
+    )
     children = cast(list[dict[str, Any]], root.get("children", []))
     shown = children[:max_children]
     for idx, node in enumerate(shown):
-        branch = "└──" if idx == len(shown) - 1 and len(children) <= max_children else "├──"
-        concepts = ", ".join(str(k) for k in node.get("key_concepts", [])[:3]) or "heuristic"
+        branch = (
+            "└──" if idx == len(shown) - 1 and len(children) <= max_children else "├──"
+        )
+        concepts = (
+            ", ".join(str(k) for k in node.get("key_concepts", [])[:3]) or "heuristic"
+        )
         print(
             f"  {branch} [{node.get('node_id')}] {node.get('title')} "
             f"(pp. {node.get('page_start')}-{node.get('page_end')}) | concepts: {concepts}"
@@ -216,7 +234,7 @@ def render_mastery_rows(rows: list[dict[str, Any]]) -> None:
         print(
             f"  {str(r.get('student_label', r.get('student_id', '')))[:14]:<14} "
             f"{str(r.get('concept_name', r.get('concept_id', '')))[:24]:<24} "
-            f"{score_pct:>7}  {str(r.get('status', '')):<14}"
+            f"{score_pct:>7}  {r.get('status', '')!s:<14}"
         )
 
 
@@ -241,7 +259,9 @@ def render_visualization(viz: object) -> None:
         print("  Visualization: None")
         return
     viz_dict = cast(dict[str, Any], viz)
-    print(f"  Visualization [{viz_dict.get('type')}]: {viz_dict.get('title')} — {viz_dict.get('description')}")
+    print(
+        f"  Visualization [{viz_dict.get('type')}]: {viz_dict.get('title')} — {viz_dict.get('description')}"
+    )
     for row in cast(list[dict[str, Any]], viz_dict.get("data", [])):
         print(f"    * {json.dumps(row)}")
 
@@ -298,7 +318,9 @@ class InMemoryWorkspace:
                 class_id=self.class_id,
                 class_subject="AP Chemistry",
                 material_id=self.material_id,
-                student_submissions=[(sid, self.student_id) for sid in self.submission_ids],
+                student_submissions=[
+                    (sid, self.student_id) for sid in self.submission_ids
+                ],
             )
 
     async def start(self, use_real_llm: bool = False) -> InMemoryWorkspace:
@@ -306,7 +328,9 @@ class InMemoryWorkspace:
         await self.stop()
         stack = AsyncExitStack()
         _ = await stack.enter_async_context(
-            offline_runtime(db_state=self.db, fake_llm=self.llm, use_real_llm=use_real_llm)
+            offline_runtime(
+                db_state=self.db, fake_llm=self.llm, use_real_llm=use_real_llm
+            )
         )
         self._stack = stack
         return self
@@ -370,7 +394,10 @@ def build_demo_graph(llm: Any, checkpointer: Any, store: Any):
     """Compile a 3-node LangGraph copilot mirroring Didactiq's soft-warning + memory flow."""
 
     async def gate_node(state: DemoGraphState) -> dict[str, object]:
-        return {"soft_warning_issued": state["coverage_score"] < 0.4 and not state["confirmed"]}
+        return {
+            "soft_warning_issued": state["coverage_score"] < 0.4
+            and not state["confirmed"]
+        }
 
     def route_after_gate(state: DemoGraphState) -> str:
         return "soft_warning" if state["soft_warning_issued"] else "diagnose"
@@ -383,7 +410,10 @@ def build_demo_graph(llm: Any, checkpointer: Any, store: Any):
             ),
             "requires_confirmation": True,
         }
-        return {"messages": [AIMessage(content=json.dumps(payload))], "reply_json": payload}
+        return {
+            "messages": [AIMessage(content=json.dumps(payload))],
+            "reply_json": payload,
+        }
 
     async def diagnose_node(state: DemoGraphState) -> dict[str, object]:
         pref = await store.aget(("teacher", "demo-instructor"), "style")
@@ -399,7 +429,10 @@ def build_demo_graph(llm: Any, checkpointer: Any, store: Any):
         ]
         ai_msg = await llm.ainvoke(msgs)
         parsed = parse_llm_response(cast(str, ai_msg.content))
-        return {"messages": [AIMessage(content=json.dumps(parsed))], "reply_json": parsed}
+        return {
+            "messages": [AIMessage(content=json.dumps(parsed))],
+            "reply_json": parsed,
+        }
 
     builder = StateGraph(DemoGraphState, input_schema=DemoGraphInput)
     builder.add_node("gate", gate_node)
@@ -424,7 +457,9 @@ def build_demo_graph(llm: Any, checkpointer: Any, store: Any):
 class DemoSession:
     """Manages lifecycle, IDs, FastAPI client, and cleanup across all three demo modes."""
 
-    def __init__(self, mode: DemoMode = "in_memory", base_url: str | None = None) -> None:
+    def __init__(
+        self, mode: DemoMode = "in_memory", base_url: str | None = None
+    ) -> None:
         self.mode: DemoMode = mode
         self.base_url: str | None = base_url or os.getenv("DEMO_BASE_URL") or None
         self.model: str = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
@@ -462,7 +497,9 @@ class DemoSession:
                 ],
             )
             _ = await stack.enter_async_context(
-                offline_runtime(db_state=self.db, fake_llm=self.llm, use_real_llm=use_real)
+                offline_runtime(
+                    db_state=self.db, fake_llm=self.llm, use_real_llm=use_real
+                )
             )
             self.client = await stack.enter_async_context(api_client())
             return self.client
@@ -470,22 +507,35 @@ class DemoSession:
         if not os.environ.get("OPENROUTER_API_KEY", "").strip():
             raise ValueError("OPENROUTER_API_KEY is required for DEMO_MODE='live'.")
         if not await is_postgres_reachable():
-            raise RuntimeError("PostgreSQL at POSTGRES_URI is not reachable for DEMO_MODE='live'.")
+            raise RuntimeError(
+                "PostgreSQL at POSTGRES_URI is not reachable for DEMO_MODE='live'."
+            )
 
         ctx = await stack.enter_async_context(live_db_sandbox())
         self.live_ctx = ctx
         self.class_id = ctx.class_id
         self.material_id = ctx.material_id
 
-        cls_row = await fetch_one("SELECT subject FROM public.classes WHERE id = %s", (ctx.class_id,))
-        self.class_subject = str(cls_row["subject"]) if cls_row and cls_row.get("subject") else "AP Chemistry"
+        cls_row = await fetch_one(
+            "SELECT subject FROM public.classes WHERE id = %s", (ctx.class_id,)
+        )
+        self.class_subject = (
+            str(cls_row["subject"])
+            if cls_row and cls_row.get("subject")
+            else "AP Chemistry"
+        )
         if ctx.student_id:
             self.ada_student_id = ctx.student_id
             self.alan_student_id = ctx.student_id
         if len(ctx.submission_ids) >= 2:
-            self.ada_sub_id, self.alan_sub_id = ctx.submission_ids[0], ctx.submission_ids[1]
+            self.ada_sub_id, self.alan_sub_id = (
+                ctx.submission_ids[0],
+                ctx.submission_ids[1],
+            )
 
-        self.client = await stack.enter_async_context(api_client(base_url=self.base_url))
+        self.client = await stack.enter_async_context(
+            api_client(base_url=self.base_url)
+        )
         return self.client
 
     async def stop(self) -> None:
@@ -536,8 +586,18 @@ class DemoSession:
             "material_name": "Lab 1: Chemical Kinetics",
             "max_score": 100.0,
             "rubric_criteria": [
-                {"id": "crit-kinetics-1", "name": "Conceptual Understanding", "maxScore": 50.0, "description": "Collision theory & catalysis"},
-                {"id": "crit-kinetics-2", "name": "Quantitative Calculations", "maxScore": 50.0, "description": "Rate order & units"},
+                {
+                    "id": "crit-kinetics-1",
+                    "name": "Conceptual Understanding",
+                    "maxScore": 50.0,
+                    "description": "Collision theory & catalysis",
+                },
+                {
+                    "id": "crit-kinetics-2",
+                    "name": "Quantitative Calculations",
+                    "maxScore": 50.0,
+                    "description": "Rate order & units",
+                },
             ],
             "submission_text": (
                 "Student: Ada Lovelace. Doubling [A] quadruples rate, indicating second-order kinetics. "
@@ -555,8 +615,18 @@ class DemoSession:
             "material_name": "Lab 1: Chemical Kinetics",
             "max_score": 100.0,
             "rubric_criteria": [
-                {"id": "crit-kinetics-1", "name": "Conceptual Understanding", "maxScore": 50.0, "description": "Collision theory & catalysis"},
-                {"id": "crit-kinetics-2", "name": "Quantitative Calculations", "maxScore": 50.0, "description": "Rate order & units"},
+                {
+                    "id": "crit-kinetics-1",
+                    "name": "Conceptual Understanding",
+                    "maxScore": 50.0,
+                    "description": "Collision theory & catalysis",
+                },
+                {
+                    "id": "crit-kinetics-2",
+                    "name": "Quantitative Calculations",
+                    "maxScore": 50.0,
+                    "description": "Rate order & units",
+                },
             ],
             "submission_text": (
                 "Student: Alan Turing. Reaction is second order in A. Adding a catalyst lowers Ea "
@@ -568,7 +638,9 @@ class DemoSession:
 class KnowledgeBaseDemo:
     """Step-by-step interactive orchestrator shared by the CLI demo and Jupyter notebook."""
 
-    def __init__(self, mode: DemoMode = "in_memory", base_url: str | None = None) -> None:
+    def __init__(
+        self, mode: DemoMode = "in_memory", base_url: str | None = None
+    ) -> None:
         self.session: DemoSession = DemoSession(mode=mode, base_url=base_url)
         self.c_kinetics: str = ""
         self.c_rates: str = ""
@@ -598,9 +670,16 @@ class KnowledgeBaseDemo:
     ) -> dict[str, Any]:
         """ACT 1: Verify backend health and observe pre-ingestion soft-warning gate."""
         client = self._client()
-        banner("ACT 1", "Pre-Ingestion Soft-Warning Gate (GET /api/health + POST /api/chat)")
-        health = await client.get("/api/health", headers={"x-request-id": "demo-act1-health"})
-        print(f"Backend Health: {health.json()} (x-request-id={health.headers.get('x-request-id')})")
+        banner(
+            "ACT 1",
+            "Pre-Ingestion Soft-Warning Gate (GET /api/health + POST /api/chat)",
+        )
+        health = await client.get(
+            "/api/health", headers={"x-request-id": "demo-act1-health"}
+        )
+        print(
+            f"Backend Health: {health.json()} (x-request-id={health.headers.get('x-request-id')})"
+        )
 
         act1_chat = await client.post(
             "/api/chat",
@@ -622,10 +701,17 @@ class KnowledgeBaseDemo:
     async def act2_ingest_curriculum(self) -> dict[str, Any]:
         """ACT 2: Analyze long curriculum textbook, render PageIndex tree, and link ontology CTE."""
         from src.service.ontology import OntologyService
-        from src.types.ai import MaterialConceptMapping, OntologyConcept, OntologyRelationship
+        from src.types.ai import (
+            MaterialConceptMapping,
+            OntologyConcept,
+            OntologyRelationship,
+        )
 
         client = self._client()
-        banner("ACT 2", "Material Ingestion -> PageIndex Tree + Prerequisite Ontology (POST /api/materials/analyze & /tree)")
+        banner(
+            "ACT 2",
+            "Material Ingestion -> PageIndex Tree + Prerequisite Ontology (POST /api/materials/analyze & /tree)",
+        )
         analyze_resp = await client.post(
             "/api/materials/analyze",
             json=sample_material_analyze_request(
@@ -636,8 +722,12 @@ class KnowledgeBaseDemo:
         )
         analyze_data = cast(dict[str, Any], analyze_resp.json())
         print(f"Summary: {analyze_data.get('summary')}")
-        print(f"Difficulty: {analyze_data.get('difficulty_level')} | Tree Indexed: {analyze_data.get('tree_indexed')}")
-        print(f"Detected Prerequisite Gaps: {json.dumps(analyze_data.get('prerequisite_gaps'), indent=2)}")
+        print(
+            f"Difficulty: {analyze_data.get('difficulty_level')} | Tree Indexed: {analyze_data.get('tree_indexed')}"
+        )
+        print(
+            f"Detected Prerequisite Gaps: {json.dumps(analyze_data.get('prerequisite_gaps'), indent=2)}"
+        )
 
         tree_resp = await client.post(
             "/api/materials/tree",
@@ -648,36 +738,86 @@ class KnowledgeBaseDemo:
         render_material_tree(cast(dict[str, Any], tree_data["tree"]))
 
         c_stoich = await OntologyService.upsert_concept(
-            OntologyConcept(subject=self.session.class_subject, code="CHEM-1.1", name="Stoichiometry", description="Molar conversions", bloom_level="Apply")
+            OntologyConcept(
+                subject=self.session.class_subject,
+                code="CHEM-1.1",
+                name="Stoichiometry",
+                description="Molar conversions",
+                bloom_level="Apply",
+            )
         )
         self.c_kinetics = await OntologyService.upsert_concept(
-            OntologyConcept(subject=self.session.class_subject, code="CHEM-5.0", name="Chemical Kinetics", description="Reaction velocity & collision theory", bloom_level="Understand")
+            OntologyConcept(
+                subject=self.session.class_subject,
+                code="CHEM-5.0",
+                name="Chemical Kinetics",
+                description="Reaction velocity & collision theory",
+                bloom_level="Understand",
+            )
         )
         self.c_rates = await OntologyService.upsert_concept(
-            OntologyConcept(subject=self.session.class_subject, code="CHEM-5.1", name="Rate Laws", description="Differential rate laws and orders", bloom_level="Analyze")
+            OntologyConcept(
+                subject=self.session.class_subject,
+                code="CHEM-5.1",
+                name="Rate Laws",
+                description="Differential rate laws and orders",
+                bloom_level="Analyze",
+            )
         )
         self.c_mech = await OntologyService.upsert_concept(
-            OntologyConcept(subject=self.session.class_subject, code="CHEM-5.3", name="Reaction Mechanisms", description="Catalysis and rate-determining steps", bloom_level="Evaluate")
+            OntologyConcept(
+                subject=self.session.class_subject,
+                code="CHEM-5.3",
+                name="Reaction Mechanisms",
+                description="Catalysis and rate-determining steps",
+                bloom_level="Evaluate",
+            )
         )
-        self.session.created_concept_ids.extend([c_stoich, self.c_kinetics, self.c_rates, self.c_mech])
+        self.session.created_concept_ids.extend(
+            [c_stoich, self.c_kinetics, self.c_rates, self.c_mech]
+        )
 
         _ = await OntologyService.upsert_relationship(
-            OntologyRelationship(source_concept_id=c_stoich, target_concept_id=self.c_kinetics, relationship_type="prerequisite_of")
+            OntologyRelationship(
+                source_concept_id=c_stoich,
+                target_concept_id=self.c_kinetics,
+                relationship_type="prerequisite_of",
+            )
         )
         _ = await OntologyService.upsert_relationship(
-            OntologyRelationship(source_concept_id=self.c_kinetics, target_concept_id=self.c_rates, relationship_type="prerequisite_of")
+            OntologyRelationship(
+                source_concept_id=self.c_kinetics,
+                target_concept_id=self.c_rates,
+                relationship_type="prerequisite_of",
+            )
         )
         _ = await OntologyService.upsert_relationship(
-            OntologyRelationship(source_concept_id=self.c_rates, target_concept_id=self.c_mech, relationship_type="prerequisite_of")
+            OntologyRelationship(
+                source_concept_id=self.c_rates,
+                target_concept_id=self.c_mech,
+                relationship_type="prerequisite_of",
+            )
         )
         await OntologyService.link_material_to_concepts(
             [
-                MaterialConceptMapping(material_id=self.session.material_id, concept_id=self.c_kinetics, page_number=1, relationship="teaches"),
-                MaterialConceptMapping(material_id=self.session.material_id, concept_id=self.c_rates, page_number=2, relationship="teaches"),
+                MaterialConceptMapping(
+                    material_id=self.session.material_id,
+                    concept_id=self.c_kinetics,
+                    page_number=1,
+                    relationship="teaches",
+                ),
+                MaterialConceptMapping(
+                    material_id=self.session.material_id,
+                    concept_id=self.c_rates,
+                    page_number=2,
+                    relationship="teaches",
+                ),
             ]
         )
 
-        cte_rows = await OntologyService.get_prerequisite_graph_cte([self.c_mech], max_depth=3)
+        cte_rows = await OntologyService.get_prerequisite_graph_cte(
+            [self.c_mech], max_depth=3
+        )
         print("\nRecursive CTE Prerequisite Chain for 'Reaction Mechanisms':")
         render_prereq_chain(cte_rows)
         return analyze_data
@@ -685,17 +825,42 @@ class KnowledgeBaseDemo:
     async def act3_grade_students(self) -> tuple[dict[str, Any], dict[str, Any]]:
         """ACT 3: Grade student submissions and display updated concept mastery matrix."""
         client = self._client()
-        banner("ACT 3", "Student Submissions -> Autonomous Grading & Concept Mastery (POST /api/grade)")
-        ada_grade = cast(dict[str, Any], (await client.post("/api/grade", json=self.session.ada_submission_payload())).json())
-        alan_grade = cast(dict[str, Any], (await client.post("/api/grade", json=self.session.alan_submission_payload())).json())
-        print(f"Ada Lovelace -> Score: {ada_grade['score']}/{ada_grade['max_score']} ({ada_grade['grade']}) | Misconceptions: {ada_grade['detected_misconceptions']}")
-        print(f"Alan Turing  -> Score: {alan_grade['score']}/{alan_grade['max_score']} ({alan_grade['grade']}) | Misconceptions: {alan_grade['detected_misconceptions']}")
+        banner(
+            "ACT 3",
+            "Student Submissions -> Autonomous Grading & Concept Mastery (POST /api/grade)",
+        )
+        ada_grade = cast(
+            dict[str, Any],
+            (
+                await client.post(
+                    "/api/grade", json=self.session.ada_submission_payload()
+                )
+            ).json(),
+        )
+        alan_grade = cast(
+            dict[str, Any],
+            (
+                await client.post(
+                    "/api/grade", json=self.session.alan_submission_payload()
+                )
+            ).json(),
+        )
+        print(
+            f"Ada Lovelace -> Score: {ada_grade['score']}/{ada_grade['max_score']} ({ada_grade['grade']}) | Misconceptions: {ada_grade['detected_misconceptions']}"
+        )
+        print(
+            f"Alan Turing  -> Score: {alan_grade['score']}/{alan_grade['max_score']} ({alan_grade['grade']}) | Misconceptions: {alan_grade['detected_misconceptions']}"
+        )
 
         if self.session.mode != "live":
             mastery_view = [
                 {
-                    "student_label": "Ada Lovelace" if row["student_id"] == self.session.ada_student_id else "Alan Turing",
-                    "concept_name": self.session.db.ontology_concepts.get(row["concept_id"], {}).get("name", row["concept_id"]),
+                    "student_label": "Ada Lovelace"
+                    if row["student_id"] == self.session.ada_student_id
+                    else "Alan Turing",
+                    "concept_name": self.session.db.ontology_concepts.get(
+                        row["concept_id"], {}
+                    ).get("name", row["concept_id"]),
                     "mastery_score": row["mastery_score"],
                     "status": row["status"],
                 }
@@ -713,11 +878,19 @@ class KnowledgeBaseDemo:
         client = self._client()
         banner("ACT 4", "Graph Drift Repair, Misconception Dreaming & Teacher Review")
         c_orphan = await OntologyService.upsert_concept(
-            OntologyConcept(subject=self.session.class_subject, name="Electrochemistry Orphan", description="Unlinked stray concept")
+            OntologyConcept(
+                subject=self.session.class_subject,
+                name="Electrochemistry Orphan",
+                description="Unlinked stray concept",
+            )
         )
         self.session.created_concept_ids.append(c_orphan)
         _ = await OntologyService.upsert_relationship(
-            OntologyRelationship(source_concept_id=self.c_rates, target_concept_id=self.c_kinetics, relationship_type="prerequisite_of")
+            OntologyRelationship(
+                source_concept_id=self.c_rates,
+                target_concept_id=self.c_kinetics,
+                relationship_type="prerequisite_of",
+            )
         )
 
         cons_data = cast(
@@ -725,7 +898,11 @@ class KnowledgeBaseDemo:
             (
                 await client.post(
                     "/api/consolidation/run",
-                    json={"class_id": self.session.class_id, "run_type": "daily", "force_dreaming": True},
+                    json={
+                        "class_id": self.session.class_id,
+                        "run_type": "daily",
+                        "force_dreaming": True,
+                    },
                 )
             ).json(),
         )
@@ -735,7 +912,12 @@ class KnowledgeBaseDemo:
 
         proposed = cast(
             list[dict[str, Any]],
-            (await client.get("/api/misconceptions/proposed", params={"class_id": self.session.class_id})).json(),
+            (
+                await client.get(
+                    "/api/misconceptions/proposed",
+                    params={"class_id": self.session.class_id},
+                )
+            ).json(),
         )
         print("\nProposed Misconceptions Surfaced for Gradebook Review:")
         render_misconceptions(proposed)
@@ -784,9 +966,9 @@ class KnowledgeBaseDemo:
         active_llm = self.session.active_llm()
 
         if self.session.mode == "live":
+            import psycopg
             from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
             from langgraph.store.postgres.aio import AsyncPostgresStore
-            import psycopg
 
             lg_uri = build_langgraph_postgres_uri()
             try:
@@ -796,11 +978,15 @@ class KnowledgeBaseDemo:
                 ):
                     await cp.setup()
                     await st.setup()
-                    await st.aput(("teacher", "demo-instructor"), "style", {"tone": "Socratic"})
+                    await st.aput(
+                        ("teacher", "demo-instructor"), "style", {"tone": "Socratic"}
+                    )
                     graph = build_demo_graph(active_llm, cp, st)
                     _ = await graph.ainvoke(
                         {
-                            "messages": [HumanMessage(content="Summarize Rate Laws mastery.")],
+                            "messages": [
+                                HumanMessage(content="Summarize Rate Laws mastery.")
+                            ],
                             "coverage_score": 0.8,
                             "confirmed": True,
                             "soft_warning_issued": False,
@@ -813,11 +999,22 @@ class KnowledgeBaseDemo:
                     print(f"Live Postgres Checkpointed Messages: {msg_count}")
                     return msg_count
             finally:
-                async with await psycopg.AsyncConnection.connect(lg_uri) as conn:
-                    async with conn.cursor() as cur:
-                        _ = await cur.execute("DELETE FROM langgraph.checkpoint_writes WHERE thread_id = %s", (lg_thread,))
-                        _ = await cur.execute("DELETE FROM langgraph.checkpoint_blobs WHERE thread_id = %s", (lg_thread,))
-                        _ = await cur.execute("DELETE FROM langgraph.checkpoints WHERE thread_id = %s", (lg_thread,))
+                async with (
+                    await psycopg.AsyncConnection.connect(lg_uri) as conn,
+                    conn.cursor() as cur,
+                ):
+                    _ = await cur.execute(
+                        "DELETE FROM langgraph.checkpoint_writes WHERE thread_id = %s",
+                        (lg_thread,),
+                    )
+                    _ = await cur.execute(
+                        "DELETE FROM langgraph.checkpoint_blobs WHERE thread_id = %s",
+                        (lg_thread,),
+                    )
+                    _ = await cur.execute(
+                        "DELETE FROM langgraph.checkpoints WHERE thread_id = %s",
+                        (lg_thread,),
+                    )
 
         cp = MemorySaver()
         st = InMemoryStore()
@@ -825,7 +1022,9 @@ class KnowledgeBaseDemo:
         graph = build_demo_graph(active_llm, cp, st)
         t1 = await graph.ainvoke(
             {
-                "messages": [HumanMessage(content="Explain student gaps in Catalysis.")],
+                "messages": [
+                    HumanMessage(content="Explain student gaps in Catalysis.")
+                ],
                 "coverage_score": 0.25,
                 "confirmed": False,
                 "soft_warning_issued": False,

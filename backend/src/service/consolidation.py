@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-from typing import Any
 import uuid
+from typing import Any
 
 from src.lib.config import settings
 from src.lib.db import execute, fetch_all, fetch_one
@@ -64,7 +64,9 @@ class ConsolidationService:
             ],
             "cycles_detected": len(cycles),
             "cycles_resolved": cycles_resolved,
-            "status": "clean" if (orphaned_count == 0 and len(cycles) == 0) else "audited",
+            "status": "clean"
+            if (orphaned_count == 0 and len(cycles) == 0)
+            else "audited",
         }
 
         # If run_id is supplied, log individual reports into ai.knowledge_lint_reports
@@ -88,8 +90,15 @@ class ConsolidationService:
                     %s, 'prerequisite_cycle', 'warning', %s, %s::jsonb, true
                 );
                 """
-                detail_json = json.dumps({"source": str(cyc["source_concept_id"]), "target": str(cyc["target_concept_id"])})
-                _ = await execute(report_sql, (run_id, str(cyc["source_concept_id"]), detail_json))
+                detail_json = json.dumps(
+                    {
+                        "source": str(cyc["source_concept_id"]),
+                        "target": str(cyc["target_concept_id"]),
+                    }
+                )
+                _ = await execute(
+                    report_sql, (run_id, str(cyc["source_concept_id"]), detail_json)
+                )
 
         return orphaned_count, cycles_resolved, lint_report
 
@@ -101,7 +110,9 @@ class ConsolidationService:
         eval_logger.info("Executing autonomous Misconception Dreaming cycle")
         api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            eval_logger.warning("LLM_API_KEY / OPENROUTER_API_KEY missing, skipping Misconception Dreaming")
+            eval_logger.warning(
+                "LLM_API_KEY / OPENROUTER_API_KEY missing, skipping Misconception Dreaming"
+            )
             return []
 
         # Query recent submission evaluations
@@ -126,7 +137,9 @@ class ConsolidationService:
             eval_rows = await fetch_all(evals_sql)
 
         if len(eval_rows) < 2:
-            eval_logger.info("Insufficient submission evaluations for dreaming cycle (need >= 2)")
+            eval_logger.info(
+                "Insufficient submission evaluations for dreaming cycle (need >= 2)"
+            )
             return []
 
         evidence_summaries: list[str] = []
@@ -135,7 +148,9 @@ class ConsolidationService:
             submission_ids.append(str(r["submission_id"]))
             feedback = r.get("suggested_feedback") or ""
             notes = r.get("suggested_teacher_notes") or ""
-            evidence_summaries.append(f"- Sub ID {r['submission_id']}: Feedback='{feedback[:100]}', Notes='{notes[:100]}'")
+            evidence_summaries.append(
+                f"- Sub ID {r['submission_id']}: Feedback='{feedback[:100]}', Notes='{notes[:100]}'"
+            )
 
         dreaming_prompt = f"""You are the Didactiq Pedagogical Dreaming Agent.
 Analyze these student submission evaluation excerpts to synthesize 1 or 2 high-leverage conceptual misconceptions that multiple students are experiencing:
@@ -167,7 +182,7 @@ Return strictly JSON matching this structure:
             proposals = parsed.get("proposed_misconceptions")
             if not isinstance(proposals, list):
                 return []
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             eval_logger.error("Misconception dreaming LLM invocation failed: %s", exc)
             return []
 
@@ -186,8 +201,12 @@ Return strictly JSON matching this structure:
                     class_id=class_id,
                     concept_id=concept_id,
                     name=str(p.get("name", "Emerging Misconception")),
-                    error_pattern=str(p.get("error_pattern", "Systematic conceptual misapplication")),
-                    remediation_strategy=str(p.get("remediation_strategy", "Targeted guided practice")),
+                    error_pattern=str(
+                        p.get("error_pattern", "Systematic conceptual misapplication")
+                    ),
+                    remediation_strategy=str(
+                        p.get("remediation_strategy", "Targeted guided practice")
+                    ),
                     severity=str(p.get("severity", "Moderate")),
                     status="proposed",
                     confidence=float(p.get("confidence", 0.8)),

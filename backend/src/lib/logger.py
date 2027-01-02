@@ -4,22 +4,24 @@ Provides namespaced loggers, async execution measurement, contextvars-based
 request ID correlation, timestamped log file cohorts, and coordinated entry-count rotation in ./logs/.
 """
 
-from collections.abc import Callable, Coroutine
 import contextvars
-from datetime import datetime
 import json
 import logging
 import os
-from pathlib import Path
 import sys
 import threading
 import time
+from collections.abc import Callable, Coroutine
+from datetime import datetime
+from pathlib import Path
 from typing import TypeVar, final, override
 
 from src.lib.config import settings
 
 # Correlation ContextVar: holds current HTTP request ID across async tasks
-request_id_ctx: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
+request_id_ctx: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "request_id", default="-"
+)
 
 # Environment-aware logging flags (loaded from repository root .env via pydantic-settings)
 ENVIRONMENT = settings.environment.lower()
@@ -65,10 +67,12 @@ class JSONLinesFormatter(logging.Formatter):
             "request_id": getattr(record, "request_id", "-"),
             "message": record.getMessage(),
         }
-        if hasattr(record, "duration_ms"):
-            log_obj["duration_ms"] = getattr(record, "duration_ms")
-        if hasattr(record, "data"):
-            log_obj["data"] = getattr(record, "data")
+        duration_ms = getattr(record, "duration_ms", None)
+        if duration_ms is not None:
+            log_obj["duration_ms"] = duration_ms
+        data = getattr(record, "data", None)
+        if data is not None:
+            log_obj["data"] = data
         if record.exc_info:
             log_obj["exception"] = self.formatException(record.exc_info)
         return json.dumps(log_obj)
@@ -84,12 +88,14 @@ class TimestampedFileHandler(logging.FileHandler):
         try:
             self.close()
             self.baseFilename = os.path.abspath(str(new_path))
-            setattr(self, "stream", self._open())
+            self.stream = self._open()
         finally:
             self.release()
 
 
-def _ensure_cohort_files(logs_dir: Path, layer: str, ts: str) -> tuple[Path, Path, Path]:
+def _ensure_cohort_files(
+    logs_dir: Path, layer: str, ts: str
+) -> tuple[Path, Path, Path]:
     """Instantly creates the 3 log cohort files at boot or rotation time."""
     app_path = logs_dir / f"{layer}-{ts}.log"
     jsonl_path = logs_dir / f"{layer}-{ts}.jsonl"
@@ -205,7 +211,9 @@ def setup_logger(name: str = "teach-learn") -> logging.Logger:
         rotator = CoordinatedLogRotator(LOGS_DIR, max_entries=MAX_LOG_ENTRIES)
         init_ts = rotator.current_ts
 
-        app_path, error_path, jsonl_path = _ensure_cohort_files(LOGS_DIR, "backend", init_ts)
+        app_path, error_path, jsonl_path = _ensure_cohort_files(
+            LOGS_DIR, "backend", init_ts
+        )
 
         app_handler = PrimaryCountingFileHandler(rotator, app_path, encoding="utf-8")
         app_handler.setLevel(logging.INFO)
@@ -244,7 +252,7 @@ db_logger = logging.getLogger("teach-learn.db")
 T = TypeVar("T")
 
 
-async def measure_async(
+async def measure_async[T](
     target_logger: logging.Logger,
     operation_name: str,
     coro_fn: Callable[[], Coroutine[object, object, T]],
@@ -262,14 +270,12 @@ async def measure_async(
             extra={"duration_ms": round(duration_ms, 2)},
         )
         return result
-    except Exception as err:
+    except Exception:
         duration_ms = (time.perf_counter() - start) * 1000.0
-        target_logger.error(
-            "❌ Failed %s (%.1fms): %s",
+        target_logger.exception(
+            "❌ Failed %s (%.1fms)",
             operation_name,
             duration_ms,
-            str(err),
-            exc_info=True,
             extra={"duration_ms": round(duration_ms, 2)},
         )
         raise

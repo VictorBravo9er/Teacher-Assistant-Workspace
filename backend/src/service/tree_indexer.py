@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
 import uuid
+from typing import Any
 
 from src.lib.db import fetch_one
 from src.lib.llm import get_llm, parse_llm_response
@@ -119,8 +119,10 @@ SECTIONS:
             parsed_sections = parsed.get("sections")
             if not isinstance(parsed_sections, list):
                 parsed_sections = []
-        except Exception as exc:
-            eval_logger.warning("LLM tree summarization failed, falling back to heuristic: %s", exc)
+        except Exception as exc:  # noqa: BLE001
+            eval_logger.warning(
+                "LLM tree summarization failed, falling back to heuristic: %s", exc
+            )
             parsed_sections = []
 
         # Assemble tree nodes
@@ -138,7 +140,9 @@ SECTIONS:
             key_concepts: list[str] = []
 
             # Check if LLM parsed section info is available
-            if idx <= len(parsed_sections) and isinstance(parsed_sections[idx - 1], dict):
+            if idx <= len(parsed_sections) and isinstance(
+                parsed_sections[idx - 1], dict
+            ):
                 p_item: dict[str, Any] = parsed_sections[idx - 1]
                 if p_item.get("summary"):
                     summary_text = str(p_item["summary"])
@@ -181,7 +185,9 @@ SECTIONS:
     @classmethod
     async def persist_tree(cls, tree: MaterialTree) -> None:
         """Persist or upsert the material tree into ai.material_trees."""
-        eval_logger.info("Persisting material tree for material_id=%s", tree.material_id)
+        eval_logger.info(
+            "Persisting material tree for material_id=%s", tree.material_id
+        )
         from src.lib.db import execute
 
         root_json = (

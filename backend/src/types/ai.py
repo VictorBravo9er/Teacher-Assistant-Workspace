@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any, Literal
-from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, Field
 
 # ---------------------------------------------------------------------------
 # Rubric & Scoring Schemas
@@ -37,7 +37,9 @@ class GradeRequest(BaseModel):
     material_id: str | None = None
     material_name: str = "Student Assignment"
     max_score: float = 100.0
-    rubric_criteria: list[dict[str, str | float | int | None]] = Field(default_factory=list)
+    rubric_criteria: list[dict[str, str | float | int | None]] = Field(
+        default_factory=list
+    )
     submission_text: str = ""
 
 
@@ -85,7 +87,9 @@ class MaterialAnalyzeRequest(BaseModel):
     material_id: str
     name: str
     category: str = "Study Material"
-    rubric_criteria: list[dict[str, str | float | int | None]] = Field(default_factory=list)
+    rubric_criteria: list[dict[str, str | float | int | None]] = Field(
+        default_factory=list
+    )
     extracted_text: str = ""
     page_count: int = 1
     class_id: str | None = None

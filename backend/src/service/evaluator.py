@@ -4,6 +4,7 @@ import json
 from typing import cast
 
 from langchain_core.messages import HumanMessage, SystemMessage
+
 from src.lib.config import settings
 from src.lib.db import execute, fetch_all, fetch_one
 from src.lib.llm import get_llm, parse_llm_response
@@ -57,7 +58,9 @@ class EvaluatorService:
         )
         api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            raise ValueError("LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty.")
+            raise ValueError(
+                "LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty."
+            )
 
         criteria_lines: list[str] = []
         for c in req.rubric_criteria:
@@ -175,7 +178,9 @@ STUDENT SUBMISSION CONTENT:
         detected_misc_raw = parsed.get("detected_misconceptions")
         detected_misconceptions: list[str] = []
         if isinstance(detected_misc_raw, list):
-            detected_misconceptions = [str(m) for m in cast(list[object], detected_misc_raw)]
+            detected_misconceptions = [
+                str(m) for m in cast(list[object], detected_misc_raw)
+            ]
 
         # 1. Persist evaluation into ai.submission_evaluations
         eval_sql = """
@@ -217,7 +222,7 @@ STUDENT SUBMISSION CONTENT:
                     model,
                 ),
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             eval_logger.warning("Failed to persist submission evaluation: %s", exc)
 
         # 2. Update student concept mastery if student_id and class_id are provided
@@ -231,7 +236,11 @@ STUDENT SUBMISSION CONTENT:
                 WHERE m.material_id = %s;
                 """
                 concept_rows = await fetch_all(concept_sql, (req.material_id,))
-                mastery_ratio = max(0.0, min(1.0, total_score / req.max_score)) if req.max_score > 0 else 0.8
+                mastery_ratio = (
+                    max(0.0, min(1.0, total_score / req.max_score))
+                    if req.max_score > 0
+                    else 0.8
+                )
                 mastery_status = OntologyService.determine_mastery_status(mastery_ratio)
 
                 for crow in concept_rows:
@@ -246,13 +255,15 @@ STUDENT SUBMISSION CONTENT:
                         evidence_submission_ids=[req.submission_id],
                     )
                     await OntologyService.update_student_mastery(mastery_record)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 eval_logger.warning("Failed to update student concept mastery: %s", exc)
 
         # 3. If novel misconceptions detected, propose them to ai.ontology_misconceptions
         if detected_misconceptions and req.class_id:
             try:
-                anchor_row = await fetch_one("SELECT id FROM ai.ontology_concepts LIMIT 1")
+                anchor_row = await fetch_one(
+                    "SELECT id FROM ai.ontology_concepts LIMIT 1"
+                )
                 anchor_cid = str(anchor_row["id"]) if anchor_row else None
                 if anchor_cid:
                     for dm in detected_misconceptions[:2]:
@@ -269,7 +280,7 @@ STUDENT SUBMISSION CONTENT:
                             surfaced_in_gradebook=True,
                         )
                         _ = await OntologyService.propose_misconception(misc)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 eval_logger.warning("Failed to record proposed misconception: %s", exc)
 
         eval_logger.info(
@@ -309,7 +320,9 @@ STUDENT SUBMISSION CONTENT:
         )
         api_key_str = settings.resolved_llm_api_key
         if not api_key_str:
-            raise ValueError("LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty.")
+            raise ValueError(
+                "LLM_API_KEY (or OPENROUTER_API_KEY) environment variable is empty."
+            )
 
         # PageIndex Tree Indexing Gate: documents >= 20 pages or >= 15,000 chars
         tree_indexed = False
@@ -330,7 +343,7 @@ STUDENT SUBMISSION CONTENT:
                 await TreeIndexerService.persist_tree(tree)
                 tree_indexed = True
                 tree_total_nodes = tree.total_nodes
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 eval_logger.warning("Tree index generation failed: %s", exc)
 
         system_prompt = """You are an AI Curriculum Specialist and Pedagogical Analyst.
@@ -405,7 +418,8 @@ MATERIAL EXTRACTED TEXT:
                     syllabus_items.append(
                         SyllabusAlignmentItem(
                             topic=_safe_str(s_dict.get("topic"), "General Topic"),
-                            standard_code=_safe_str(s_dict.get("standard_code")) or None,
+                            standard_code=_safe_str(s_dict.get("standard_code"))
+                            or None,
                             confidence=_safe_float(s_dict.get("confidence"), 1.0),
                             description=_safe_str(s_dict.get("description")) or None,
                         )
@@ -468,8 +482,7 @@ MATERIAL EXTRACTED TEXT:
                     subject="Curriculum Topic",
                     code=item.standard_code,
                     name=item.topic,
-                    description=item.description
-                    or f"Topic from material '{req.name}'",
+                    description=item.description or f"Topic from material '{req.name}'",
                     bloom_level="Understand",
                     okf_type="concept",
                     status="stable",
@@ -491,7 +504,7 @@ MATERIAL EXTRACTED TEXT:
 
             if concept_mappings:
                 await OntologyService.link_material_to_concepts(concept_mappings)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             eval_logger.warning("Failed to link material concepts: %s", exc)
 
         # 2. Persist material insights into ai.material_insights
@@ -526,7 +539,7 @@ MATERIAL EXTRACTED TEXT:
                     model,
                 ),
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             eval_logger.warning("Failed to persist material insights: %s", exc)
 
         eval_logger.info(

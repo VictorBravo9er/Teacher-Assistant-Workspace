@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -16,11 +17,21 @@ class Settings(BaseSettings):
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        populate_by_name=True,
     )
 
     # Server & Networking
     backend_port: int = 3001
-    environment: str = "production"
+    environment: str = Field(
+        default="production",
+        validation_alias=AliasChoices(
+            "ENVIRONMENT",
+            "VERCEL_ENV",
+            "VERCEL-ENV",
+            "APP_ENV",
+            "APP-ENV",
+        ),
+    )
     app_url: str = ""
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
@@ -78,7 +89,9 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         """Return parsed CORS origins stripped of whitespace and empty entries."""
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return [
+            origin.strip() for origin in self.cors_origins.split(",") if origin.strip()
+        ]
 
     @property
     def file_logging_enabled(self) -> bool:

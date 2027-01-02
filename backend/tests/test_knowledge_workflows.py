@@ -15,13 +15,17 @@ from __future__ import annotations
 
 import asyncio
 import os
-from pathlib import Path
 import sys
 import uuid
+from pathlib import Path
 
 _BASE_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 _BACKEND_DIR = next(
-    (p for p in (_BASE_DIR, *_BASE_DIR.parents, _BASE_DIR / "backend") if (p / "src" / "main.py").exists()),
+    (
+        p
+        for p in (_BASE_DIR, *_BASE_DIR.parents, _BASE_DIR / "backend")
+        if (p / "src" / "main.py").exists()
+    ),
     _BASE_DIR.parent,
 )
 if str(_BACKEND_DIR) not in sys.path:
@@ -29,21 +33,6 @@ if str(_BACKEND_DIR) not in sys.path:
 
 import pytest
 
-from tests._harness import (
-    FakeOpenRouterLLM,
-    MockDBState,
-    get_test_config,
-    is_postgres_reachable,
-    live_db_sandbox,
-    offline_runtime,
-    print_environment_banner,
-    run_interactive_cell,
-    run_interactive_suite,
-    sample_chat_payload,
-    sample_grade_request,
-    sample_long_curriculum_markdown,
-    sample_material_analyze_request,
-)
 from src.service.chat import ChatService, _extract_query_terms
 from src.service.consolidation import ConsolidationService
 from src.service.evaluator import EvaluatorService
@@ -59,6 +48,21 @@ from src.types.ai import (
     StudentConceptMastery,
 )
 from src.types.schemas import ChatPayload
+from tests._harness import (
+    FakeOpenRouterLLM,
+    MockDBState,
+    get_test_config,
+    is_postgres_reachable,
+    live_db_sandbox,
+    offline_runtime,
+    print_environment_banner,
+    run_interactive_cell,
+    run_interactive_suite,
+    sample_chat_payload,
+    sample_grade_request,
+    sample_long_curriculum_markdown,
+    sample_material_analyze_request,
+)
 
 CONFIG = print_environment_banner("Knowledge Store Workflows Suite")
 
@@ -70,7 +74,9 @@ async def test_tree_indexer_workflow() -> None:
     assert TreeIndexerService._estimate_pages(5000) == 2
     assert TreeIndexerService._estimate_pages(100) == 1
 
-    plain_long_text = "Chemical kinetics studies reaction velocity. " * 140  # > 4000 chars, no headings
+    plain_long_text = (
+        "Chemical kinetics studies reaction velocity. " * 140
+    )  # > 4000 chars, no headings
     fallback_sections = TreeIndexerService._extract_markdown_sections(plain_long_text)
     assert len(fallback_sections) >= 2
     assert fallback_sections[0]["title"] == "Part 1"
@@ -105,11 +111,15 @@ async def test_tree_indexer_workflow() -> None:
         assert any("Rate Laws" in ex for ex in traversal.selected_excerpts)
 
         # No-match terms should fall back to first child node
-        fallback_trav = await TreeIndexerService.traverse_tree(mat_id, ["unmatchedtermxyz"])
+        fallback_trav = await TreeIndexerService.traverse_tree(
+            mat_id, ["unmatchedtermxyz"]
+        )
         assert len(fallback_trav.selected_excerpts) == 1
 
     # Heuristic fallback when LLM fails
-    failing_llm = FakeOpenRouterLLM(raise_error=RuntimeError("Simulated OpenRouter outage"))
+    failing_llm = FakeOpenRouterLLM(
+        raise_error=RuntimeError("Simulated OpenRouter outage")
+    )
     async with offline_runtime(fake_llm=failing_llm):
         heuristic_tree = await TreeIndexerService.build_tree_from_text(
             material_id=str(uuid.uuid4()),
@@ -148,7 +158,9 @@ async def test_ontology_service_and_answerable_gate() -> None:
 
     async with offline_runtime(db_state=db):
         # Empty ontology -> low coverage triggers soft warning
-        low_gate = await OntologyService.check_answerable(class_id, ["kinetics", "rate", "catalysis"])
+        low_gate = await OntologyService.check_answerable(
+            class_id, ["kinetics", "rate", "catalysis"]
+        )
         assert low_gate.is_answerable is True
         assert low_gate.status_flag == "INCOMPLETE_WARNING"
         assert low_gate.requires_confirmation is True
@@ -199,7 +211,9 @@ async def test_ontology_service_and_answerable_gate() -> None:
         )
 
         # Recursive CTE from Reaction Mechanisms traverses depth 1 (Rate Laws) & depth 2 (Stoichiometry)
-        cte_rows = await OntologyService.get_prerequisite_graph_cte([c_mech], max_depth=3)
+        cte_rows = await OntologyService.get_prerequisite_graph_cte(
+            [c_mech], max_depth=3
+        )
         names = [r["concept_name"] for r in cte_rows]
         assert "Rate Laws" in names
         assert "Stoichiometry" in names
@@ -231,7 +245,9 @@ async def test_ontology_service_and_answerable_gate() -> None:
         assert (class_id, student_id, c_rates) in db.student_concept_mastery
 
         # Now query terms match Rate Laws & Stoichiometry -> VERIFIED
-        ok_gate = await OntologyService.check_answerable(class_id, ["rate", "stoichiometry"])
+        ok_gate = await OntologyService.check_answerable(
+            class_id, ["rate", "stoichiometry"]
+        )
         assert ok_gate.status_flag == "VERIFIED"
         assert ok_gate.requires_confirmation is False
         assert ok_gate.coverage_score >= 0.4
@@ -250,16 +266,28 @@ async def test_evaluator_material_and_grading_pipeline() -> None:
     sub_id = str(uuid.uuid4())
 
     db = MockDBState(
-        classes={class_id: {"id": class_id, "name": "AP Chemistry 101", "subject": "AP Chemistry"}},
-        student_submissions={sub_id: {"id": sub_id, "class_id": class_id, "student_id": student_id}},
+        classes={
+            class_id: {
+                "id": class_id,
+                "name": "AP Chemistry 101",
+                "subject": "AP Chemistry",
+            }
+        },
+        student_submissions={
+            sub_id: {"id": sub_id, "class_id": class_id, "student_id": student_id}
+        },
     )
 
     async with offline_runtime(db_state=db):
         # 1. Short material -> skips tree indexing, generates insights + ontology mappings
         short_req = MaterialAnalyzeRequest(
-            **sample_material_analyze_request(material_id=short_mat_id, class_id=class_id, long_document=False)
+            **sample_material_analyze_request(
+                material_id=short_mat_id, class_id=class_id, long_document=False
+            )
         )
-        short_res = await EvaluatorService.analyze_material(short_req, "google/gemini-2.5-flash")
+        short_res = await EvaluatorService.analyze_material(
+            short_req, "google/gemini-2.5-flash"
+        )
         assert short_res.status == "completed"
         assert short_res.tree_indexed is False
         assert len(short_res.syllabus_alignment) >= 1
@@ -268,9 +296,13 @@ async def test_evaluator_material_and_grading_pipeline() -> None:
 
         # 2. Long material (>= 15k chars / >= 20 pages) -> builds & persists PageIndex tree
         long_req = MaterialAnalyzeRequest(
-            **sample_material_analyze_request(material_id=long_mat_id, class_id=class_id, long_document=True)
+            **sample_material_analyze_request(
+                material_id=long_mat_id, class_id=class_id, long_document=True
+            )
         )
-        long_res = await EvaluatorService.analyze_material(long_req, "google/gemini-2.5-flash")
+        long_res = await EvaluatorService.analyze_material(
+            long_req, "google/gemini-2.5-flash"
+        )
         assert long_res.tree_indexed is True
         assert long_res.tree_total_nodes >= 4
         assert long_mat_id in db.material_trees
@@ -285,7 +317,9 @@ async def test_evaluator_material_and_grading_pipeline() -> None:
                 material_id=long_mat_id,
             )
         )
-        grade_res = await EvaluatorService.grade_submission(grade_req, "google/gemini-2.5-flash")
+        grade_res = await EvaluatorService.grade_submission(
+            grade_req, "google/gemini-2.5-flash"
+        )
         assert grade_res.status == "completed"
         assert grade_res.score == 86.0
         assert grade_res.grade == "B (86%)"
@@ -307,7 +341,13 @@ async def test_consolidation_and_misconception_review() -> None:
     sub_2 = str(uuid.uuid4())
 
     db = MockDBState(
-        classes={class_id: {"id": class_id, "name": "AP Chemistry 101", "subject": "AP Chemistry"}},
+        classes={
+            class_id: {
+                "id": class_id,
+                "name": "AP Chemistry 101",
+                "subject": "AP Chemistry",
+            }
+        },
         student_submissions={
             sub_1: {"id": sub_1, "class_id": class_id},
             sub_2: {"id": sub_2, "class_id": class_id},
@@ -317,30 +357,48 @@ async def test_consolidation_and_misconception_review() -> None:
     async with offline_runtime(db_state=db):
         # Create 3 concepts: A <-> B (cyclic prerequisite_of) and C (orphaned)
         c_a = await OntologyService.upsert_concept(
-            OntologyConcept(subject="AP Chemistry", name="Equilibrium", description="Dynamic balance")
+            OntologyConcept(
+                subject="AP Chemistry",
+                name="Equilibrium",
+                description="Dynamic balance",
+            )
         )
         c_b = await OntologyService.upsert_concept(
-            OntologyConcept(subject="AP Chemistry", name="Catalysis", description="Activation barrier")
+            OntologyConcept(
+                subject="AP Chemistry",
+                name="Catalysis",
+                description="Activation barrier",
+            )
         )
         _c_orphan = await OntologyService.upsert_concept(
-            OntologyConcept(subject="AP Chemistry", name="Orphan Topic", description="Unlinked concept")
+            OntologyConcept(
+                subject="AP Chemistry",
+                name="Orphan Topic",
+                description="Unlinked concept",
+            )
         )
 
         _ = await OntologyService.upsert_relationship(
             OntologyRelationship(
-                source_concept_id=c_a, target_concept_id=c_b, relationship_type="prerequisite_of"
+                source_concept_id=c_a,
+                target_concept_id=c_b,
+                relationship_type="prerequisite_of",
             )
         )
         _ = await OntologyService.upsert_relationship(
             OntologyRelationship(
-                source_concept_id=c_b, target_concept_id=c_a, relationship_type="prerequisite_of"
+                source_concept_id=c_b,
+                target_concept_id=c_a,
+                relationship_type="prerequisite_of",
             )
         )
 
         # Seed >= 2 evaluations so dream_misconceptions runs
         for sid in (sub_1, sub_2):
             _ = await EvaluatorService.grade_submission(
-                GradeRequest(**sample_grade_request(submission_id=sid, class_id=class_id)),
+                GradeRequest(
+                    **sample_grade_request(submission_id=sid, class_id=class_id)
+                ),
                 "google/gemini-2.5-flash",
             )
 
@@ -382,23 +440,43 @@ async def test_chat_service_dual_engine_rag() -> None:
     student_id = str(uuid.uuid4())
 
     db = MockDBState(
-        classes={class_id: {"id": class_id, "name": "AP Chemistry 101", "subject": "AP Chemistry"}},
-        materials={mat_id: {"id": mat_id, "name": "Kinetics Textbook", "content": "placeholder"}},
+        classes={
+            class_id: {
+                "id": class_id,
+                "name": "AP Chemistry 101",
+                "subject": "AP Chemistry",
+            }
+        },
+        materials={
+            mat_id: {
+                "id": mat_id,
+                "name": "Kinetics Textbook",
+                "content": "placeholder",
+            }
+        },
         class_materials=[{"class_id": class_id, "material_id": mat_id}],
     )
 
     async with offline_runtime(db_state=db) as rt:
         # 1. Before concepts exist -> check_answerable returns soft warning without calling LLM
-        unconfirmed = ChatPayload(**sample_chat_payload(class_id=None, confirmed_soft_warning=False))
-        warn_res = await ChatService.process_chat_message(unconfirmed, "google/gemini-2.5-flash")
+        unconfirmed = ChatPayload(
+            **sample_chat_payload(class_id=None, confirmed_soft_warning=False)
+        )
+        warn_res = await ChatService.process_chat_message(
+            unconfirmed, "google/gemini-2.5-flash"
+        )
         assert warn_res["is_soft_warning"] is True
         assert warn_res["requires_confirmation"] is True
         assert warn_res["visualization"] is None
         assert len(rt.llm.recorded_prompts) == 0
 
         # 2. Confirm soft warning -> proceeds and prepends caveat note
-        confirmed = ChatPayload(**sample_chat_payload(class_id=class_id, confirmed_soft_warning=True))
-        caveat_res = await ChatService.process_chat_message(confirmed, "google/gemini-2.5-flash")
+        confirmed = ChatPayload(
+            **sample_chat_payload(class_id=class_id, confirmed_soft_warning=True)
+        )
+        caveat_res = await ChatService.process_chat_message(
+            confirmed, "google/gemini-2.5-flash"
+        )
         assert str(caveat_res["text"]).startswith("> [!NOTE]")
         assert isinstance(caveat_res["visualization"], dict)
         assert len(rt.llm.recorded_prompts) == 1
@@ -436,7 +514,9 @@ async def test_chat_service_dual_engine_rag() -> None:
         )
         _ = await OntologyService.upsert_relationship(
             OntologyRelationship(
-                source_concept_id=c_prereq, target_concept_id=c_laws, relationship_type="prerequisite_of"
+                source_concept_id=c_prereq,
+                target_concept_id=c_laws,
+                relationship_type="prerequisite_of",
             )
         )
         await OntologyService.update_student_mastery(
@@ -480,7 +560,9 @@ async def test_live_knowledge_pipeline_e2e() -> None:
     """Exercise material analysis, tree traversal, grading, consolidation, and chat on live DB + OpenRouter."""
     cfg = get_test_config()
     if cfg.mode == "offline":
-        pytest.skip("Skipped in offline mode (run with --live or DIDACTIQ_TEST_MODE=live).")
+        pytest.skip(
+            "Skipped in offline mode (run with --live or DIDACTIQ_TEST_MODE=live)."
+        )
     if not cfg.has_openrouter_key:
         pytest.skip("OPENROUTER_API_KEY is required for live knowledge workflow tests.")
     if not cfg.has_postgres_uri or not await is_postgres_reachable():
@@ -551,9 +633,18 @@ if __name__ == "__main__":
             "Knowledge Store Workflows",
             [
                 ("tree_indexer_workflow", test_tree_indexer_workflow),
-                ("ontology_service_and_answerable_gate", test_ontology_service_and_answerable_gate),
-                ("evaluator_material_and_grading_pipeline", test_evaluator_material_and_grading_pipeline),
-                ("consolidation_and_misconception_review", test_consolidation_and_misconception_review),
+                (
+                    "ontology_service_and_answerable_gate",
+                    test_ontology_service_and_answerable_gate,
+                ),
+                (
+                    "evaluator_material_and_grading_pipeline",
+                    test_evaluator_material_and_grading_pipeline,
+                ),
+                (
+                    "consolidation_and_misconception_review",
+                    test_consolidation_and_misconception_review,
+                ),
                 ("chat_service_dual_engine_rag", test_chat_service_dual_engine_rag),
                 ("live_knowledge_pipeline_e2e", test_live_knowledge_pipeline_e2e),
             ],

@@ -12,12 +12,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from pathlib import Path
 import sys
+from pathlib import Path
 
 _BASE_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 _BACKEND_DIR = next(
-    (p for p in (_BASE_DIR, *_BASE_DIR.parents, _BASE_DIR / "backend") if (p / "src" / "main.py").exists()),
+    (
+        p
+        for p in (_BASE_DIR, *_BASE_DIR.parents, _BASE_DIR / "backend")
+        if (p / "src" / "main.py").exists()
+    ),
     _BASE_DIR.parent,
 )
 if str(_BACKEND_DIR) not in sys.path:
@@ -28,7 +32,9 @@ from notebooks._common import resolve_demo_mode, run_full_knowledge_base_demo
 
 # %% [2] Run Complete 7-Act Classroom Knowledge Base Demo
 def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Didactiq Knowledge Base in Action Demo")
+    parser = argparse.ArgumentParser(
+        description="Didactiq Knowledge Base in Action Demo"
+    )
     _ = parser.add_argument(
         "--mode",
         choices=("in_memory", "in_memory_real_llm", "live"),
@@ -46,7 +52,9 @@ def _parse_args() -> argparse.Namespace:
 if __name__ == "__main__":
     args = _parse_args()
     selected_mode = resolve_demo_mode(args.mode)
-    _ = asyncio.run(run_full_knowledge_base_demo(mode=selected_mode, base_url=args.base_url))
+    _ = asyncio.run(
+        run_full_knowledge_base_demo(mode=selected_mode, base_url=args.base_url)
+    )
 elif "__file__" not in globals():
     # Interactive # %% cell execution in IPython/Jupyter
     _ = asyncio.run(run_full_knowledge_base_demo(mode=resolve_demo_mode()))

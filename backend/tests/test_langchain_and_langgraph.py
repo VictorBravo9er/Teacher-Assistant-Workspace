@@ -11,26 +11,37 @@ or via pytest:
 import asyncio
 import json
 import os
-from pathlib import Path
 import sys
-from typing import Annotated, Any, TypedDict, cast
 import uuid
+from pathlib import Path
+from typing import Annotated, Any, TypedDict, cast
 
 _BASE_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 _BACKEND_DIR = next(
-    (p for p in (_BASE_DIR, *_BASE_DIR.parents, _BASE_DIR / "backend") if (p / "src" / "main.py").exists()),
+    (
+        p
+        for p in (_BASE_DIR, *_BASE_DIR.parents, _BASE_DIR / "backend")
+        if (p / "src" / "main.py").exists()
+    ),
     _BASE_DIR.parent,
 )
 if str(_BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(_BACKEND_DIR))
 
+import pytest
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
-import pytest
 
+from src.lib.formatter import (
+    format_analysis_config_context,
+    format_classroom_context,
+    format_students_context,
+)
+from src.lib.llm import get_openrouter_llm, parse_llm_response
+from src.types.schemas import ChatPayload
 from tests._harness import (
     FakeOpenRouterLLM,
     build_langgraph_postgres_uri,
@@ -41,13 +52,6 @@ from tests._harness import (
     run_interactive_suite,
     sample_chat_payload,
 )
-from src.lib.formatter import (
-    format_analysis_config_context,
-    format_classroom_context,
-    format_students_context,
-)
-from src.lib.llm import get_openrouter_llm, parse_llm_response
-from src.types.schemas import ChatPayload
 
 CONFIG = print_environment_banner("LangChain & LangGraph Suite")
 
@@ -149,7 +153,10 @@ async def test_langchain_prompt_chain() -> None:
 
     msg = await chain.ainvoke(
         {
-            "history": [("user", "Earlier we covered stoichiometry."), ("assistant", "Noted!")],
+            "history": [
+                ("user", "Earlier we covered stoichiometry."),
+                ("assistant", "Noted!"),
+            ],
             "topic": "Rate Laws",
         }
     )
@@ -276,7 +283,9 @@ async def test_langgraph_statemachine_memory_checkpointing() -> None:
     # Turn 2: Teacher confirms continuation on the same thread_id -> routes to diagnose_node
     turn2 = await graph.ainvoke(
         {
-            "messages": [HumanMessage(content="Yes, proceed with available materials.")],
+            "messages": [
+                HumanMessage(content="Yes, proceed with available materials.")
+            ],
             "confirmed": True,
         },
         config=run_cfg,
@@ -303,13 +312,15 @@ async def test_langgraph_postgres_saver_and_store_live() -> None:
     """Verify AsyncPostgresSaver and AsyncPostgresStore against live langgraph schema."""
     cfg = get_test_config()
     if cfg.mode == "offline":
-        pytest.skip("Skipped in offline mode (run with --live or DIDACTIQ_TEST_MODE=live).")
+        pytest.skip(
+            "Skipped in offline mode (run with --live or DIDACTIQ_TEST_MODE=live)."
+        )
     if not cfg.has_postgres_uri or not await is_postgres_reachable():
         pytest.skip("PostgreSQL at POSTGRES_URI is not configured or reachable.")
 
+    import psycopg
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
     from langgraph.store.postgres.aio import AsyncPostgresStore
-    import psycopg
 
     lg_uri = build_langgraph_postgres_uri()
     llm = (
@@ -348,30 +359,31 @@ async def test_langgraph_postgres_saver_and_store_live() -> None:
             persisted_state = await graph.aget_state(run_cfg)
             assert len(persisted_state.values["messages"]) == 2
 
-            await store.aput(store_ns, "grading_tone", {"style": "Socratic", "concise": True})
+            await store.aput(
+                store_ns, "grading_tone", {"style": "Socratic", "concise": True}
+            )
             item = await store.aget(store_ns, "grading_tone")
             assert item is not None
             assert item.value["style"] == "Socratic"
     finally:
         # Clean up ephemeral checkpoint & store rows
-        async with await psycopg.AsyncConnection.connect(lg_uri) as conn:
-            async with conn.cursor() as cur:
-                _ = await cur.execute(
-                    "DELETE FROM langgraph.checkpoint_writes WHERE thread_id = %s",
-                    (thread_id,),
-                )
-                _ = await cur.execute(
-                    "DELETE FROM langgraph.checkpoint_blobs WHERE thread_id = %s",
-                    (thread_id,),
-                )
-                _ = await cur.execute(
-                    "DELETE FROM langgraph.checkpoints WHERE thread_id = %s",
-                    (thread_id,),
-                )
-                _ = await cur.execute(
-                    "DELETE FROM langgraph.store WHERE prefix = %s",
-                    (".".join(store_ns),),
-                )
+        async with (await psycopg.AsyncConnection.connect(lg_uri)).cursor() as cur:
+            _ = await cur.execute(
+                "DELETE FROM langgraph.checkpoint_writes WHERE thread_id = %s",
+                (thread_id,),
+            )
+            _ = await cur.execute(
+                "DELETE FROM langgraph.checkpoint_blobs WHERE thread_id = %s",
+                (thread_id,),
+            )
+            _ = await cur.execute(
+                "DELETE FROM langgraph.checkpoints WHERE thread_id = %s",
+                (thread_id,),
+            )
+            _ = await cur.execute(
+                "DELETE FROM langgraph.store WHERE prefix = %s",
+                (".".join(store_ns),),
+            )
 
 
 run_interactive_cell(test_langgraph_postgres_saver_and_store_live)
@@ -386,8 +398,14 @@ if __name__ == "__main__":
                 ("prompt_formatters", test_prompt_formatters),
                 ("llm_factory_and_json_parser", test_llm_factory_and_json_parser),
                 ("langchain_prompt_chain", test_langchain_prompt_chain),
-                ("langgraph_memory_checkpointing", test_langgraph_statemachine_memory_checkpointing),
-                ("langgraph_postgres_live", test_langgraph_postgres_saver_and_store_live),
+                (
+                    "langgraph_memory_checkpointing",
+                    test_langgraph_statemachine_memory_checkpointing,
+                ),
+                (
+                    "langgraph_postgres_live",
+                    test_langgraph_postgres_saver_and_store_live,
+                ),
             ],
         )
     )

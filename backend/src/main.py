@@ -1,32 +1,35 @@
-from collections.abc import AsyncGenerator, Awaitable, Callable
-from contextlib import asynccontextmanager
 import time
 import uuid
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import Response
+
 from src.lib.config import settings
 from src.lib.db import close_db_pool, init_db_pool
 from src.lib.logger import http_logger, request_id_ctx
 from src.server.router import router
-from starlette.responses import Response
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     try:
         _ = await init_db_pool()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         http_logger.warning("DB pool initialization deferred: %s", exc)
     yield
     await close_db_pool()
 
 
+_is_prod = settings.environment.lower() == "production"
+
 app = FastAPI(
     title="Didactiq RAG API",
-    docs_url="/docs",
+    docs_url=None if _is_prod else "/docs",
     redoc_url=None,
-    openapi_url="/api/internal-data/openapi.json",
+    openapi_url=None if _is_prod else "/api/internal-data/openapi.json",
     lifespan=lifespan,
 )
 
@@ -56,11 +59,19 @@ async def log_requests(
     is_health_probe = request.url.path == "/api/health"
     if is_health_probe:
         http_logger.debug(
-            "--> %s %s%s (client=%s)", request.method, request.url.path, query_str, client_ip
+            "--> %s %s%s (client=%s)",
+            request.method,
+            request.url.path,
+            query_str,
+            client_ip,
         )
     else:
         http_logger.info(
-            "--> %s %s%s (client=%s)", request.method, request.url.path, query_str, client_ip
+            "--> %s %s%s (client=%s)",
+            request.method,
+            request.url.path,
+            query_str,
+            client_ip,
         )
 
     try:

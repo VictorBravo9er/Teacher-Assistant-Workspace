@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator, Mapping, Sequence
 from contextlib import asynccontextmanager
-from typing import Any, cast
-from typing_extensions import LiteralString
+from typing import Any, LiteralString, cast
 
 import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
+
 from src.lib.config import settings
 from src.lib.logger import db_logger
 
@@ -46,7 +46,6 @@ async def init_db_pool() -> AsyncConnectionPool:
 
 async def get_db_pool() -> AsyncConnectionPool:
     """Get the active pool or initialize it if necessary."""
-    global _pool
     if _pool is None or _pool.closed:
         return await init_db_pool()
     return _pool
@@ -62,9 +61,7 @@ async def close_db_pool() -> None:
 
 
 @asynccontextmanager
-async def get_connection() -> (
-    AsyncGenerator[psycopg.AsyncConnection[dict[str, Any]], None]
-):
+async def get_connection() -> AsyncGenerator[psycopg.AsyncConnection[dict[str, Any]]]:
     """Async context manager to acquire a connection from the pool."""
     pool = await get_db_pool()
     async with pool.connection() as conn:
@@ -76,11 +73,10 @@ async def fetch_all(
 ) -> list[dict[str, Any]]:
     """Execute a query and return all rows as dictionaries."""
     pool = await get_db_pool()
-    async with pool.connection() as conn:
-        async with conn.cursor(row_factory=dict_row) as cur:
-            _ = await cur.execute(cast(LiteralString, sql), params)
-            rows = await cur.fetchall()
-            return [dict(r) for r in rows]
+    async with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        _ = await cur.execute(cast(LiteralString, sql), params)
+        rows = await cur.fetchall()
+        return [dict(r) for r in rows]
 
 
 async def fetch_one(
@@ -88,11 +84,10 @@ async def fetch_one(
 ) -> dict[str, Any] | None:
     """Execute a query and return a single row or None."""
     pool = await get_db_pool()
-    async with pool.connection() as conn:
-        async with conn.cursor(row_factory=dict_row) as cur:
-            _ = await cur.execute(cast(LiteralString, sql), params)
-            row = await cur.fetchone()
-            return dict(row) if row is not None else None
+    async with pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        _ = await cur.execute(cast(LiteralString, sql), params)
+        row = await cur.fetchone()
+        return dict(row) if row is not None else None
 
 
 async def execute(
@@ -100,7 +95,6 @@ async def execute(
 ) -> int:
     """Execute an insert, update, or delete statement and return affected row count."""
     pool = await get_db_pool()
-    async with pool.connection() as conn:
-        async with conn.cursor() as cur:
-            _ = await cur.execute(cast(LiteralString, sql), params)
-            return cur.rowcount
+    async with pool.connection() as conn, conn.cursor() as cur:
+        _ = await cur.execute(cast(LiteralString, sql), params)
+        return cur.rowcount
