@@ -28,8 +28,8 @@ if [ "$run_backend" -eq 1 ]; then
 fi
 
 if [ "$run_frontend" -eq 1 ]; then
-  echo "[pre-commit] Running frontend lint (tsc --noEmit)..."
-  (cd frontend && pnpm run lint)
+  echo "[pre-commit] Running frontend lint (tsc --noEmit + biome format)..."
+  (cd frontend && pnpm run lint && pnpm run format:check)
 fi
 
 if [ "$run_supabase" -eq 1 ]; then
