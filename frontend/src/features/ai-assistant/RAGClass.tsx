@@ -1,35 +1,45 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ClassModel, RAGSession, Message } from "@/types/main";
-import { chatService } from "@/services/chatService";
 import {
-  Plus,
-  Trash2,
-  Copy,
-  Check,
-  Send,
-  Sparkles,
-  Bot,
-  User,
-  Maximize2,
   ArrowLeft,
-  X,
+  BookOpen,
+  Bot,
   Brain,
-  History,
+  Check,
+  Copy,
   Download,
   FileDown,
-  Printer,
-  Sliders,
-  BookOpen,
   GraduationCap,
+  History,
+  Maximize2,
+  Plus,
+  Printer,
+  Send,
+  Sliders,
+  Sparkles,
+  Trash2,
+  User,
+  X,
 } from "lucide-react";
-import Visualizer from '@/features/ai-assistant/Visualizer';
-import { Button, Badge, Modal, ModalHeader, ModalBody, ModalFooter, FormField, Textarea } from '@/components/ui';
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Badge,
+  Button,
+  FormField,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Textarea,
+} from "@/components/ui";
+import Visualizer from "@/features/ai-assistant/Visualizer";
+import { chatService } from "@/services/chatService";
+import { type ClassModel, Message, type RAGSession } from "@/types/main";
 
 interface RAGClassProps {
   classItem: ClassModel;
   onUpdateClass: (id: string, updatedFields: Partial<ClassModel>) => void;
-  layoutMode: 'split' | 'chat-only' | 'details-only';
-  onToggleLayoutMode: (mode: 'split' | 'chat-only' | 'details-only') => void;
+  layoutMode: "split" | "chat-only" | "details-only";
+  onToggleLayoutMode: (mode: "split" | "chat-only" | "details-only") => void;
   onSendChatMessage: (sessionId: string, text: string) => Promise<void>;
   isGeneratingAI: boolean;
 }
@@ -40,20 +50,24 @@ export default function RAGClass({
   layoutMode,
   onToggleLayoutMode,
   onSendChatMessage,
-  isGeneratingAI
+  isGeneratingAI,
 }: RAGClassProps) {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
-  const [sessionSearch, setSessionSearch] = useState('');
+  const [sessionSearch, setSessionSearch] = useState("");
 
   // New session modal states
   const [showNewSessionModal, setShowNewSessionModal] = useState(false);
-  const [analysisType, setAnalysisType] = useState('Student Performance Analysis');
-  const [analysisScope, setAnalysisScope] = useState<'class' | 'students' | 'materials' | 'assessments'>('class');
+  const [analysisType, setAnalysisType] = useState(
+    "Student Performance Analysis",
+  );
+  const [analysisScope, setAnalysisScope] = useState<
+    "class" | "students" | "materials" | "assessments"
+  >("class");
   const [selectedScopeIds, setSelectedScopeIds] = useState<string[]>([]);
-  const [customBriefInstructions, setCustomBriefInstructions] = useState('');
+  const [customBriefInstructions, setCustomBriefInstructions] = useState("");
 
   // Chat bar input state
-  const [chatInput, setChatInput] = useState('');
+  const [chatInput, setChatInput] = useState("");
   const chatBottomRef = useRef<HTMLDivElement | null>(null);
 
   // Dynamic lists of RAG sessions
@@ -62,17 +76,18 @@ export default function RAGClass({
     s.title.toLowerCase().includes(sessionSearch.toLowerCase()),
   );
 
-  const activeSession = sessions.find(s => s.id === activeSessionId) || sessions[0];
+  const activeSession =
+    sessions.find((s) => s.id === activeSessionId) || sessions[0];
 
   // Auto-scroll chat history
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeSession?.messages?.length, isGeneratingAI]);
 
   // Handle setting active session (and auto-triggers focus mode!)
   const handleSelectSession = (id: string) => {
     setActiveSessionId(id);
-    onToggleLayoutMode('chat-only'); // Automatically enter Focus Mode for conversational immersion
+    onToggleLayoutMode("chat-only"); // Automatically enter Focus Mode for conversational immersion
   };
 
   // Chat Actions
@@ -81,7 +96,7 @@ export default function RAGClass({
     if (!chatInput.trim() || !activeSession || isGeneratingAI) return;
 
     const messageText = chatInput;
-    setChatInput('');
+    setChatInput("");
 
     await onSendChatMessage(activeSession.id, messageText);
   };
@@ -98,7 +113,7 @@ export default function RAGClass({
     const sessionId = crypto.randomUUID();
     const newSession: RAGSession = {
       id: sessionId,
-      title: `${analysisType} - ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+      title: `${analysisType} - ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
       type: analysisType,
       scopeType: analysisScope,
       selectedIds: selectedScopeIds,
@@ -107,44 +122,48 @@ export default function RAGClass({
       messages: [
         {
           id: `m-${Date.now()}-init`,
-          role: 'assistant',
+          role: "assistant",
           text: `### 🤖 RAG Analysis Session Established\nI have synced focus criteria onto: **${analysisType}** (${analysisScope.toUpperCase()} Scope).\n          \n* **Class contexts & Instructions loaded**: Checked (${classItem.instructions.length} custom guidelines parsed)\n* **Parent logs & grades directory**: Synced (${classItem.students.length} portfolios indexed)\n          \nHow can I assist you with clinical evaluation reviews today? You can select a quick action suggestion below or draft custom requests directly.`,
-          timestamp: new Date().toISOString()
-        }
-      ]
+          timestamp: new Date().toISOString(),
+        },
+      ],
     };
 
-    chatService.createSession(classItem.id, newSession).catch((err) =>
-      console.error("Error creating chat session in DB:", err)
-    );
+    chatService
+      .createSession(classItem.id, newSession)
+      .catch((err) => console.error("Error creating chat session in DB:", err));
 
     onUpdateClass(classItem.id, {
-      ragSessions: [newSession, ...sessions]
+      ragSessions: [newSession, ...sessions],
     });
 
     setActiveSessionId(newSession.id);
     setShowNewSessionModal(false);
-    onToggleLayoutMode('chat-only'); // enter focus mode right away
+    onToggleLayoutMode("chat-only"); // enter focus mode right away
 
     // Clear form states
-    setCustomBriefInstructions('');
+    setCustomBriefInstructions("");
     setSelectedScopeIds([]);
   };
 
   const handleDeleteSession = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm('Are you sure you want to delete this AI session?')) return;
-    chatService.deleteSession(id).catch((err) =>
-      console.error("Error deleting chat session from DB:", err)
+    if (!confirm("Are you sure you want to delete this AI session?")) return;
+    chatService
+      .deleteSession(id)
+      .catch((err) =>
+        console.error("Error deleting chat session from DB:", err),
+      );
+    const updatedSessions = (classItem.ragSessions || []).filter(
+      (s) => s.id !== id,
     );
-    const updatedSessions = (classItem.ragSessions || []).filter(s => s.id !== id);
     onUpdateClass(classItem.id, { ragSessions: updatedSessions });
     if (activeSessionId === id) setActiveSessionId(null);
   };
 
   const handleDuplicateSession = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    const target = sessions.find(s => s.id === id);
+    const target = sessions.find((s) => s.id === id);
     if (!target) return;
 
     const duplicatedId = crypto.randomUUID();
@@ -153,15 +172,17 @@ export default function RAGClass({
       id: duplicatedId,
       title: `${target.title} (Copy)`,
       createdAt: new Date().toISOString(),
-      messages: [...target.messages]
+      messages: [...target.messages],
     };
 
-    chatService.createSession(classItem.id, duplicated).catch((err) =>
-      console.error("Error creating duplicated chat session in DB:", err)
-    );
+    chatService
+      .createSession(classItem.id, duplicated)
+      .catch((err) =>
+        console.error("Error creating duplicated chat session in DB:", err),
+      );
 
     onUpdateClass(classItem.id, {
-      ragSessions: [duplicated, ...sessions]
+      ragSessions: [duplicated, ...sessions],
     });
   };
 
@@ -178,21 +199,29 @@ export default function RAGClass({
   const handleExportSessionMarkdown = () => {
     if (!activeSession) return;
     const title = activeSession.title;
-    const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    
+    const date = new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
     let md = `# ${title}\n\n**Class:** ${classItem.name} (${classItem.subject})\n**Date:** ${date}\n**Scope:** ${activeSession.scopeType.toUpperCase()}\n\n---\n\n`;
 
     activeSession.messages.forEach((m) => {
-      const sender = m.role === 'assistant' ? '🤖 Didactiq AI Assistant' : '👤 Educator';
+      const sender =
+        m.role === "assistant" ? "🤖 Didactiq AI Assistant" : "👤 Educator";
       const time = new Date(m.timestamp).toLocaleTimeString();
       md += `### ${sender} (${time})\n\n${m.text}\n\n---\n\n`;
     });
 
-    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${title.replace(/\s+/g, '_')}_Transcript.md`);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute(
+      "download",
+      `${title.replace(/\s+/g, "_")}_Transcript.md`,
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -200,11 +229,31 @@ export default function RAGClass({
 
   // Preset prompts list
   const suggestedChips = [
-    { label: "Create Homework Grading Guidelines", prompt: "Generate 3-part structured grading criteria for our next assignment with point breakdowns, criteria weights, and mastery definitions." },
-    { label: "Sofia Learning Gaps", prompt: "Summarize Sofia Patel's performance regression. What are the key Socratic feedback comments I should write on her written submissions?" },
-    { label: "Class Evaluation Matrix", prompt: "Create a topical grade mastery matrix comparing students across recent assignments and practical tests." },
-    { label: "Parent Briefing Agenda", prompt: "Generate a bullet-pointed parent conference briefing agenda with strengths, test trends, and home study advice." },
-    { label: "Socratic Quiz Generator", prompt: "Audit our curriculum materials and generate 5 multi-step Socratic diagnostic questions with step-by-step solutions." },
+    {
+      label: "Create Homework Grading Guidelines",
+      prompt:
+        "Generate 3-part structured grading criteria for our next assignment with point breakdowns, criteria weights, and mastery definitions.",
+    },
+    {
+      label: "Sofia Learning Gaps",
+      prompt:
+        "Summarize Sofia Patel's performance regression. What are the key Socratic feedback comments I should write on her written submissions?",
+    },
+    {
+      label: "Class Evaluation Matrix",
+      prompt:
+        "Create a topical grade mastery matrix comparing students across recent assignments and practical tests.",
+    },
+    {
+      label: "Parent Briefing Agenda",
+      prompt:
+        "Generate a bullet-pointed parent conference briefing agenda with strengths, test trends, and home study advice.",
+    },
+    {
+      label: "Socratic Quiz Generator",
+      prompt:
+        "Audit our curriculum materials and generate 5 multi-step Socratic diagnostic questions with step-by-step solutions.",
+    },
   ];
 
   return (
@@ -454,7 +503,9 @@ export default function RAGClass({
                           {isCopied ? (
                             <>
                               <Check className="w-3 h-3 text-success" />
-                              <span className="text-success text-[9px] font-mono">Copied</span>
+                              <span className="text-success text-[9px] font-mono">
+                                Copied
+                              </span>
                             </>
                           ) : (
                             <>
@@ -555,7 +606,8 @@ export default function RAGClass({
             </button>
           </form>
           <p className="text-[10px] text-muted-text font-mono text-center mt-2.5">
-            Press Enter to submit. Ask any question about your students, assignments, or course materials.
+            Press Enter to submit. Ask any question about your students,
+            assignments, or course materials.
           </p>
         </div>
       </div>
@@ -611,7 +663,9 @@ export default function RAGClass({
                   >
                     <option value="class">Entire Class Cohort</option>
                     <option value="students">Selected Students only</option>
-                    <option value="materials">Uploaded Materials Repository</option>
+                    <option value="materials">
+                      Uploaded Materials Repository
+                    </option>
                     <option value="assessments">Scored Grades Database</option>
                   </select>
                 </FormField>
@@ -619,7 +673,8 @@ export default function RAGClass({
                 <FormField label="Scope Items">
                   {analysisScope === "class" ? (
                     <div className="text-[11px] font-mono py-2 text-primary leading-normal">
-                      Full class of {classItem.students.length} students indexed.
+                      Full class of {classItem.students.length} students
+                      indexed.
                     </div>
                   ) : (
                     <div className="max-h-24 overflow-y-auto border border-border-color rounded-xl p-2 bg-elevated/40 space-y-1">
@@ -634,10 +689,15 @@ export default function RAGClass({
                               checked={selectedScopeIds.includes(s.id)}
                               onChange={(e) => {
                                 if (e.target.checked)
-                                  setSelectedScopeIds([...selectedScopeIds, s.id]);
+                                  setSelectedScopeIds([
+                                    ...selectedScopeIds,
+                                    s.id,
+                                  ]);
                                 else
                                   setSelectedScopeIds(
-                                    selectedScopeIds.filter((id) => id !== s.id)
+                                    selectedScopeIds.filter(
+                                      (id) => id !== s.id,
+                                    ),
                                   );
                               }}
                               className="accent-primary"
@@ -656,10 +716,15 @@ export default function RAGClass({
                               checked={selectedScopeIds.includes(m.id)}
                               onChange={(e) => {
                                 if (e.target.checked)
-                                  setSelectedScopeIds([...selectedScopeIds, m.id]);
+                                  setSelectedScopeIds([
+                                    ...selectedScopeIds,
+                                    m.id,
+                                  ]);
                                 else
                                   setSelectedScopeIds(
-                                    selectedScopeIds.filter((id) => id !== m.id)
+                                    selectedScopeIds.filter(
+                                      (id) => id !== m.id,
+                                    ),
                                   );
                               }}
                               className="accent-primary"

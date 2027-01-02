@@ -1,32 +1,35 @@
-import React from 'react';
 import {
-  Sparkles,
   ArrowRight,
+  BarChart3,
   BrainCircuit,
   CheckCircle2,
-  BarChart3,
-  Sliders,
-  ShieldCheck,
   ExternalLink,
-  GraduationCap,
-  Target,
   FileCheck,
+  GraduationCap,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+  Target,
   Zap,
-} from 'lucide-react';
-import BrandLogo from '@/components/shared/BrandLogo';
-import InteractiveGradingSimulator from '@/components/shared/InteractiveGradingSimulator';
-import { Button, Badge } from '@/components/ui';
+} from "lucide-react";
+import React from "react";
+import BrandLogo from "@/components/shared/BrandLogo";
+import InteractiveGradingSimulator from "@/components/shared/InteractiveGradingSimulator";
+import { Badge, Button } from "@/components/ui";
 
 interface LandingPageProps {
-  onNavigate: (view: 'auth' | 'app' | 'landing') => void;
+  onNavigate: (view: "auth" | "app" | "landing") => void;
   isLoggedIn?: boolean;
 }
 
-export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps) {
+export default function LandingPage({
+  onNavigate,
+  isLoggedIn,
+}: LandingPageProps) {
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -43,30 +46,30 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
       <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border-color/60 transition-colors">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center gap-8">
-            <BrandLogo 
-              id="landing-nav-logo" 
-              size="md" 
-              onClick={() => onNavigate('landing')} 
+            <BrandLogo
+              id="landing-nav-logo"
+              size="md"
+              onClick={() => onNavigate("landing")}
             />
-            
+
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-text">
               <button
                 id="landing-nav-features-link"
-                onClick={() => scrollToSection('features')}
+                onClick={() => scrollToSection("features")}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Features
               </button>
               <button
                 id="landing-nav-workflow-link"
-                onClick={() => scrollToSection('workflow')}
+                onClick={() => scrollToSection("workflow")}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Workflow
               </button>
               <button
                 id="landing-nav-architecture-link"
-                onClick={() => scrollToSection('architecture')}
+                onClick={() => scrollToSection("architecture")}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Architecture
@@ -91,9 +94,9 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
               variant="primary"
               size="sm"
               className="rounded-full px-5 shadow-sm hover:shadow-primary/20"
-              onClick={() => onNavigate(isLoggedIn ? 'app' : 'auth')}
+              onClick={() => onNavigate(isLoggedIn ? "app" : "auth")}
             >
-              {isLoggedIn ? 'Open Dashboard' : 'Sign In'}
+              {isLoggedIn ? "Open Dashboard" : "Sign In"}
             </Button>
           </div>
         </div>
@@ -105,7 +108,9 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
         <section className="pt-20 pb-16 px-6 lg:px-8 text-center max-w-5xl mx-auto flex flex-col items-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-semibold mb-8 shadow-xs backdrop-blur-sm animate-fade-in">
             <Sparkles className="w-3.5 h-3.5 text-primary animate-spin-slow" />
-            <span>Next-Gen Classroom Copilot & Multi-Agent Evaluation Engine</span>
+            <span>
+              Next-Gen Classroom Copilot & Multi-Agent Evaluation Engine
+            </span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-display tracking-tight mb-6 leading-[1.1] bg-clip-text text-transparent bg-gradient-to-r from-primary-text via-primary-text to-muted-text">
@@ -113,8 +118,10 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
           </h1>
 
           <p className="text-lg sm:text-xl text-muted-text max-w-3xl mb-10 leading-relaxed font-normal">
-            Teach&amp;Learn automates granular rubric scoring, diagnoses individual and classroom-wide 
-            conceptual gaps, and unifies student portfolios with a conversational AI copilot grounded in your course materials.
+            Teach&amp;Learn automates granular rubric scoring, diagnoses
+            individual and classroom-wide conceptual gaps, and unifies student
+            portfolios with a conversational AI copilot grounded in your course
+            materials.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
@@ -123,17 +130,17 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
               variant="primary"
               size="lg"
               className="w-full sm:w-auto rounded-full shadow-lg shadow-primary/25 px-8 py-3.5 text-sm font-semibold"
-              onClick={() => onNavigate(isLoggedIn ? 'app' : 'auth')}
+              onClick={() => onNavigate(isLoggedIn ? "app" : "auth")}
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
-              {isLoggedIn ? 'Go to Workspace Dashboard' : 'Get Started Free'}
+              {isLoggedIn ? "Go to Workspace Dashboard" : "Get Started Free"}
             </Button>
             <Button
               id="landing-hero-explore-btn"
               variant="outline"
               size="lg"
               className="w-full sm:w-auto rounded-full px-7 py-3.5 text-sm font-semibold border-border-color hover:border-primary/40 bg-surface/50 backdrop-blur-sm"
-              onClick={() => scrollToSection('features')}
+              onClick={() => scrollToSection("features")}
             >
               Explore Capabilities
             </Button>
@@ -145,26 +152,45 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
           {/* Value Metrics Strip */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl w-full mt-16 pt-10 border-t border-border-color/50 text-center">
             <div>
-              <div className="text-3xl font-bold font-display text-primary">&lt; 10s</div>
-              <div className="text-xs text-muted-text mt-1 font-medium">Autonomous Rubric Scoring</div>
+              <div className="text-3xl font-bold font-display text-primary">
+                &lt; 10s
+              </div>
+              <div className="text-xs text-muted-text mt-1 font-medium">
+                Autonomous Rubric Scoring
+              </div>
             </div>
             <div>
-              <div className="text-3xl font-bold font-display text-primary">100%</div>
-              <div className="text-xs text-muted-text mt-1 font-medium">Teacher Override &amp; Control</div>
+              <div className="text-3xl font-bold font-display text-primary">
+                100%
+              </div>
+              <div className="text-xs text-muted-text mt-1 font-medium">
+                Teacher Override &amp; Control
+              </div>
             </div>
             <div>
-              <div className="text-3xl font-bold font-display text-primary">Multi-Modal</div>
-              <div className="text-xs text-muted-text mt-1 font-medium">PDF, Image OCR &amp; Text</div>
+              <div className="text-3xl font-bold font-display text-primary">
+                Multi-Modal
+              </div>
+              <div className="text-xs text-muted-text mt-1 font-medium">
+                PDF, Image OCR &amp; Text
+              </div>
             </div>
             <div>
-              <div className="text-3xl font-bold font-display text-primary">Isolated RLS</div>
-              <div className="text-xs text-muted-text mt-1 font-medium">Enterprise Data Security</div>
+              <div className="text-3xl font-bold font-display text-primary">
+                Isolated RLS
+              </div>
+              <div className="text-xs text-muted-text mt-1 font-medium">
+                Enterprise Data Security
+              </div>
             </div>
           </div>
         </section>
 
         {/* Feature Pillars Section */}
-        <section id="features" className="py-24 px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <section
+          id="features"
+          className="py-24 px-6 lg:px-8 max-w-7xl mx-auto w-full"
+        >
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
               Comprehensive Platform Capabilities
@@ -173,8 +199,9 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
               Engineered to Solve Practical Classroom Challenges
             </h3>
             <p className="mt-4 text-base sm:text-lg text-muted-text leading-relaxed">
-              Every feature in Teach&amp;Learn is purpose-built to eliminate repetitive administrative burden 
-              while elevating personalized feedback for each student.
+              Every feature in Teach&amp;Learn is purpose-built to eliminate
+              repetitive administrative burden while elevating personalized
+              feedback for each student.
             </p>
           </div>
 
@@ -192,8 +219,10 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                   Multi-Criterion Rubric Scoring
                 </h4>
                 <p className="text-sm text-muted-text leading-relaxed">
-                  Design granular rubrics with weights, criterion descriptions, and levels. Our backend analyzes 
-                  submissions against your criteria and presents instant, evidence-backed evaluation recommendations.
+                  Design granular rubrics with weights, criterion descriptions,
+                  and levels. Our backend analyzes submissions against your
+                  criteria and presents instant, evidence-backed evaluation
+                  recommendations.
                 </p>
               </div>
             </div>
@@ -211,8 +240,9 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                   Interactive AI Diagnostic Diff
                 </h4>
                 <p className="text-sm text-muted-text leading-relaxed">
-                  Avoid the pitfalls of black-box AI. Review AI evaluations in a side-by-side diff modal. Accept 
-                  recommendations with one click or fine-tune sliders before saving to the official gradebook.
+                  Avoid the pitfalls of black-box AI. Review AI evaluations in a
+                  side-by-side diff modal. Accept recommendations with one click
+                  or fine-tune sliders before saving to the official gradebook.
                 </p>
               </div>
             </div>
@@ -230,8 +260,9 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                   Pedagogical Gap Analysis
                 </h4>
                 <p className="text-sm text-muted-text leading-relaxed">
-                  Diagnose foundational learning gaps, prerequisite missing links, and recurring student misconceptions. 
-                  Address systemic weaknesses before exams with targeted intervention guidance.
+                  Diagnose foundational learning gaps, prerequisite missing
+                  links, and recurring student misconceptions. Address systemic
+                  weaknesses before exams with targeted intervention guidance.
                 </p>
               </div>
             </div>
@@ -249,8 +280,10 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                   Live Gradebook &amp; Attendance Matrix
                 </h4>
                 <p className="text-sm text-muted-text leading-relaxed">
-                  A high-speed, spreadsheet-style gradebook cross-referencing all enrolled students with assignments, 
-                  instant submission states, performance tier filters, and fast daily attendance roll-calls.
+                  A high-speed, spreadsheet-style gradebook cross-referencing
+                  all enrolled students with assignments, instant submission
+                  states, performance tier filters, and fast daily attendance
+                  roll-calls.
                 </p>
               </div>
             </div>
@@ -268,8 +301,10 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                   1-Click Report Cards &amp; Briefings
                 </h4>
                 <p className="text-sm text-muted-text leading-relaxed">
-                  Generate polished, printable student report cards with submission milestones, attendance trajectories, 
-                  and personalized, AI-assisted parent briefings formatted for instant PDF export or printing.
+                  Generate polished, printable student report cards with
+                  submission milestones, attendance trajectories, and
+                  personalized, AI-assisted parent briefings formatted for
+                  instant PDF export or printing.
                 </p>
               </div>
             </div>
@@ -287,8 +322,10 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                   Syllabus-Grounded RAG Assistant
                 </h4>
                 <p className="text-sm text-muted-text leading-relaxed">
-                  Interact with an AI assistant that understands your uploaded syllabi, lecture slides, and rubric rules. 
-                  Draft quiz questions, generate study guides, and export full session transcripts to Markdown.
+                  Interact with an AI assistant that understands your uploaded
+                  syllabi, lecture slides, and rubric rules. Draft quiz
+                  questions, generate study guides, and export full session
+                  transcripts to Markdown.
                 </p>
               </div>
             </div>
@@ -296,7 +333,10 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
         </section>
 
         {/* Workflow Section */}
-        <section id="workflow" className="py-24 px-6 lg:px-8 bg-surface/40 border-y border-border-color/60">
+        <section
+          id="workflow"
+          className="py-24 px-6 lg:px-8 bg-surface/40 border-y border-border-color/60"
+        >
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
@@ -306,44 +346,67 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                 From Raw Submissions to Actionable Pedagogical Insight
               </h3>
               <p className="mt-4 text-base sm:text-lg text-muted-text leading-relaxed">
-                A seamless 4-step loop that keeps teachers in control while automating time-consuming manual assessment.
+                A seamless 4-step loop that keeps teachers in control while
+                automating time-consuming manual assessment.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
               {/* Step 1 */}
               <div className="p-6 rounded-2xl bg-surface border border-border-color/70 shadow-xs relative">
-                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">01</div>
-                <h4 className="text-lg font-bold text-primary-text mb-2">Create &amp; Blueprint</h4>
+                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">
+                  01
+                </div>
+                <h4 className="text-lg font-bold text-primary-text mb-2">
+                  Create &amp; Blueprint
+                </h4>
                 <p className="text-xs text-muted-text leading-relaxed">
-                  Create classes, upload course materials, and define customized scoring rubrics or choose from pre-built academic templates.
+                  Create classes, upload course materials, and define customized
+                  scoring rubrics or choose from pre-built academic templates.
                 </p>
               </div>
 
               {/* Step 2 */}
               <div className="p-6 rounded-2xl bg-surface border border-border-color/70 shadow-xs relative">
-                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">02</div>
-                <h4 className="text-lg font-bold text-primary-text mb-2">Collect Student Work</h4>
+                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">
+                  02
+                </div>
+                <h4 className="text-lg font-bold text-primary-text mb-2">
+                  Collect Student Work
+                </h4>
                 <p className="text-xs text-muted-text leading-relaxed">
-                  Students turn in assignments via files (PDF/images), external links, or raw text. Automated edge workers extract clean text.
+                  Students turn in assignments via files (PDF/images), external
+                  links, or raw text. Automated edge workers extract clean text.
                 </p>
               </div>
 
               {/* Step 3 */}
               <div className="p-6 rounded-2xl bg-surface border border-border-color/70 shadow-xs relative">
-                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">03</div>
-                <h4 className="text-lg font-bold text-primary-text mb-2">AI Diagnosis &amp; Diff</h4>
+                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">
+                  03
+                </div>
+                <h4 className="text-lg font-bold text-primary-text mb-2">
+                  AI Diagnosis &amp; Diff
+                </h4>
                 <p className="text-xs text-muted-text leading-relaxed">
-                  The evaluation engine scores each criterion, detects misconceptions, and generates feedback in an interactive review modal.
+                  The evaluation engine scores each criterion, detects
+                  misconceptions, and generates feedback in an interactive
+                  review modal.
                 </p>
               </div>
 
               {/* Step 4 */}
               <div className="p-6 rounded-2xl bg-surface border border-border-color/70 shadow-xs relative">
-                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">04</div>
-                <h4 className="text-lg font-bold text-primary-text mb-2">Publish &amp; Report</h4>
+                <div className="text-4xl font-extrabold font-display text-primary/30 mb-4">
+                  04
+                </div>
+                <h4 className="text-lg font-bold text-primary-text mb-2">
+                  Publish &amp; Report
+                </h4>
                 <p className="text-xs text-muted-text leading-relaxed">
-                  Review and accept scores with one click. Real-time gradebook recalculation, attendance syncing, and printable parent briefings.
+                  Review and accept scores with one click. Real-time gradebook
+                  recalculation, attendance syncing, and printable parent
+                  briefings.
                 </p>
               </div>
             </div>
@@ -351,7 +414,10 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
         </section>
 
         {/* Glipse Technologies Affiliation & Architecture Section */}
-        <section id="architecture" className="py-24 px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <section
+          id="architecture"
+          className="py-24 px-6 lg:px-8 max-w-7xl mx-auto w-full"
+        >
           <div className="rounded-3xl bg-surface/80 border border-border-color/80 p-8 sm:p-12 lg:p-16 shadow-xl relative overflow-hidden">
             <div className="max-w-3xl">
               <Badge variant="primary" size="sm" className="mb-4">
@@ -361,17 +427,19 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                 Built on Glipse Practical AI Architecture
               </h3>
               <p className="text-base sm:text-lg text-muted-text leading-relaxed mb-8">
-                Teach&amp;Learn is built on the engineering principles of{' '}
-                <a 
+                Teach&amp;Learn is built on the engineering principles of{" "}
+                <a
                   id="landing-glipse-about-link"
-                  href="https://glipse.tech" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                  href="https://glipse.tech"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="font-semibold text-primary underline underline-offset-4 hover:opacity-85"
                 >
                   Glipse Technologies Pvt. Ltd.
                 </a>
-                : creating systems that are <em>"boringly reliable"</em>, where the true value of intelligence lies not in novelty, but in dependable utility.
+                : creating systems that are <em>"boringly reliable"</em>, where
+                the true value of intelligence lies not in novelty, but in
+                dependable utility.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-border-color/60">
@@ -381,7 +449,8 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                     <span>Row-Level Security</span>
                   </div>
                   <p className="text-xs text-muted-text leading-relaxed">
-                    Student rosters and grades are safeguarded by PostgreSQL RLS with strict tenant isolation.
+                    Student rosters and grades are safeguarded by PostgreSQL RLS
+                    with strict tenant isolation.
                   </p>
                 </div>
 
@@ -391,7 +460,8 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                     <span>Edge Processing</span>
                   </div>
                   <p className="text-xs text-muted-text leading-relaxed">
-                    Serverless Deno edge workers handle high-concurrency document OCR and URL signing.
+                    Serverless Deno edge workers handle high-concurrency
+                    document OCR and URL signing.
                   </p>
                 </div>
 
@@ -401,7 +471,8 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
                     <span>Deterministic AI</span>
                   </div>
                   <p className="text-xs text-muted-text leading-relaxed">
-                    Strict Pydantic v2 schemas and LangGraph state nodes prevent hallucinations.
+                    Strict Pydantic v2 schemas and LangGraph state nodes prevent
+                    hallucinations.
                   </p>
                 </div>
               </div>
@@ -416,20 +487,22 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
               Ready to Upgrade Your Classroom Intelligence?
             </h3>
             <p className="text-base sm:text-lg text-muted-text mb-8 max-w-xl">
-              Start configuring classes, crafting interactive rubrics, and evaluating student submissions with ease.
+              Start configuring classes, crafting interactive rubrics, and
+              evaluating student submissions with ease.
             </p>
             <Button
               id="landing-cta-launch-btn"
               variant="primary"
               size="lg"
               className="rounded-full shadow-xl shadow-primary/25 px-9 py-3.5 text-base font-semibold"
-              onClick={() => onNavigate(isLoggedIn ? 'app' : 'auth')}
+              onClick={() => onNavigate(isLoggedIn ? "app" : "auth")}
               rightIcon={<ArrowRight className="w-5 h-5" />}
             >
-              {isLoggedIn ? 'Go to Workspace Dashboard' : 'Get Started Now'}
+              {isLoggedIn ? "Go to Workspace Dashboard" : "Get Started Now"}
             </Button>
             <span className="text-xs text-muted-text mt-4">
-              Instant setup · No credit card required · Compatible with all modern browsers
+              Instant setup · No credit card required · Compatible with all
+              modern browsers
             </span>
           </div>
         </section>
@@ -439,10 +512,14 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
       <footer className="py-10 px-6 lg:px-8 border-t border-border-color/60 bg-surface/50 text-xs text-muted-text z-10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
-            <BrandLogo id="landing-footer-brand-logo" size="sm" onClick={() => onNavigate('landing')} />
+            <BrandLogo
+              id="landing-footer-brand-logo"
+              size="sm"
+              onClick={() => onNavigate("landing")}
+            />
             <span className="text-border-color">|</span>
             <span>
-              A product of{' '}
+              A product of{" "}
               <a
                 id="landing-footer-glipse-link"
                 href="https://glipse.tech"
@@ -468,19 +545,19 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
               <ExternalLink className="w-3 h-3 opacity-60" />
             </a>
             <button
-              onClick={() => scrollToSection('features')}
+              onClick={() => scrollToSection("features")}
               className="hover:text-primary transition-colors cursor-pointer"
             >
               Features
             </button>
             <button
-              onClick={() => scrollToSection('workflow')}
+              onClick={() => scrollToSection("workflow")}
               className="hover:text-primary transition-colors cursor-pointer"
             >
               Workflow
             </button>
             <button
-              onClick={() => scrollToSection('architecture')}
+              onClick={() => scrollToSection("architecture")}
               className="hover:text-primary transition-colors cursor-pointer"
             >
               Architecture
@@ -488,7 +565,8 @@ export default function LandingPage({ onNavigate, isLoggedIn }: LandingPageProps
           </div>
 
           <p className="text-xs text-muted-text">
-            &copy; {new Date().getFullYear()} Teach&amp;Learn &middot; Glipse Technologies.
+            &copy; {new Date().getFullYear()} Teach&amp;Learn &middot; Glipse
+            Technologies.
           </p>
         </div>
       </footer>

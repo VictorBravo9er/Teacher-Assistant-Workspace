@@ -1,8 +1,8 @@
-import React from 'react';
+import React from "react";
 
 interface BrandLogoProps {
   id?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: "sm" | "md" | "lg";
   className?: string;
   showText?: boolean;
   subtitle?: string;
@@ -11,27 +11,27 @@ interface BrandLogoProps {
 
 export default function BrandLogo({
   id,
-  size = 'md',
-  className = '',
+  size = "md",
+  className = "",
   showText = true,
   subtitle,
   onClick,
 }: BrandLogoProps) {
   const sizeMap = {
     sm: {
-      svg: 'w-7 h-7',
-      title: 'text-base',
-      sub: 'text-[9px]',
+      svg: "w-7 h-7",
+      title: "text-base",
+      sub: "text-[9px]",
     },
     md: {
-      svg: 'w-9 h-9',
-      title: 'text-xl',
-      sub: 'text-[10px]',
+      svg: "w-9 h-9",
+      title: "text-xl",
+      sub: "text-[10px]",
     },
     lg: {
-      svg: 'w-12 h-12',
-      title: 'text-3xl',
-      sub: 'text-xs',
+      svg: "w-12 h-12",
+      title: "text-3xl",
+      sub: "text-xs",
     },
   }[size];
 
@@ -39,7 +39,7 @@ export default function BrandLogo({
     <div
       id={id}
       onClick={onClick}
-      className={`flex items-center gap-2.5 select-none ${onClick ? 'cursor-pointer hover:opacity-90 transition-opacity' : ''} ${className}`}
+      className={`flex items-center gap-2.5 select-none ${onClick ? "cursor-pointer hover:opacity-90 transition-opacity" : ""} ${className}`}
     >
       <img
         src="/logo.svg"

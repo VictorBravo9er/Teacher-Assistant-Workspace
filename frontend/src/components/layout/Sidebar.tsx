@@ -1,61 +1,70 @@
-import React, { useState } from 'react';
-import { ClassModel, Template } from "@/types/main";
-import { ConfirmModal, PromptModal } from '@/components/shared/CustomDialogs';
+import React, { useState } from "react";
+import { ConfirmModal, PromptModal } from "@/components/shared/CustomDialogs";
+import type { ClassModel, Template } from "@/types/main";
 
-const CreateClassModal = React.lazy(() => import('@/features/classroom/CreateClassModal'));
-import BrandLogo from '@/components/shared/BrandLogo';
-import { useAuth } from '@/contexts/AuthContext';
+const CreateClassModal = React.lazy(
+  () => import("@/features/classroom/CreateClassModal"),
+);
+
 import {
-  Sparkles,
-  FolderLock,
   BookOpen,
-  FileCheck2,
-  Settings2,
-  UserCircle2,
-  Plus,
-  MoreHorizontal,
-  Trash2,
-  Copy,
-  Edit3,
-  FolderArchive,
   Check,
-  LogOut,
-  HelpCircle,
-  FolderSync,
-  Layers,
-  Search,
-  Settings,
-  Sun,
-  Moon,
-  Monitor,
-  PanelLeftClose,
-  PanelLeftOpen,
   ChevronDown,
   ChevronRight,
+  Copy,
+  Edit3,
+  FileCheck2,
+  FolderArchive,
+  FolderLock,
+  FolderSync,
+  HelpCircle,
+  Layers,
+  LogOut,
+  Monitor,
+  Moon,
+  MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+  Settings,
+  Settings2,
+  Sparkles,
+  Sun,
+  Trash2,
+  UserCircle2,
 } from "lucide-react";
+import BrandLogo from "@/components/shared/BrandLogo";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface SidebarProps {
   classes: ClassModel[];
   activeClassId: string;
   templates: Template[];
-  theme: 'system' | 'light' | 'dark';
-  onChangeTheme: (mode: 'system' | 'light' | 'dark') => void;
+  theme: "system" | "light" | "dark";
+  onChangeTheme: (mode: "system" | "light" | "dark") => void;
   onSelectClass: (id: string) => void;
-  onCreateClass: (name: string, templateId?: string, instituteId?: string) => void;
+  onCreateClass: (
+    name: string,
+    templateId?: string,
+    instituteId?: string,
+  ) => void;
   onRenameClass: (id: string, newName: string) => void;
   onDuplicateClass: (id: string) => void;
   onArchiveClass: (id: string) => void;
   onDeleteClass: (id: string) => void;
 
-  onCreateTemplate: (template: Omit<Template, 'id'>) => void;
+  onCreateTemplate: (template: Omit<Template, "id">) => void;
   onSaveCurrentAsTemplate: () => void;
   onDeleteTemplate: (id: string) => void;
   onSelectTemplate: (id: string) => void;
   isEditMode: boolean;
-  viewMode: 'class' | 'template';
+  viewMode: "class" | "template";
   activeTemplateId: string | null;
 
-  onOpenAccountModal: (type: 'profile' | 'preferences' | 'settings' | 'subscription') => void;
+  onOpenAccountModal: (
+    type: "profile" | "preferences" | "settings" | "subscription",
+  ) => void;
   onTriggerToast: (text: string) => void;
 }
 
@@ -79,18 +88,21 @@ export default function Sidebar({
   viewMode,
   activeTemplateId,
   onOpenAccountModal,
-  onTriggerToast
+  onTriggerToast,
 }: SidebarProps) {
   const { user } = useAuth();
-  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Elena Rostova';
-  const displayTitle = user?.user_metadata?.title || 'Educator';
+  const displayName =
+    user?.user_metadata?.full_name ||
+    user?.email?.split("@")[0] ||
+    "Elena Rostova";
+  const displayTitle = user?.user_metadata?.title || "Educator";
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [editingClassId, setEditingClassId] = useState<string | null>(null);
-  const [renameValue, setRenameValue] = useState('');
+  const [renameValue, setRenameValue] = useState("");
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
-  const [sidebarSearch, setSidebarSearch] = useState('');
+  const [sidebarSearch, setSidebarSearch] = useState("");
   const [isCreateClassModalOpen, setIsCreateClassModalOpen] = useState(false);
   const [isTemplatePromptOpen, setIsTemplatePromptOpen] = useState(false);
   const [classToDelete, setClassToDelete] = useState<string | null>(null);
@@ -98,15 +110,16 @@ export default function Sidebar({
   const [isTemplatesCollapsed, setIsTemplatesCollapsed] = useState(false);
   const [isClassesCollapsed, setIsClassesCollapsed] = useState(false);
 
-  const filteredClasses = classes.filter(ws => {
+  const filteredClasses = classes.filter((ws) => {
     // Check archive state
     const isArchived = Boolean(ws.isArchived ?? (ws as any).archived);
     const matchesArchive = showArchived ? isArchived : !isArchived;
     // Check search term
     if (!sidebarSearch) return matchesArchive;
-    return matchesArchive && (
-      ws.name.toLowerCase().includes(sidebarSearch.toLowerCase()) ||
-      ws.subject.toLowerCase().includes(sidebarSearch.toLowerCase())
+    return (
+      matchesArchive &&
+      (ws.name.toLowerCase().includes(sidebarSearch.toLowerCase()) ||
+        ws.subject.toLowerCase().includes(sidebarSearch.toLowerCase()))
     );
   });
 
@@ -165,7 +178,11 @@ export default function Sidebar({
             <BrandLogo
               size="sm"
               subtitle="Educator Workspace"
-              onClick={() => window.dispatchEvent(new CustomEvent('agy-navigate', { detail: 'landing' }))}
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("agy-navigate", { detail: "landing" }),
+                )
+              }
             />
             <button
               id="sidebar-collapse-button"
@@ -645,9 +662,9 @@ export default function Sidebar({
           onCreateTemplate({
             name,
             description: "Custom template created from sidebar.",
-            subject: 'General',
-            teachingStyle: ['Interactive'],
-            assessmentPreferences: ['Multiple Choice'],
+            subject: "General",
+            teachingStyle: ["Interactive"],
+            assessmentPreferences: ["Multiple Choice"],
             instructions: [],
           });
           setIsTemplatePromptOpen(false);

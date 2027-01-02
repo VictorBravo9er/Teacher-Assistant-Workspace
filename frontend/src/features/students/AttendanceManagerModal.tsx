@@ -1,22 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Student,
-  AttendanceRecord,
-  AttendanceStatus,
-} from '@/types/main';
-import { studentService } from '@/services/studentService';
-import { calculateAttendanceRate } from '@/lib/studentCalculations';
-import { useAuth } from '@/contexts/AuthContext';
 import {
   Calendar,
   CheckCircle2,
-  XCircle,
   Clock,
-  ShieldAlert,
   Save,
+  ShieldAlert,
   UserCheck,
-} from 'lucide-react';
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui';
+  XCircle,
+} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  Button,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
+import { calculateAttendanceRate } from "@/lib/studentCalculations";
+import { studentService } from "@/services/studentService";
+import type { AttendanceRecord, AttendanceStatus, Student } from "@/types/main";
 
 interface AttendanceManagerModalProps {
   isOpen: boolean;
@@ -39,7 +41,7 @@ export default function AttendanceManagerModal({
 }: AttendanceManagerModalProps) {
   if (!isOpen) return null;
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = new Date().toISOString().split("T")[0];
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [attendanceMap, setAttendanceMap] = useState<
     Record<string, { status: AttendanceStatus; notes: string }>
@@ -49,11 +51,13 @@ export default function AttendanceManagerModal({
   useEffect(() => {
     const map: Record<string, { status: AttendanceStatus; notes: string }> = {};
     students.forEach((stud) => {
-      const record = (stud.attendanceRecords || []).find((r) => r.date === selectedDate);
+      const record = (stud.attendanceRecords || []).find(
+        (r) => r.date === selectedDate,
+      );
       if (record) {
-        map[stud.id] = { status: record.status, notes: record.notes || '' };
+        map[stud.id] = { status: record.status, notes: record.notes || "" };
       } else {
-        map[stud.id] = { status: 'Present', notes: '' };
+        map[stud.id] = { status: "Present", notes: "" };
       }
     });
     setAttendanceMap(map);
@@ -74,16 +78,19 @@ export default function AttendanceManagerModal({
   };
 
   const handleMarkAll = (status: AttendanceStatus) => {
-    const updated: Record<string, { status: AttendanceStatus; notes: string }> = {};
+    const updated: Record<string, { status: AttendanceStatus; notes: string }> =
+      {};
     students.forEach((s) => {
-      updated[s.id] = { status, notes: attendanceMap[s.id]?.notes || '' };
+      updated[s.id] = { status, notes: attendanceMap[s.id]?.notes || "" };
     });
     setAttendanceMap(updated);
   };
 
   const { user } = useAuth();
-  const defaultLateWeight = user?.user_metadata?.preferences?.lateAttendanceWeight ?? 0.5;
-  const [lateAttendanceWeight, setLateAttendanceWeight] = useState<number>(defaultLateWeight);
+  const defaultLateWeight =
+    user?.user_metadata?.preferences?.lateAttendanceWeight ?? 0.5;
+  const [lateAttendanceWeight, setLateAttendanceWeight] =
+    useState<number>(defaultLateWeight);
 
   useEffect(() => {
     setLateAttendanceWeight(defaultLateWeight);
@@ -91,13 +98,17 @@ export default function AttendanceManagerModal({
 
   const values = Object.values(attendanceMap);
   const totalCount = students.length;
-  const presentCount = values.filter((v) => v.status === 'Present').length;
-  const lateCount = values.filter((v) => v.status === 'Late').length;
-  const absentCount = values.filter((v) => v.status === 'Absent').length;
-  const excusedCount = values.filter((v) => v.status === 'Excused').length;
+  const presentCount = values.filter((v) => v.status === "Present").length;
+  const lateCount = values.filter((v) => v.status === "Late").length;
+  const absentCount = values.filter((v) => v.status === "Absent").length;
+  const excusedCount = values.filter((v) => v.status === "Excused").length;
   const effectivePresentPct =
     totalCount > 0
-      ? Math.round(((presentCount + excusedCount + lateCount * lateAttendanceWeight) / totalCount) * 100)
+      ? Math.round(
+          ((presentCount + excusedCount + lateCount * lateAttendanceWeight) /
+            totalCount) *
+            100,
+        )
       : 100;
 
   const handleSaveAttendance = () => {
@@ -106,7 +117,7 @@ export default function AttendanceManagerModal({
     const recordsToInsert = students.map((s) => ({
       studentId: s.id,
       date: selectedDate,
-      status: attendanceMap[s.id]?.status || 'Present',
+      status: attendanceMap[s.id]?.status || "Present",
       notes: attendanceMap[s.id]?.notes || undefined,
     }));
 
@@ -115,12 +126,12 @@ export default function AttendanceManagerModal({
         classId,
         studentId: s.id,
         date: selectedDate,
-        status: attendanceMap[s.id]?.status || 'Present',
+        status: attendanceMap[s.id]?.status || "Present",
         notes: attendanceMap[s.id]?.notes || undefined,
       };
 
       const existingRecords = (s.attendanceRecords || []).filter(
-        (r) => r.date !== selectedDate
+        (r) => r.date !== selectedDate,
       );
       const allRecords = [...existingRecords, studentRecord];
       const newPct = calculateAttendanceRate(allRecords, lateAttendanceWeight);
@@ -140,7 +151,8 @@ export default function AttendanceManagerModal({
     studentService
       .bulkLogAttendance(classId, recordsToInsert)
       .then(() => {
-        if (onTriggerToast) onTriggerToast(`Attendance saved for ${selectedDate}!`);
+        if (onTriggerToast)
+          onTriggerToast(`Attendance saved for ${selectedDate}!`);
       })
       .catch((err: unknown) => {
         onAttendanceUpdated(previousStudentsSnapshot);
@@ -149,35 +161,49 @@ export default function AttendanceManagerModal({
       });
   };
 
-  const statusOptions: { label: AttendanceStatus; color: string; activeColor: string; icon: any }[] = [
+  const statusOptions: {
+    label: AttendanceStatus;
+    color: string;
+    activeColor: string;
+    icon: any;
+  }[] = [
     {
-      label: 'Present',
-      color: 'hover:bg-success/15 hover:text-success border-success/20 text-muted-text',
-      activeColor: 'bg-success text-white border-success shadow-sm',
+      label: "Present",
+      color:
+        "hover:bg-success/15 hover:text-success border-success/20 text-muted-text",
+      activeColor: "bg-success text-white border-success shadow-sm",
       icon: CheckCircle2,
     },
     {
-      label: 'Late',
-      color: 'hover:bg-warning/15 hover:text-warning border-warning/20 text-muted-text',
-      activeColor: 'bg-warning text-white border-warning shadow-sm',
+      label: "Late",
+      color:
+        "hover:bg-warning/15 hover:text-warning border-warning/20 text-muted-text",
+      activeColor: "bg-warning text-white border-warning shadow-sm",
       icon: Clock,
     },
     {
-      label: 'Absent',
-      color: 'hover:bg-error/15 hover:text-error border-error/20 text-muted-text',
-      activeColor: 'bg-error text-white border-error shadow-sm',
+      label: "Absent",
+      color:
+        "hover:bg-error/15 hover:text-error border-error/20 text-muted-text",
+      activeColor: "bg-error text-white border-error shadow-sm",
       icon: XCircle,
     },
     {
-      label: 'Excused',
-      color: 'hover:bg-primary/15 hover:text-primary border-primary/20 text-muted-text',
-      activeColor: 'bg-primary text-white border-primary shadow-sm',
+      label: "Excused",
+      color:
+        "hover:bg-primary/15 hover:text-primary border-primary/20 text-muted-text",
+      activeColor: "bg-primary text-white border-primary shadow-sm",
       icon: ShieldAlert,
     },
   ];
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} id="attendance-manager-modal" size="lg">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      id="attendance-manager-modal"
+      size="lg"
+    >
       <ModalHeader
         title="Class Attendance & Daily Register"
         subtitle={`${className} • ${students.length} Students Enrolled`}
@@ -187,10 +213,14 @@ export default function AttendanceManagerModal({
         <div className="flex items-center gap-2 mr-2">
           <div className="flex items-center gap-1.5 bg-surface border border-border-color rounded-xl px-2.5 py-1.5 shadow-sm text-xs font-mono">
             <Clock className="w-3.5 h-3.5 text-warning" />
-            <span className="text-[10px] text-muted-text uppercase font-semibold">Late Credit:</span>
+            <span className="text-[10px] text-muted-text uppercase font-semibold">
+              Late Credit:
+            </span>
             <select
               value={lateAttendanceWeight}
-              onChange={(e) => setLateAttendanceWeight(parseFloat(e.target.value))}
+              onChange={(e) =>
+                setLateAttendanceWeight(parseFloat(e.target.value))
+              }
               className="bg-transparent text-xs text-primary-text font-mono font-semibold focus:outline-none cursor-pointer"
             >
               <option value="0">0%</option>
@@ -215,21 +245,23 @@ export default function AttendanceManagerModal({
       {/* Quick Bulk Actions & Stats Banner */}
       <div className="p-4 border-b border-border-color bg-surface flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-muted-text font-semibold">Bulk Set:</span>
+          <span className="text-[11px] font-mono text-muted-text font-semibold">
+            Bulk Set:
+          </span>
           <button
-            onClick={() => handleMarkAll('Present')}
+            onClick={() => handleMarkAll("Present")}
             className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-success/10 hover:bg-success/20 text-success border border-success/30 transition-colors cursor-pointer"
           >
             Mark All Present
           </button>
           <button
-            onClick={() => handleMarkAll('Absent')}
+            onClick={() => handleMarkAll("Absent")}
             className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-error/10 hover:bg-error/20 text-error border border-error/30 transition-colors cursor-pointer"
           >
             Mark All Absent
           </button>
           <button
-            onClick={() => handleMarkAll('Excused')}
+            onClick={() => handleMarkAll("Excused")}
             className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 transition-colors cursor-pointer"
           >
             Mark All Excused
@@ -243,13 +275,18 @@ export default function AttendanceManagerModal({
           <span className="text-muted-text">•</span>
           <span className="text-error font-bold">{absentCount} Absent</span>
           <span className="text-muted-text">•</span>
-          <span className="text-primary font-bold">{effectivePresentPct}% Cohort Rate</span>
+          <span className="text-primary font-bold">
+            {effectivePresentPct}% Cohort Rate
+          </span>
         </div>
       </div>
 
       <ModalBody className="p-5 space-y-3">
         {students.map((student) => {
-          const currentEntry = attendanceMap[student.id] || { status: 'Present', notes: '' };
+          const currentEntry = attendanceMap[student.id] || {
+            status: "Present",
+            notes: "",
+          };
 
           return (
             <div
@@ -265,7 +302,8 @@ export default function AttendanceManagerModal({
                     {student.name}
                   </h4>
                   <span className="text-[10px] font-mono text-muted-text">
-                    Roll: {student.rollNumber || '—'} • Cumulative: {student.attendance || 100}%
+                    Roll: {student.rollNumber || "—"} • Cumulative:{" "}
+                    {student.attendance || 100}%
                   </span>
                 </div>
               </div>
@@ -279,7 +317,9 @@ export default function AttendanceManagerModal({
                     return (
                       <button
                         key={opt.label}
-                        onClick={() => handleStatusChange(student.id, opt.label)}
+                        onClick={() =>
+                          handleStatusChange(student.id, opt.label)
+                        }
                         className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg border transition-all flex items-center gap-1 cursor-pointer ${
                           isSelected ? opt.activeColor : opt.color
                         }`}
@@ -295,7 +335,9 @@ export default function AttendanceManagerModal({
                   type="text"
                   placeholder="Notes (e.g. Doctor note, field trip)"
                   value={currentEntry.notes}
-                  onChange={(e) => handleNotesChange(student.id, e.target.value)}
+                  onChange={(e) =>
+                    handleNotesChange(student.id, e.target.value)
+                  }
                   className="w-48 bg-surface border border-border-color rounded-xl px-2.5 py-1 text-xs text-primary-text placeholder-muted-text focus:outline-none focus:border-primary font-mono"
                 />
               </div>
@@ -306,7 +348,8 @@ export default function AttendanceManagerModal({
 
       <ModalFooter className="p-4 justify-between">
         <span className="text-xs text-muted-text font-mono">
-          Ready to commit {students.length} student records for <strong>{selectedDate}</strong>
+          Ready to commit {students.length} student records for{" "}
+          <strong>{selectedDate}</strong>
         </span>
 
         <div className="flex items-center gap-2">

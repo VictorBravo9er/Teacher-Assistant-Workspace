@@ -1,47 +1,53 @@
-import React, { useState, useEffect } from 'react';
-import { secureStorage } from '@/lib/storage';
-import { Template, Student } from '@/types/main';
-import { useWorkspaceData } from '@/hooks/useWorkspaceData';
-import { useTheme } from '@/hooks/useTheme';
-import { useClassOperations } from '@/hooks/useClassOperations';
-import { useAIChat } from '@/hooks/useAIChat';
-import { classService } from '@/services/classService';
-import { templateService } from '@/services/templateService';
-
-import Sidebar from '@/components/layout/Sidebar';
-import ClassDetails from '@/features/classroom/ClassDetails';
-import StudentRegister from '@/features/students/StudentRegister';
-import RAGClass from '@/features/ai-assistant/RAGClass';
-import CommandPalette from '@/components/layout/CommandPalette';
-import { LoadingOverlay } from '@/components/shared/CustomDialogs';
+import React, { useEffect, useState } from "react";
+import CommandPalette from "@/components/layout/CommandPalette";
+import Sidebar from "@/components/layout/Sidebar";
+import { LoadingOverlay } from "@/components/shared/CustomDialogs";
+import RAGClass from "@/features/ai-assistant/RAGClass";
+import ClassDetails from "@/features/classroom/ClassDetails";
+import StudentRegister from "@/features/students/StudentRegister";
+import { useAIChat } from "@/hooks/useAIChat";
+import { useClassOperations } from "@/hooks/useClassOperations";
+import { useTheme } from "@/hooks/useTheme";
+import { useWorkspaceData } from "@/hooks/useWorkspaceData";
+import { secureStorage } from "@/lib/storage";
+import { classService } from "@/services/classService";
+import { templateService } from "@/services/templateService";
+import { type Student, Template } from "@/types/main";
 
 // Lazy-loaded heavy components for on-demand bundle splitting
-const AccountModals = React.lazy(() => import('@/features/account/AccountModals'));
-const GradebookMatrix = React.lazy(() => import('@/features/classroom/GradebookMatrix'));
-const ReportCardModal = React.lazy(() => import('@/features/students/ReportCardModal'));
+const AccountModals = React.lazy(
+  () => import("@/features/account/AccountModals"),
+);
+const GradebookMatrix = React.lazy(
+  () => import("@/features/classroom/GradebookMatrix"),
+);
+const ReportCardModal = React.lazy(
+  () => import("@/features/students/ReportCardModal"),
+);
 
 import {
-  X,
-  Check,
   Award,
   BookOpen,
-  Table,
+  Check,
   PanelTop,
-  SquareSplitVertical,
   Square,
-} from 'lucide-react';
+  SquareSplitVertical,
+  Table,
+  X,
+} from "lucide-react";
 
 export default function ClassApp() {
   const { theme, setTheme } = useTheme();
-  const { classes, templates, mutateClasses, mutateTemplates } = useWorkspaceData();
+  const { classes, templates, mutateClasses, mutateTemplates } =
+    useWorkspaceData();
 
   const [activeClassId, setActiveClassId] = useState<string>(() => {
     const saved =
-      secureStorage.getCachedItemWithTTL<string>('didactiq_active_ws') ||
-      secureStorage.getCachedItemWithTTL<string>('teach_and_learn_active_ws') ||
-      secureStorage.getCachedItemWithTTL<string>('edu_rag_active_ws');
-    if (saved && saved !== 'null') return saved;
-    return '';
+      secureStorage.getCachedItemWithTTL<string>("didactiq_active_ws") ||
+      secureStorage.getCachedItemWithTTL<string>("teach_and_learn_active_ws") ||
+      secureStorage.getCachedItemWithTTL<string>("edu_rag_active_ws");
+    if (saved && saved !== "null") return saved;
+    return "";
   });
 
   // Ensure active class falls back when data loads
@@ -53,20 +59,28 @@ export default function ClassApp() {
   }, [classes, activeClassId]);
 
   useEffect(() => {
-    secureStorage.setCachedItemWithTTL('didactiq_active_ws', activeClassId, 0);
+    secureStorage.setCachedItemWithTTL("didactiq_active_ws", activeClassId, 0);
   }, [activeClassId]);
 
-  const [viewMode, setViewMode] = useState<'class' | 'template'>('class');
+  const [viewMode, setViewMode] = useState<"class" | "template">("class");
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
   // Decoupled LMS: Default to full details-only layout
-  const [layoutMode, setLayoutMode] = useState<'split' | 'chat-only' | 'details-only'>('details-only');
-  const [previousLayoutMode, setPreviousLayoutMode] = useState<'split' | 'chat-only' | 'details-only'>('details-only');
-  const [mainViewTab, setMainViewTab] = useState<'classroom' | 'gradebook'>('classroom');
+  const [layoutMode, setLayoutMode] = useState<
+    "split" | "chat-only" | "details-only"
+  >("details-only");
+  const [previousLayoutMode, setPreviousLayoutMode] = useState<
+    "split" | "chat-only" | "details-only"
+  >("details-only");
+  const [mainViewTab, setMainViewTab] = useState<"classroom" | "gradebook">(
+    "classroom",
+  );
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [activeDetailsTab, setActiveDetailsTab] = useState<'profile' | 'materials' | 'prompts' | 'announcements' | 'calendar'>('profile');
+  const [activeDetailsTab, setActiveDetailsTab] = useState<
+    "profile" | "materials" | "prompts" | "announcements" | "calendar"
+  >("profile");
   const [activeAccountModal, setActiveAccountModal] = useState<
-    'profile' | 'preferences' | 'settings' | 'subscription' | null
+    "profile" | "preferences" | "settings" | "subscription" | null
   >(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -132,7 +146,7 @@ export default function ClassApp() {
   });
 
   const handleSaveEditChanges = async () => {
-    if (viewMode === 'class' && activeClass && preEditClassSnapshot) {
+    if (viewMode === "class" && activeClass && preEditClassSnapshot) {
       const hasChanges =
         activeClass.name !== preEditClassSnapshot.name ||
         activeClass.subject !== preEditClassSnapshot.subject ||
@@ -140,9 +154,11 @@ export default function ClassApp() {
         activeClass.academicYear !== preEditClassSnapshot.academicYear ||
         activeClass.teacherName !== preEditClassSnapshot.teacherName ||
         activeClass.instituteName !== preEditClassSnapshot.instituteName ||
-        JSON.stringify(activeClass.teachingStyle) !== JSON.stringify(preEditClassSnapshot.teachingStyle) ||
+        JSON.stringify(activeClass.teachingStyle) !==
+          JSON.stringify(preEditClassSnapshot.teachingStyle) ||
         activeClass.experienceLevel !== preEditClassSnapshot.experienceLevel ||
-        JSON.stringify(activeClass.assessmentPreferences) !== JSON.stringify(preEditClassSnapshot.assessmentPreferences) ||
+        JSON.stringify(activeClass.assessmentPreferences) !==
+          JSON.stringify(preEditClassSnapshot.assessmentPreferences) ||
         activeClass.specialNotes !== preEditClassSnapshot.specialNotes;
 
       if (hasChanges) {
@@ -159,19 +175,25 @@ export default function ClassApp() {
             assessmentPreferences: activeClass.assessmentPreferences,
             specialNotes: activeClass.specialNotes,
           });
-          triggerToast('Class changes saved to database.');
+          triggerToast("Class changes saved to database.");
         } catch (err: any) {
           triggerToast(`Failed to save changes: ${err.message}`);
           return;
         }
       }
-    } else if (viewMode === 'template' && activeTemplate && preEditTemplateSnapshot) {
+    } else if (
+      viewMode === "template" &&
+      activeTemplate &&
+      preEditTemplateSnapshot
+    ) {
       const hasChanges =
         activeTemplate.name !== preEditTemplateSnapshot.name ||
         activeTemplate.description !== preEditTemplateSnapshot.description ||
         activeTemplate.subject !== preEditTemplateSnapshot.subject ||
-        JSON.stringify(activeTemplate.teachingStyle) !== JSON.stringify(preEditTemplateSnapshot.teachingStyle) ||
-        JSON.stringify(activeTemplate.assessmentPreferences) !== JSON.stringify(preEditTemplateSnapshot.assessmentPreferences);
+        JSON.stringify(activeTemplate.teachingStyle) !==
+          JSON.stringify(preEditTemplateSnapshot.teachingStyle) ||
+        JSON.stringify(activeTemplate.assessmentPreferences) !==
+          JSON.stringify(preEditTemplateSnapshot.assessmentPreferences);
 
       if (hasChanges) {
         try {
@@ -182,7 +204,7 @@ export default function ClassApp() {
             teachingStyle: activeTemplate.teachingStyle,
             assessmentPreferences: activeTemplate.assessmentPreferences,
           });
-          triggerToast('Template changes saved to database.');
+          triggerToast("Template changes saved to database.");
         } catch (err: any) {
           triggerToast(`Failed to save template: ${err.message}`);
           return;
@@ -194,25 +216,33 @@ export default function ClassApp() {
   };
 
   const handleCancelEdit = () => {
-    if (viewMode === 'class' && preEditClassSnapshot) {
-      mutateClasses(classes.map((c) => (c.id === preEditClassSnapshot.id ? preEditClassSnapshot : c)));
-    } else if (viewMode === 'template' && preEditTemplateSnapshot) {
-      mutateTemplates(templates.map((t) => (t.id === preEditTemplateSnapshot.id ? preEditTemplateSnapshot : t)));
+    if (viewMode === "class" && preEditClassSnapshot) {
+      mutateClasses(
+        classes.map((c) =>
+          c.id === preEditClassSnapshot.id ? preEditClassSnapshot : c,
+        ),
+      );
+    } else if (viewMode === "template" && preEditTemplateSnapshot) {
+      mutateTemplates(
+        templates.map((t) =>
+          t.id === preEditTemplateSnapshot.id ? preEditTemplateSnapshot : t,
+        ),
+      );
     }
     setIsEditMode(false);
     setLayoutMode(previousLayoutMode);
-    triggerToast('Editing cancelled; reverted changes.');
+    triggerToast("Editing cancelled; reverted changes.");
   };
 
   const handleStartEdit = () => {
     setPreviousLayoutMode(layoutMode);
-    if (viewMode === 'class' && activeClass) {
+    if (viewMode === "class" && activeClass) {
       setPreEditClassSnapshot(structuredClone(activeClass));
-    } else if (viewMode === 'template' && activeTemplate) {
+    } else if (viewMode === "template" && activeTemplate) {
       setPreEditTemplateSnapshot(structuredClone(activeTemplate));
     }
     setIsEditMode(true);
-    setLayoutMode('details-only');
+    setLayoutMode("details-only");
   };
 
   const handleOpenStudentDrawer = (studentId: string) => {
@@ -222,7 +252,10 @@ export default function ClassApp() {
     }
   };
 
-  const handleUpdateStudent = (studentId: string, updates: Partial<Student>) => {
+  const handleUpdateStudent = (
+    studentId: string,
+    updates: Partial<Student>,
+  ) => {
     if (!activeClass) return;
     mutateClasses((prevClasses) =>
       prevClasses.map((cls) => {
@@ -230,10 +263,10 @@ export default function ClassApp() {
         return {
           ...cls,
           students: (cls.students || []).map((s) =>
-            s.id === studentId ? { ...s, ...updates } : s
+            s.id === studentId ? { ...s, ...updates } : s,
           ),
         };
-      })
+      }),
     );
   };
 
@@ -246,7 +279,9 @@ export default function ClassApp() {
           className="fixed top-5 right-5 z-50 bg-surface border border-primary/40 text-primary-text px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-3 animate-bounce"
         >
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-          <span className="text-xs font-semibold font-mono">{toastMessage}</span>
+          <span className="text-xs font-semibold font-mono">
+            {toastMessage}
+          </span>
           <button
             id="toast-dismiss-button"
             onClick={() => setToastMessage(null)}
@@ -258,14 +293,16 @@ export default function ClassApp() {
       )}
 
       {/* Global Command palette shortcut controller */}
-      {viewMode === 'class' && activeClass && (
+      {viewMode === "class" && activeClass && (
         <CommandPalette
           classes={classes}
           activeClass={activeClass}
           onSelectClass={handleSelectClass}
           onOpenStudent={handleOpenStudentDrawer}
-          onToggleFocusMode={(focus) => setLayoutMode(focus ? 'chat-only' : 'split')}
-          isFocusMode={layoutMode === 'chat-only'}
+          onToggleFocusMode={(focus) =>
+            setLayoutMode(focus ? "chat-only" : "split")
+          }
+          isFocusMode={layoutMode === "chat-only"}
           onTriggerToast={triggerToast}
         />
       )}
@@ -302,7 +339,7 @@ export default function ClassApp() {
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-mono text-muted-text">
-                  Class / {viewMode === 'class' ? 'Classes' : 'Templates'} /
+                  Class / {viewMode === "class" ? "Classes" : "Templates"} /
                 </span>
                 <span className="text-xs font-bold text-primary-text font-display">
                   {adapterClassItem.name}
@@ -310,14 +347,14 @@ export default function ClassApp() {
               </div>
 
               {/* View Switcher Tabs (Classroom vs Gradebook) */}
-              {viewMode === 'class' && (
+              {viewMode === "class" && (
                 <div className="flex items-center bg-elevated/60 border border-border-color rounded-xl p-0.5 shadow-sm">
                   <button
-                    onClick={() => setMainViewTab('classroom')}
+                    onClick={() => setMainViewTab("classroom")}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                      mainViewTab === 'classroom'
-                        ? 'bg-surface text-primary shadow-sm'
-                        : 'text-secondary-text hover:text-primary-text'
+                      mainViewTab === "classroom"
+                        ? "bg-surface text-primary shadow-sm"
+                        : "text-secondary-text hover:text-primary-text"
                     }`}
                   >
                     <BookOpen className="w-3.5 h-3.5" />
@@ -325,11 +362,11 @@ export default function ClassApp() {
                   </button>
 
                   <button
-                    onClick={() => setMainViewTab('gradebook')}
+                    onClick={() => setMainViewTab("gradebook")}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                      mainViewTab === 'gradebook'
-                        ? 'bg-surface text-primary shadow-sm'
-                        : 'text-secondary-text hover:text-primary-text'
+                      mainViewTab === "gradebook"
+                        ? "bg-surface text-primary shadow-sm"
+                        : "text-secondary-text hover:text-primary-text"
                     }`}
                   >
                     <Table className="w-3.5 h-3.5" />
@@ -340,7 +377,7 @@ export default function ClassApp() {
             </div>
 
             <div className="flex items-center gap-2">
-              {viewMode === 'class' && (
+              {viewMode === "class" && (
                 <button
                   onClick={() => setIsReportModalOpen(true)}
                   className="px-3 py-1 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/25 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
@@ -358,7 +395,7 @@ export default function ClassApp() {
           </div>
 
           {/* Main Content Area: Gradebook Matrix or Split Classroom View */}
-          {mainViewTab === 'gradebook' && viewMode === 'class' ? (
+          {mainViewTab === "gradebook" && viewMode === "class" ? (
             <div className="flex-1 min-h-0 overflow-hidden">
               <React.Suspense
                 fallback={
@@ -380,40 +417,45 @@ export default function ClassApp() {
               {/* Combined Top Section Container */}
               <div
                 className={`flex flex-col transition-all border border-border-color rounded-3xl p-3 bg-surface/30 ${
-                  layoutMode === 'details-only'
-                    ? 'flex-1 min-h-0'
-                    : layoutMode === 'chat-only'
-                      ? 'shrink-0'
-                      : 'h-70 shrink-0'
+                  layoutMode === "details-only"
+                    ? "flex-1 min-h-0"
+                    : layoutMode === "chat-only"
+                      ? "shrink-0"
+                      : "h-70 shrink-0"
                 }`}
               >
                 {/* Upper section layout controls */}
                 <div
                   id="top-nav-controls"
-                  className={`flex items-center justify-end gap-2 shrink-0 ${layoutMode !== 'chat-only' ? 'mb-2' : ''}`}
+                  className={`flex items-center justify-end gap-2 shrink-0 ${layoutMode !== "chat-only" ? "mb-2" : ""}`}
                 >
-                  {viewMode === 'template' && !isEditMode && activeTemplate && (
+                  {viewMode === "template" && !isEditMode && activeTemplate && (
                     <button
                       id="top-nav-preset-template-button"
-                      onClick={() => handleCreateClass(`${activeTemplate.name} Cohort`, activeTemplate.id)}
+                      onClick={() =>
+                        handleCreateClass(
+                          `${activeTemplate.name} Cohort`,
+                          activeTemplate.id,
+                        )
+                      }
                       className="flex items-center justify-center w-7 h-7 bg-primary text-white border border-primary rounded-lg transition-colors cursor-pointer hover:bg-primary/90"
                       title="Start Class from Template"
                     >
                       <Check className="w-4 h-4" />
                     </button>
                   )}
-                  {viewMode === 'class' && (
+                  {viewMode === "class" && (
                     <div
                       id="top-nav-view-mode-group"
-                      className={`flex items-center bg-elevated/40 border border-border-color rounded-lg p-0.5 ${isEditMode ? 'opacity-50 pointer-events-none' : ''}`}
+                      className={`flex items-center bg-elevated/40 border border-border-color rounded-lg p-0.5 ${isEditMode ? "opacity-50 pointer-events-none" : ""}`}
                     >
                       <button
                         id="view-mode-chat-only-button"
-                        onClick={() => setLayoutMode('chat-only')}
+                        onClick={() => setLayoutMode("chat-only")}
                         className={`flex items-center justify-center w-8 h-7 rounded-md transition-colors cursor-pointer ${
-                          layoutMode === 'chat-only'
-                            ? 'bg-surface shadow-sm text-primary'
-                            : 'text-muted-text hover:text-primary-text hover:bg-elevated/60'
+                          layoutMode === "chat-only"
+                            ? "bg-surface shadow-sm text-primary"
+                            : "text-muted-text hover:text-primary-text hover:bg-elevated/60"
                         }`}
                         title="Chat Only (Collapse Details)"
                       >
@@ -421,11 +463,11 @@ export default function ClassApp() {
                       </button>
                       <button
                         id="view-mode-split-button"
-                        onClick={() => setLayoutMode('split')}
+                        onClick={() => setLayoutMode("split")}
                         className={`flex items-center justify-center w-8 h-7 rounded-md transition-colors cursor-pointer ${
-                          layoutMode === 'split'
-                            ? 'bg-surface shadow-sm text-primary'
-                            : 'text-muted-text hover:text-primary-text hover:bg-elevated/60'
+                          layoutMode === "split"
+                            ? "bg-surface shadow-sm text-primary"
+                            : "text-muted-text hover:text-primary-text hover:bg-elevated/60"
                         }`}
                         title="Split View"
                       >
@@ -433,11 +475,11 @@ export default function ClassApp() {
                       </button>
                       <button
                         id="view-mode-details-only-button"
-                        onClick={() => setLayoutMode('details-only')}
+                        onClick={() => setLayoutMode("details-only")}
                         className={`flex items-center justify-center w-8 h-7 rounded-md transition-colors cursor-pointer ${
-                          layoutMode === 'details-only'
-                            ? 'bg-surface shadow-sm text-primary'
-                            : 'text-muted-text hover:text-primary-text hover:bg-elevated/60'
+                          layoutMode === "details-only"
+                            ? "bg-surface shadow-sm text-primary"
+                            : "text-muted-text hover:text-primary-text hover:bg-elevated/60"
                         }`}
                         title="Details Only (Expand)"
                       >
@@ -448,14 +490,14 @@ export default function ClassApp() {
                 </div>
 
                 {/* Top Row Content */}
-                {layoutMode !== 'chat-only' && (
+                {layoutMode !== "chat-only" && (
                   <div
-                    className={`grid gap-4 flex-1 min-h-0 ${layoutMode === 'details-only' ? 'grid-cols-1 grid-rows-[auto_1fr]' : 'grid-cols-1 lg:grid-cols-12'}`}
+                    className={`grid gap-4 flex-1 min-h-0 ${layoutMode === "details-only" ? "grid-cols-1 grid-rows-[auto_1fr]" : "grid-cols-1 lg:grid-cols-12"}`}
                   >
-                    {layoutMode === 'details-only' ? (
+                    {layoutMode === "details-only" ? (
                       <>
                         {/* Roster students top row */}
-                        {viewMode === 'class' && (
+                        {viewMode === "class" && (
                           <div className="w-full">
                             <StudentRegister
                               classItem={adapterClassItem}
@@ -469,10 +511,12 @@ export default function ClassApp() {
                         <div className="w-full h-full min-h-0">
                           <ClassDetails
                             classItem={adapterClassItem}
-                            isEditMode={isEditMode && activeDetailsTab === 'profile'}
+                            isEditMode={
+                              isEditMode && activeDetailsTab === "profile"
+                            }
                             activeSubTab={activeDetailsTab}
                             onSubTabChange={(tab) => {
-                              if (tab !== 'profile' && isEditMode) {
+                              if (tab !== "profile" && isEditMode) {
                                 handleCancelEdit();
                               }
                               setActiveDetailsTab(tab);
@@ -495,10 +539,12 @@ export default function ClassApp() {
                         <div className="lg:col-span-5 h-full min-h-0">
                           <ClassDetails
                             classItem={adapterClassItem}
-                            isEditMode={isEditMode && activeDetailsTab === 'profile'}
+                            isEditMode={
+                              isEditMode && activeDetailsTab === "profile"
+                            }
                             activeSubTab={activeDetailsTab}
                             onSubTabChange={(tab) => {
-                              if (tab !== 'profile' && isEditMode) {
+                              if (tab !== "profile" && isEditMode) {
                                 handleCancelEdit();
                               }
                               setActiveDetailsTab(tab);
@@ -517,7 +563,7 @@ export default function ClassApp() {
 
                         {/* Roster students top right section */}
                         <div className="lg:col-span-7 h-full min-h-0">
-                          {viewMode === 'class' && (
+                          {viewMode === "class" && (
                             <StudentRegister
                               classItem={adapterClassItem}
                               onUpdateClass={handleAdapterUpdate}
@@ -531,14 +577,16 @@ export default function ClassApp() {
                 )}
               </div>
 
-              {layoutMode !== 'details-only' && viewMode === 'class' && (
+              {layoutMode !== "details-only" && viewMode === "class" && (
                 <div className="flex-1 min-h-0 relative">
                   <RAGClass
                     classItem={adapterClassItem}
                     onUpdateClass={handleAdapterUpdate}
                     layoutMode={layoutMode}
                     onToggleLayoutMode={setLayoutMode}
-                    onSendChatMessage={(sessionId, text) => sendChatMessage(activeClass, sessionId, text)}
+                    onSendChatMessage={(sessionId, text) =>
+                      sendChatMessage(activeClass, sessionId, text)
+                    }
                     isGeneratingAI={isGeneratingAI}
                   />
                 </div>
@@ -552,7 +600,7 @@ export default function ClassApp() {
             Register or select a Class to initialize system dashboards
           </span>
           <button
-            onClick={() => handleCreateClass('Grade 10 Mathematics Standard')}
+            onClick={() => handleCreateClass("Grade 10 Mathematics Standard")}
             className="px-4 py-2 bg-primary rounded-xl text-white font-semibold text-xs cursor-pointer"
           >
             Create First Class

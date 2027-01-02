@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
-import { ClassModel, Message, RAGSession } from '@/types/main';
-import { logger } from '@/lib/logger';
+import { useCallback, useState } from "react";
+import { logger } from "@/lib/logger";
+import { type ClassModel, type Message, RAGSession } from "@/types/main";
 
 interface UseAIChatProps {
   classes: ClassModel[];
@@ -8,7 +8,11 @@ interface UseAIChatProps {
   triggerToast: (text: string) => void;
 }
 
-export function useAIChat({ classes, setClasses, triggerToast }: UseAIChatProps) {
+export function useAIChat({
+  classes,
+  setClasses,
+  triggerToast,
+}: UseAIChatProps) {
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
 
   const sendChatMessage = useCallback(
@@ -17,7 +21,7 @@ export function useAIChat({ classes, setClasses, triggerToast }: UseAIChatProps)
 
       const userMsg: Message = {
         id: `m-${Date.now()}-user`,
-        role: 'user',
+        role: "user",
         text,
         timestamp: new Date().toISOString(),
       };
@@ -30,7 +34,9 @@ export function useAIChat({ classes, setClasses, triggerToast }: UseAIChatProps)
         return sec;
       });
 
-      const currentClassIndex = classes.findIndex((w) => w.id === activeClass.id);
+      const currentClassIndex = classes.findIndex(
+        (w) => w.id === activeClass.id,
+      );
       if (currentClassIndex === -1) return;
 
       const updatedClasses = [...classes];
@@ -57,16 +63,16 @@ export function useAIChat({ classes, setClasses, triggerToast }: UseAIChatProps)
           instructions: activeClass.instructions,
           students: activeClass.students,
           newAnalysisConfig: {
-            type: activeSession?.type || 'Student Performance Analysis',
-            scopeType: activeSession?.scopeType || 'class',
+            type: activeSession?.type || "Student Performance Analysis",
+            scopeType: activeSession?.scopeType || "class",
             selectedIds: activeSession?.selectedIds || [],
-            customInstructions: activeSession?.customInstructions || '',
+            customInstructions: activeSession?.customInstructions || "",
           },
         };
 
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
 
@@ -79,18 +85,21 @@ export function useAIChat({ classes, setClasses, triggerToast }: UseAIChatProps)
 
         const serverMsg: Message = {
           id: `m-${Date.now()}-ai`,
-          role: 'assistant',
-          text: resJson.text || 'I was unable to structure an assessment insight.',
+          role: "assistant",
+          text:
+            resJson.text || "I was unable to structure an assessment insight.",
           visualization: resJson.visualization || undefined,
           timestamp: new Date().toISOString(),
         };
 
-        const finalSessions = updatedClasses[currentClassIndex].ragSessions.map((s) => {
-          if (s.id === sessionId) {
-            return { ...s, messages: [...s.messages, serverMsg] };
-          }
-          return s;
-        });
+        const finalSessions = updatedClasses[currentClassIndex].ragSessions.map(
+          (s) => {
+            if (s.id === sessionId) {
+              return { ...s, messages: [...s.messages, serverMsg] };
+            }
+            return s;
+          },
+        );
 
         const processedClasses = [...classes];
         processedClasses[currentClassIndex] = {
@@ -99,15 +108,20 @@ export function useAIChat({ classes, setClasses, triggerToast }: UseAIChatProps)
         };
         setClasses(processedClasses);
       } catch (err: unknown) {
-        logger.error('APP', 'AI chat request failed', err);
-        const errMsg = err instanceof Error ? err.message : (typeof err === 'object' && err !== null && 'message' in err ? String((err as { message: unknown }).message) : 'Service unavailable');
+        logger.error("APP", "AI chat request failed", err);
+        const errMsg =
+          err instanceof Error
+            ? err.message
+            : typeof err === "object" && err !== null && "message" in err
+              ? String((err as { message: unknown }).message)
+              : "Service unavailable";
         triggerToast(`AI Generation failed: ${errMsg}`);
         setIsGeneratingAI(false);
       } finally {
         setIsGeneratingAI(false);
       }
     },
-    [classes, setClasses, triggerToast]
+    [classes, setClasses, triggerToast],
   );
 
   return {

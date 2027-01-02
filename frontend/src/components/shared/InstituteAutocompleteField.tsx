@@ -1,6 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Building2, Search, Loader2 } from 'lucide-react';
-import { instituteService, InstituteSummary } from '@/services/instituteService';
+import { Building2, Loader2, Search } from "lucide-react";
+import type React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type InstituteSummary,
+  instituteService,
+} from "@/services/instituteService";
 
 export type Institute = InstituteSummary;
 
@@ -17,7 +21,7 @@ interface InstituteAutocompleteFieldProps {
 export function InstituteAutocompleteField({
   label,
   icon,
-  placeholder = 'Type to search institutes...',
+  placeholder = "Type to search institutes...",
   value,
   onSelect,
   onChangeDisplay,
@@ -41,7 +45,7 @@ export function InstituteAutocompleteField({
           setDirectory(data);
         }
       } catch (err) {
-        console.error('Failed to load institutes directory:', err);
+        console.error("Failed to load institutes directory:", err);
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -55,12 +59,15 @@ export function InstituteAutocompleteField({
   // Handle outside click to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setShowDropdown(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Fast in-memory multi-token fuzzy matching
@@ -74,7 +81,8 @@ export function InstituteAutocompleteField({
     const tokens = query.split(/\s+/).filter(Boolean);
     return directory
       .filter((inst) => {
-        const target = `${inst.name} ${inst.city || ''} ${inst.district || ''} ${inst.state || ''} ${inst.country || ''}`.toLowerCase();
+        const target =
+          `${inst.name} ${inst.city || ""} ${inst.district || ""} ${inst.state || ""} ${inst.country || ""}`.toLowerCase();
         return tokens.every((token) => target.includes(token));
       })
       .slice(0, 15);
@@ -82,27 +90,34 @@ export function InstituteAutocompleteField({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!showDropdown || filteredInstitutes.length === 0) {
-      if (e.key === 'ArrowDown') {
+      if (e.key === "ArrowDown") {
         setShowDropdown(true);
       }
       return;
     }
 
-    if (e.key === 'ArrowDown') {
+    if (e.key === "ArrowDown") {
       e.preventDefault();
-      setHighlightedIndex((prev) => (prev < filteredInstitutes.length - 1 ? prev + 1 : 0));
-    } else if (e.key === 'ArrowUp') {
+      setHighlightedIndex((prev) =>
+        prev < filteredInstitutes.length - 1 ? prev + 1 : 0,
+      );
+    } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : filteredInstitutes.length - 1));
-    } else if (e.key === 'Enter') {
-      if (highlightedIndex >= 0 && highlightedIndex < filteredInstitutes.length) {
+      setHighlightedIndex((prev) =>
+        prev > 0 ? prev - 1 : filteredInstitutes.length - 1,
+      );
+    } else if (e.key === "Enter") {
+      if (
+        highlightedIndex >= 0 &&
+        highlightedIndex < filteredInstitutes.length
+      ) {
         e.preventDefault();
         const selected = filteredInstitutes[highlightedIndex];
         onChangeDisplay(selected.name);
         onSelect(selected);
         setShowDropdown(false);
       }
-    } else if (e.key === 'Escape') {
+    } else if (e.key === "Escape") {
       setShowDropdown(false);
     }
   };
@@ -115,7 +130,8 @@ export function InstituteAutocompleteField({
         </label>
         {isLoading && (
           <span className="text-[10px] text-muted-text flex items-center gap-1">
-            <Loader2 className="w-2.5 h-2.5 animate-spin text-primary" /> Loading directory...
+            <Loader2 className="w-2.5 h-2.5 animate-spin text-primary" />{" "}
+            Loading directory...
           </span>
         )}
       </div>
@@ -146,7 +162,7 @@ export function InstituteAutocompleteField({
           <button
             type="button"
             onClick={() => {
-              onChangeDisplay('');
+              onChangeDisplay("");
               onSelect(null);
               setShowDropdown(true);
               inputRef.current?.focus();
@@ -163,7 +179,11 @@ export function InstituteAutocompleteField({
           <div className="max-h-48 overflow-y-auto divide-y divide-border-color/40">
             {filteredInstitutes.length > 0 ? (
               filteredInstitutes.map((res, idx) => {
-                const locationParts = [res.city, res.district, res.state].filter(Boolean);
+                const locationParts = [
+                  res.city,
+                  res.district,
+                  res.state,
+                ].filter(Boolean);
                 const isSelected = idx === highlightedIndex;
                 return (
                   <button
@@ -176,7 +196,9 @@ export function InstituteAutocompleteField({
                     }}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     className={`w-full text-left px-3.5 py-2.5 text-xs transition-colors cursor-pointer flex items-start gap-2.5 ${
-                      isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-elevated/80'
+                      isSelected
+                        ? "bg-primary/10 text-primary"
+                        : "hover:bg-elevated/80"
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted-text" />
@@ -186,8 +208,8 @@ export function InstituteAutocompleteField({
                       </div>
                       {locationParts.length > 0 && (
                         <div className="text-[10px] text-muted-text truncate mt-0.5">
-                          {locationParts.join(', ')}
-                          {res.type ? ` • ${res.type}` : ''}
+                          {locationParts.join(", ")}
+                          {res.type ? ` • ${res.type}` : ""}
                         </div>
                       )}
                     </div>
@@ -196,7 +218,9 @@ export function InstituteAutocompleteField({
               })
             ) : (
               <div className="px-3.5 py-3 text-center text-xs text-muted-text">
-                {isLoading ? 'Loading institutes directory...' : 'No matching institutes found.'}
+                {isLoading
+                  ? "Loading institutes directory..."
+                  : "No matching institutes found."}
               </div>
             )}
           </div>

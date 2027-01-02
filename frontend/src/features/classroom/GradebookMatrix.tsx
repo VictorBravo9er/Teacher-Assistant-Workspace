@@ -1,26 +1,26 @@
-import React, { useState, useMemo } from 'react';
 import {
-  ClassModel,
-  Student,
-  Material,
-  StudentSubmission,
-} from '@/types/main';
-import SubmissionGradingModal from '@/features/students/SubmissionGradingModal';
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Download,
+  Filter,
+  GraduationCap,
+  Search,
+} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Badge, Button } from "@/components/ui";
+import SubmissionGradingModal from "@/features/students/SubmissionGradingModal";
 import {
   calculateAverageScore,
   getPerformanceStyles,
   getPerformanceTier,
-} from '@/lib/studentCalculations';
-import {
-  Download,
-  Search,
-  Filter,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  GraduationCap,
-} from 'lucide-react';
-import { Button, Badge } from '@/components/ui';
+} from "@/lib/studentCalculations";
+import type {
+  ClassModel,
+  Material,
+  Student,
+  StudentSubmission,
+} from "@/types/main";
 
 interface GradebookMatrixProps {
   classItem: ClassModel;
@@ -28,16 +28,16 @@ interface GradebookMatrixProps {
   onTriggerToast?: (msg: string) => void;
 }
 
-type SortField = 'name' | 'roll' | 'score' | 'attendance' | string;
+type SortField = "name" | "roll" | "score" | "attendance" | string;
 
 export default function GradebookMatrix({
   classItem,
   onUpdateClass,
   onTriggerToast,
 }: GradebookMatrixProps) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [tierFilter, setTierFilter] = useState<string>('all');
-  const [sortField, setSortField] = useState<SortField>('name');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [tierFilter, setTierFilter] = useState<string>("all");
+  const [sortField, setSortField] = useState<SortField>("name");
   const [sortAsc, setSortAsc] = useState(true);
 
   // Selected cell for direct review modal
@@ -51,16 +51,23 @@ export default function GradebookMatrix({
 
   const scoredMaterials = useMemo(() => {
     return (classItem.materials || []).filter(
-      (m) => m.toBeScored || ['Assignment', 'Test', 'Exam', 'Practical'].includes(m.category)
+      (m) =>
+        m.toBeScored ||
+        ["Assignment", "Test", "Exam", "Practical"].includes(m.category),
     );
   }, [classItem.materials]);
 
-  const getSubmissionForMaterial = (student: Student, material: Material): StudentSubmission | undefined => {
+  const getSubmissionForMaterial = (
+    student: Student,
+    material: Material,
+  ): StudentSubmission | undefined => {
     return (student.submissions || []).find(
       (s) =>
         s.materialId === material.id ||
         s.material_id === material.id ||
-        (s.content && (s.content[0]?.name?.includes(material.name) || s.content[0]?.value?.includes(material.name)))
+        (s.content &&
+          (s.content[0]?.name?.includes(material.name) ||
+            s.content[0]?.value?.includes(material.name))),
     );
   };
 
@@ -70,26 +77,43 @@ export default function GradebookMatrix({
       .filter((s) => {
         const matchesSearch =
           s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (s.rollNumber || '').toLowerCase().includes(searchTerm.toLowerCase());
-        const hasEvaluations = (s.submissions || []).some((sub) => sub.score !== undefined && sub.score !== null) || (s.currentScore !== undefined && s.currentScore !== null);
-        const effectiveTier = s.performanceTier || (hasEvaluations ? getPerformanceTier(calculateAverageScore(s.submissions, s.currentScore)) : 'Unassessed');
+          (s.rollNumber || "").toLowerCase().includes(searchTerm.toLowerCase());
+        const hasEvaluations =
+          (s.submissions || []).some(
+            (sub) => sub.score !== undefined && sub.score !== null,
+          ) ||
+          (s.currentScore !== undefined && s.currentScore !== null);
+        const effectiveTier =
+          s.performanceTier ||
+          (hasEvaluations
+            ? getPerformanceTier(
+                calculateAverageScore(s.submissions, s.currentScore),
+              )
+            : "Unassessed");
         const matchesTier =
-          tierFilter === 'all' || effectiveTier.toLowerCase() === tierFilter.toLowerCase();
+          tierFilter === "all" ||
+          effectiveTier.toLowerCase() === tierFilter.toLowerCase();
         return matchesSearch && matchesTier;
       })
       .sort((a, b) => {
         let diff = 0;
-        if (sortField === 'name') {
+        if (sortField === "name") {
           diff = a.name.localeCompare(b.name);
-        } else if (sortField === 'roll') {
-          diff = (a.rollNumber || '').localeCompare(b.rollNumber || '');
-        } else if (sortField === 'score') {
+        } else if (sortField === "roll") {
+          diff = (a.rollNumber || "").localeCompare(b.rollNumber || "");
+        } else if (sortField === "score") {
           diff =
             calculateAverageScore(a.submissions, a.currentScore) -
             calculateAverageScore(b.submissions, b.currentScore);
-        } else if (sortField === 'attendance') {
-          const attA = (a.attendanceRecords && a.attendanceRecords.length > 0) ? (a.attendance ?? 0) : -1;
-          const attB = (b.attendanceRecords && b.attendanceRecords.length > 0) ? (b.attendance ?? 0) : -1;
+        } else if (sortField === "attendance") {
+          const attA =
+            a.attendanceRecords && a.attendanceRecords.length > 0
+              ? (a.attendance ?? 0)
+              : -1;
+          const attB =
+            b.attendanceRecords && b.attendanceRecords.length > 0
+              ? (b.attendance ?? 0)
+              : -1;
           diff = attA - attB;
         } else {
           const mat = scoredMaterials.find((m) => m.id === sortField);
@@ -116,57 +140,71 @@ export default function GradebookMatrix({
 
   const handleExportCSV = () => {
     if (students.length === 0) {
-      if (onTriggerToast) onTriggerToast('No student data to export.');
+      if (onTriggerToast) onTriggerToast("No student data to export.");
       return;
     }
 
     const headers = [
-      'Student Name',
-      'Roll Number',
-      'Email',
-      'Performance Tier',
-      'Attendance %',
-      'Average Grade %',
+      "Student Name",
+      "Roll Number",
+      "Email",
+      "Performance Tier",
+      "Attendance %",
+      "Average Grade %",
       ...scoredMaterials.map((m) => `"${m.name} (Max ${m.maxScore || 100})"`),
     ];
 
     const rows = students.map((stud) => {
-      const hasEvals = (stud.submissions || []).some((sub) => sub.score !== undefined && sub.score !== null) || (stud.currentScore !== undefined && stud.currentScore !== null);
-      const avg = hasEvals ? calculateAverageScore(stud.submissions, stud.currentScore) : null;
-      const tier = stud.performanceTier || (hasEvals && avg !== null ? getPerformanceTier(avg) : 'Unassessed');
-      const hasAttendance = Boolean(stud.attendanceRecords && stud.attendanceRecords.length > 0);
-      const attendanceVal = hasAttendance ? (stud.attendance ?? 0) : 'N/A';
-      const avgScoreVal = avg !== null ? `${avg}%` : 'N/A';
+      const hasEvals =
+        (stud.submissions || []).some(
+          (sub) => sub.score !== undefined && sub.score !== null,
+        ) ||
+        (stud.currentScore !== undefined && stud.currentScore !== null);
+      const avg = hasEvals
+        ? calculateAverageScore(stud.submissions, stud.currentScore)
+        : null;
+      const tier =
+        stud.performanceTier ||
+        (hasEvals && avg !== null ? getPerformanceTier(avg) : "Unassessed");
+      const hasAttendance = Boolean(
+        stud.attendanceRecords && stud.attendanceRecords.length > 0,
+      );
+      const attendanceVal = hasAttendance ? (stud.attendance ?? 0) : "N/A";
+      const avgScoreVal = avg !== null ? `${avg}%` : "N/A";
 
       const row = [
         `"${stud.name}"`,
-        `"${stud.rollNumber || ''}"`,
-        `"${stud.email || ''}"`,
+        `"${stud.rollNumber || ""}"`,
+        `"${stud.email || ""}"`,
         `"${tier}"`,
         attendanceVal,
         avgScoreVal,
         ...scoredMaterials.map((m) => {
           const sub = getSubmissionForMaterial(stud, m);
           if (!sub || sub.score === undefined || sub.score === null) {
-            return `"${sub?.status || 'Assigned'}"`;
+            return `"${sub?.status || "Assigned"}"`;
           }
           return sub.score;
         }),
       ];
-      return row.join(',');
+      return row.join(",");
     });
 
-    const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const csvContent = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${classItem.name.replace(/\s+/g, '_')}_Gradebook.csv`);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute(
+      "download",
+      `${classItem.name.replace(/\s+/g, "_")}_Gradebook.csv`,
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    if (onTriggerToast) onTriggerToast('Gradebook spreadsheet exported successfully!');
+    if (onTriggerToast)
+      onTriggerToast("Gradebook spreadsheet exported successfully!");
   };
 
   const handleCellClick = (student: Student, material: Material) => {
@@ -179,7 +217,7 @@ export default function GradebookMatrix({
         materialId: material.id,
         materialName: material.name,
         content: [],
-        status: 'Assigned',
+        status: "Assigned",
         maxScore: material.maxScore || 100,
       };
     }
@@ -199,10 +237,12 @@ export default function GradebookMatrix({
       if (s.id !== studentId) return s;
       const currentSubs = s.submissions || [];
       const existsIndex = currentSubs.findIndex(
-        (x) => x.id === updatedSub.id || (x.materialId && x.materialId === updatedSub.materialId)
+        (x) =>
+          x.id === updatedSub.id ||
+          (x.materialId && x.materialId === updatedSub.materialId),
       );
 
-      let newSubs = [...currentSubs];
+      const newSubs = [...currentSubs];
       if (existsIndex >= 0) {
         newSubs[existsIndex] = updatedSub;
       } else {
@@ -216,7 +256,12 @@ export default function GradebookMatrix({
         ...s,
         currentScore: avg,
         performanceTier: tier,
-        performanceIndicator: tier === 'High' ? 'excellent' : tier === 'Average' ? 'good' : 'critical',
+        performanceIndicator:
+          tier === "High"
+            ? "excellent"
+            : tier === "Average"
+              ? "good"
+              : "critical",
         submissions: newSubs,
       };
     });
@@ -251,10 +296,13 @@ export default function GradebookMatrix({
               <h3 className="text-sm font-bold text-primary-text font-display">
                 Class Gradebook & Assessment Matrix
               </h3>
-              <Badge variant="primary">{scoredMaterials.length} Scored Units</Badge>
+              <Badge variant="primary">
+                {scoredMaterials.length} Scored Units
+              </Badge>
             </div>
             <p className="text-xs text-secondary-text mt-0.5">
-              Click on any assessment score cell to open the real-time Grading Review & Assessment Drawer.
+              Click on any assessment score cell to open the real-time Grading
+              Review & Assessment Drawer.
             </p>
           </div>
         </div>
@@ -303,38 +351,38 @@ export default function GradebookMatrix({
           <thead className="bg-elevated/80 border-b border-border-color sticky top-0 z-10 text-[11px] font-mono text-muted-text uppercase select-none">
             <tr>
               <th
-                onClick={() => handleSort('name')}
+                onClick={() => handleSort("name")}
                 className="p-3 pl-5 font-bold cursor-pointer hover:text-primary transition-colors min-w-[200px]"
               >
                 <div className="flex items-center gap-1.5">
-                  Student Name {renderSortIcon('name')}
+                  Student Name {renderSortIcon("name")}
                 </div>
               </th>
 
               <th
-                onClick={() => handleSort('roll')}
+                onClick={() => handleSort("roll")}
                 className="p-3 font-bold cursor-pointer hover:text-primary transition-colors w-24"
               >
                 <div className="flex items-center gap-1.5">
-                  Roll ID {renderSortIcon('roll')}
+                  Roll ID {renderSortIcon("roll")}
                 </div>
               </th>
 
               <th
-                onClick={() => handleSort('score')}
+                onClick={() => handleSort("score")}
                 className="p-3 font-bold cursor-pointer hover:text-primary transition-colors w-28 text-center"
               >
                 <div className="flex items-center justify-center gap-1.5">
-                  Overall % {renderSortIcon('score')}
+                  Overall % {renderSortIcon("score")}
                 </div>
               </th>
 
               <th
-                onClick={() => handleSort('attendance')}
+                onClick={() => handleSort("attendance")}
                 className="p-3 font-bold cursor-pointer hover:text-primary transition-colors w-28 text-center"
               >
                 <div className="flex items-center justify-center gap-1.5">
-                  Attendance {renderSortIcon('attendance')}
+                  Attendance {renderSortIcon("attendance")}
                 </div>
               </th>
 
@@ -345,7 +393,10 @@ export default function GradebookMatrix({
                   className="p-3 font-bold cursor-pointer hover:text-primary transition-colors min-w-[130px] text-center"
                 >
                   <div className="flex flex-col items-center">
-                    <span className="truncate max-w-[120px] font-semibold text-primary-text" title={mat.name}>
+                    <span
+                      className="truncate max-w-[120px] font-semibold text-primary-text"
+                      title={mat.name}
+                    >
                       {mat.name}
                     </span>
                     <span className="text-[9px] text-muted-text lowercase font-normal">
@@ -369,11 +420,24 @@ export default function GradebookMatrix({
               </tr>
             ) : (
               filteredStudents.map((stud) => {
-                const hasEvals = (stud.submissions || []).some((sub) => sub.score !== undefined && sub.score !== null) || (stud.currentScore !== undefined && stud.currentScore !== null);
-                const avgScore = hasEvals ? calculateAverageScore(stud.submissions, stud.currentScore) : null;
-                const tier = stud.performanceTier || (hasEvals && avgScore !== null ? getPerformanceTier(avgScore) : 'Unassessed');
+                const hasEvals =
+                  (stud.submissions || []).some(
+                    (sub) => sub.score !== undefined && sub.score !== null,
+                  ) ||
+                  (stud.currentScore !== undefined &&
+                    stud.currentScore !== null);
+                const avgScore = hasEvals
+                  ? calculateAverageScore(stud.submissions, stud.currentScore)
+                  : null;
+                const tier =
+                  stud.performanceTier ||
+                  (hasEvals && avgScore !== null
+                    ? getPerformanceTier(avgScore)
+                    : "Unassessed");
                 const perfStyles = getPerformanceStyles(tier);
-                const hasAttendance = Boolean(stud.attendanceRecords && stud.attendanceRecords.length > 0);
+                const hasAttendance = Boolean(
+                  stud.attendanceRecords && stud.attendanceRecords.length > 0,
+                );
 
                 return (
                   <tr
@@ -383,7 +447,12 @@ export default function GradebookMatrix({
                     <td className="p-3 pl-5">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-xs">
-                          {stud.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()}
+                          {stud.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")
+                            .substring(0, 2)
+                            .toUpperCase()}
                         </div>
                         <div>
                           <span className="font-bold text-primary-text block font-display">
@@ -399,7 +468,10 @@ export default function GradebookMatrix({
                     </td>
 
                     <td className="p-3 font-mono text-muted-text text-[11px]">
-                      {stud.rollNumber || (stud.id ? stud.id.slice(0, 8).toUpperCase() : 'Unassigned')}
+                      {stud.rollNumber ||
+                        (stud.id
+                          ? stud.id.slice(0, 8).toUpperCase()
+                          : "Unassigned")}
                     </td>
 
                     <td className="p-3 text-center">
@@ -418,15 +490,20 @@ export default function GradebookMatrix({
                       {hasAttendance ? (
                         `${stud.attendance ?? 0}%`
                       ) : (
-                        <span className="text-muted-text text-[11px] italic">N/A</span>
+                        <span className="text-muted-text text-[11px] italic">
+                          N/A
+                        </span>
                       )}
                     </td>
 
                     {scoredMaterials.map((mat) => {
                       const sub = getSubmissionForMaterial(stud, mat);
-                      const hasScore = sub && sub.score !== undefined && sub.score !== null;
+                      const hasScore =
+                        sub && sub.score !== undefined && sub.score !== null;
                       const maxScore = mat.maxScore || sub?.maxScore || 100;
-                      const scorePct = hasScore ? Math.round(((sub.score || 0) / maxScore) * 100) : 0;
+                      const scorePct = hasScore
+                        ? Math.round(((sub.score || 0) / maxScore) * 100)
+                        : 0;
 
                       return (
                         <td
@@ -446,7 +523,7 @@ export default function GradebookMatrix({
                             </div>
                           ) : (
                             <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-elevated text-muted-text border border-border-color">
-                              {sub?.status || 'Assigned'}
+                              {sub?.status || "Assigned"}
                             </span>
                           )}
                         </td>

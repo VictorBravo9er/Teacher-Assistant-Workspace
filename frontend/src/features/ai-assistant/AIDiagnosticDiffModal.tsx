@@ -1,14 +1,22 @@
-import React, { useState } from 'react';
-import { RubricBreakdownItem } from '@/types/main';
 import {
-  Sparkles,
   Check,
-  Sliders,
   FileText,
-  ShieldCheck,
   Lightbulb,
-} from 'lucide-react';
-import { Button, Badge, Modal, ModalHeader, ModalBody, ModalFooter, Textarea } from '@/components/ui';
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+} from "lucide-react";
+import React, { useState } from "react";
+import {
+  Badge,
+  Button,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Textarea,
+} from "@/components/ui";
+import type { RubricBreakdownItem } from "@/types/main";
 
 export interface AISuggestionPayload {
   score: number;
@@ -46,8 +54,8 @@ export default function AIDiagnosticDiffModal({
   assignmentTitle,
   currentScore = 0,
   currentMaxScore = 100,
-  currentFeedback = '',
-  currentNotes = '',
+  currentFeedback = "",
+  currentNotes = "",
   currentRubricBreakdown = [],
   aiSuggestion,
   onApply,
@@ -65,20 +73,26 @@ export default function AIDiagnosticDiffModal({
   });
 
   const [customFeedback, setCustomFeedback] = useState(aiSuggestion.feedback);
-  const [customNotes, setCustomNotes] = useState(aiSuggestion.privateTeacherNotes || '');
+  const [customNotes, setCustomNotes] = useState(
+    aiSuggestion.privateTeacherNotes || "",
+  );
   const [customBreakdown, setCustomBreakdown] = useState<RubricBreakdownItem[]>(
     aiSuggestion.rubricBreakdown.length > 0
       ? JSON.parse(JSON.stringify(aiSuggestion.rubricBreakdown))
-      : []
+      : [],
   );
 
-  const calculatedScore = customBreakdown.length > 0
-    ? customBreakdown.reduce((acc, item) => acc + (item.score || 0), 0)
-    : aiSuggestion.score;
+  const calculatedScore =
+    customBreakdown.length > 0
+      ? customBreakdown.reduce((acc, item) => acc + (item.score || 0), 0)
+      : aiSuggestion.score;
 
   const handleScoreChange = (index: number, newScore: number) => {
     const updated = [...customBreakdown];
-    updated[index].score = Math.max(0, Math.min(updated[index].maxScore, newScore));
+    updated[index].score = Math.max(
+      0,
+      Math.min(updated[index].maxScore, newScore),
+    );
     setCustomBreakdown(updated);
   };
 
@@ -87,13 +101,20 @@ export default function AIDiagnosticDiffModal({
       score: selectedItems.scores ? calculatedScore : currentScore,
       feedback: selectedItems.feedback ? customFeedback : currentFeedback,
       privateTeacherNotes: selectedItems.notes ? customNotes : currentNotes,
-      rubricBreakdown: selectedItems.scores ? customBreakdown : currentRubricBreakdown,
+      rubricBreakdown: selectedItems.scores
+        ? customBreakdown
+        : currentRubricBreakdown,
     });
     onClose();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} id="ai-diagnostic-diff-modal" size="lg">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      id="ai-diagnostic-diff-modal"
+      size="lg"
+    >
       <ModalHeader
         title="AI Auto-Grading Diagnostic Diff"
         subtitle={`Student: ${studentName} • Assignment: ${assignmentTitle}`}
@@ -113,10 +134,14 @@ export default function AIDiagnosticDiffModal({
               <span className="text-2xl font-bold font-display text-secondary-text">
                 {currentScore}
               </span>
-              <span className="text-xs text-muted-text font-mono">/ {currentMaxScore}</span>
+              <span className="text-xs text-muted-text font-mono">
+                / {currentMaxScore}
+              </span>
             </div>
             <span className="text-[10px] text-muted-text font-mono mt-1">
-              {currentScore > 0 ? `${Math.round((currentScore / currentMaxScore) * 100)}% recorded` : 'Ungraded'}
+              {currentScore > 0
+                ? `${Math.round((currentScore / currentMaxScore) * 100)}% recorded`
+                : "Ungraded"}
             </span>
           </div>
 
@@ -129,7 +154,12 @@ export default function AIDiagnosticDiffModal({
               <input
                 type="checkbox"
                 checked={selectedItems.scores}
-                onChange={(e) => setSelectedItems({ ...selectedItems, scores: e.target.checked })}
+                onChange={(e) =>
+                  setSelectedItems({
+                    ...selectedItems,
+                    scores: e.target.checked,
+                  })
+                }
                 className="rounded text-primary focus:ring-primary h-4 w-4 cursor-pointer"
                 title="Apply AI Score Suggestion"
               />
@@ -138,10 +168,13 @@ export default function AIDiagnosticDiffModal({
               <span className="text-2xl font-bold font-display text-primary">
                 {calculatedScore}
               </span>
-              <span className="text-xs text-primary/70 font-mono">/ {aiSuggestion.maxScore}</span>
+              <span className="text-xs text-primary/70 font-mono">
+                / {aiSuggestion.maxScore}
+              </span>
             </div>
             <span className="text-[10px] text-primary font-mono mt-1 font-semibold">
-              {Math.round((calculatedScore / aiSuggestion.maxScore) * 100)}% suggested grade
+              {Math.round((calculatedScore / aiSuggestion.maxScore) * 100)}%
+              suggested grade
             </span>
           </div>
 
@@ -154,7 +187,9 @@ export default function AIDiagnosticDiffModal({
               {aiSuggestion.rationale ? (
                 `"${aiSuggestion.rationale}"`
               ) : (
-                <span className="text-muted-text">No diagnostic rationale provided.</span>
+                <span className="text-muted-text">
+                  No diagnostic rationale provided.
+                </span>
               )}
             </p>
           </div>
@@ -194,7 +229,9 @@ export default function AIDiagnosticDiffModal({
                       min="0"
                       max={item.maxScore}
                       value={item.score}
-                      onChange={(e) => handleScoreChange(idx, parseInt(e.target.value) || 0)}
+                      onChange={(e) =>
+                        handleScoreChange(idx, parseInt(e.target.value) || 0)
+                      }
                       className="flex-1 accent-primary h-1.5 bg-border-color rounded-lg cursor-pointer"
                     />
                     <input
@@ -202,7 +239,9 @@ export default function AIDiagnosticDiffModal({
                       min="0"
                       max={item.maxScore}
                       value={item.score}
-                      onChange={(e) => handleScoreChange(idx, parseInt(e.target.value) || 0)}
+                      onChange={(e) =>
+                        handleScoreChange(idx, parseInt(e.target.value) || 0)
+                      }
                       className="w-14 bg-surface border border-border-color rounded-lg px-2 py-1 text-xs text-center font-mono font-bold text-primary-text focus:border-primary outline-none"
                     />
                   </div>
@@ -229,7 +268,12 @@ export default function AIDiagnosticDiffModal({
               <input
                 type="checkbox"
                 checked={selectedItems.feedback}
-                onChange={(e) => setSelectedItems({ ...selectedItems, feedback: e.target.checked })}
+                onChange={(e) =>
+                  setSelectedItems({
+                    ...selectedItems,
+                    feedback: e.target.checked,
+                  })
+                }
                 className="rounded text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
               />
               Apply this feedback draft
@@ -256,7 +300,12 @@ export default function AIDiagnosticDiffModal({
               <input
                 type="checkbox"
                 checked={selectedItems.notes}
-                onChange={(e) => setSelectedItems({ ...selectedItems, notes: e.target.checked })}
+                onChange={(e) =>
+                  setSelectedItems({
+                    ...selectedItems,
+                    notes: e.target.checked,
+                  })
+                }
                 className="rounded text-primary focus:ring-primary h-3.5 w-3.5 cursor-pointer"
               />
               Apply private teacher notes
@@ -276,14 +325,18 @@ export default function AIDiagnosticDiffModal({
       <ModalFooter className="p-4 justify-between">
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setSelectedItems({ scores: true, feedback: true, notes: true })}
+            onClick={() =>
+              setSelectedItems({ scores: true, feedback: true, notes: true })
+            }
             className="text-[11px] text-primary hover:underline font-mono cursor-pointer"
           >
             Select All
           </button>
           <span className="text-muted-text">•</span>
           <button
-            onClick={() => setSelectedItems({ scores: false, feedback: false, notes: false })}
+            onClick={() =>
+              setSelectedItems({ scores: false, feedback: false, notes: false })
+            }
             className="text-[11px] text-muted-text hover:text-secondary-text font-mono cursor-pointer"
           >
             Deselect All

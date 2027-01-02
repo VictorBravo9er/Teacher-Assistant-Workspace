@@ -1,39 +1,40 @@
-import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X } from "lucide-react";
+import type React from "react";
+import { useEffect } from "react";
 
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   id?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  size?: "sm" | "md" | "lg" | "xl" | "full";
   children: React.ReactNode;
   className?: string;
 }
 
 const sizeMap = {
-  sm: 'max-w-sm',
-  md: 'max-w-lg',
-  lg: 'max-w-3xl',
-  xl: 'max-w-5xl',
-  full: 'max-w-full h-full rounded-none',
+  sm: "max-w-sm",
+  md: "max-w-lg",
+  lg: "max-w-3xl",
+  xl: "max-w-5xl",
+  full: "max-w-full h-full rounded-none",
 };
 
 export function Modal({
   isOpen,
   onClose,
   id,
-  size = 'md',
+  size = "md",
   children,
-  className = '',
+  className = "",
 }: ModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === "Escape" && isOpen) {
         onClose();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -75,7 +76,7 @@ export function ModalHeader({
   badge,
   onClose,
   closeId,
-  className = '',
+  className = "",
   children,
 }: ModalHeaderProps) {
   return (
@@ -90,10 +91,16 @@ export function ModalHeader({
         )}
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-primary-text font-display">{title}</h3>
+            <h3 className="text-sm font-bold text-primary-text font-display">
+              {title}
+            </h3>
             {badge}
           </div>
-          {subtitle && <p className="text-xs text-secondary-text mt-0.5 font-medium">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-xs text-secondary-text mt-0.5 font-medium">
+              {subtitle}
+            </p>
+          )}
         </div>
       </div>
 
@@ -119,8 +126,12 @@ export interface ModalBodyProps {
   children: React.ReactNode;
 }
 
-export function ModalBody({ className = '', children }: ModalBodyProps) {
-  return <div className={`flex-1 overflow-y-auto p-6 space-y-4 ${className}`}>{children}</div>;
+export function ModalBody({ className = "", children }: ModalBodyProps) {
+  return (
+    <div className={`flex-1 overflow-y-auto p-6 space-y-4 ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 export interface ModalFooterProps {
@@ -128,7 +139,7 @@ export interface ModalFooterProps {
   children: React.ReactNode;
 }
 
-export function ModalFooter({ className = '', children }: ModalFooterProps) {
+export function ModalFooter({ className = "", children }: ModalFooterProps) {
   return (
     <div
       className={`p-4 border-t border-border-color bg-elevated/40 flex items-center justify-end gap-2 shrink-0 ${className}`}

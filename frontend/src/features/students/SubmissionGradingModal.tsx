@@ -1,28 +1,37 @@
-import React, { useState } from 'react';
 import {
+  BookOpen,
+  ExternalLink,
+  FileText,
+  Link2,
+  Save,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+} from "lucide-react";
+import React, { useState } from "react";
+import {
+  Badge,
+  Button,
+  Modal,
+  ModalFooter,
+  ModalHeader,
+  Textarea,
+} from "@/components/ui";
+import AIDiagnosticDiffModal, {
+  type AISuggestionPayload,
+} from "@/features/ai-assistant/AIDiagnosticDiffModal";
+import { studentService } from "@/services/studentService";
+import { Constants } from "@/types/db";
+import type {
+  Material,
+  RubricBreakdownItem,
+  RubricCriterion,
   Student,
   StudentSubmission,
-  Material,
-  RubricCriterion,
-  RubricBreakdownItem,
   SubmissionStatus,
-} from '@/types/main';
-import { Constants } from '@/types/db';
-import { formatEnumLabel } from '@/utils/enumFormatters';
-import { getEnumTooltip } from '@/utils/enumTooltips';
-import { studentService } from '@/services/studentService';
-import AIDiagnosticDiffModal, { AISuggestionPayload } from '@/features/ai-assistant/AIDiagnosticDiffModal';
-import {
-  Sparkles,
-  FileText,
-  Sliders,
-  ExternalLink,
-  ShieldCheck,
-  Save,
-  Link2,
-  BookOpen,
-} from 'lucide-react';
-import { Button, Badge, Modal, ModalHeader, ModalFooter, Textarea } from '@/components/ui';
+} from "@/types/main";
+import { formatEnumLabel } from "@/utils/enumFormatters";
+import { getEnumTooltip } from "@/utils/enumTooltips";
 
 interface SubmissionGradingModalProps {
   isOpen: boolean;
@@ -49,32 +58,56 @@ export default function SubmissionGradingModal({
     material?.rubricCriteria && material.rubricCriteria.length > 0
       ? material.rubricCriteria
       : [
-          { id: 'crit-1', name: 'Conceptual Understanding & Accuracy', maxScore: 40, weight: 40 },
-          { id: 'crit-2', name: 'Methodology & Step-by-Step Execution', maxScore: 35, weight: 35 },
-          { id: 'crit-3', name: 'Clarity, Structure & Presentation', maxScore: 25, weight: 25 },
+          {
+            id: "crit-1",
+            name: "Conceptual Understanding & Accuracy",
+            maxScore: 40,
+            weight: 40,
+          },
+          {
+            id: "crit-2",
+            name: "Methodology & Step-by-Step Execution",
+            maxScore: 35,
+            weight: 35,
+          },
+          {
+            id: "crit-3",
+            name: "Clarity, Structure & Presentation",
+            maxScore: 25,
+            weight: 25,
+          },
         ];
 
-  const maxTotalScore = material?.maxScore || submission.maxScore || submission.max_score || 100;
+  const maxTotalScore =
+    material?.maxScore || submission.maxScore || submission.max_score || 100;
 
   const [rubricItems, setRubricItems] = useState<RubricBreakdownItem[]>(() => {
     const raw = submission.rubricBreakdown || submission.rubric_breakdown;
     if (raw) {
       if (Array.isArray(raw) && raw.length > 0) {
         return raw.map((r: any) => ({
-          criterionId: r.criterionId || r.criterion_id || `crit-${Math.random()}`,
-          criterionName: r.criterionName || r.criterion_name || 'Criterion',
+          criterionId:
+            r.criterionId || r.criterion_id || `crit-${Math.random()}`,
+          criterionName: r.criterionName || r.criterion_name || "Criterion",
           score: r.score !== undefined ? r.score : (r.score_awarded ?? 0),
-          maxScore: r.maxScore !== undefined ? r.maxScore : (r.max_score ?? 100),
-          comment: r.comment || r.feedback || '',
+          maxScore:
+            r.maxScore !== undefined ? r.maxScore : (r.max_score ?? 100),
+          comment: r.comment || r.feedback || "",
         }));
       }
-      if (typeof raw === 'object' && Array.isArray(raw.criteria_scores) && raw.criteria_scores.length > 0) {
+      if (
+        typeof raw === "object" &&
+        Array.isArray(raw.criteria_scores) &&
+        raw.criteria_scores.length > 0
+      ) {
         return raw.criteria_scores.map((r: any) => ({
-          criterionId: r.criterionId || r.criterion_id || `crit-${Math.random()}`,
-          criterionName: r.criterionName || r.criterion_name || 'Criterion',
+          criterionId:
+            r.criterionId || r.criterion_id || `crit-${Math.random()}`,
+          criterionName: r.criterionName || r.criterion_name || "Criterion",
           score: r.score !== undefined ? r.score : (r.score_awarded ?? 0),
-          maxScore: r.maxScore !== undefined ? r.maxScore : (r.max_score ?? 100),
-          comment: r.comment || r.feedback || '',
+          maxScore:
+            r.maxScore !== undefined ? r.maxScore : (r.max_score ?? 100),
+          comment: r.comment || r.feedback || "",
         }));
       }
     }
@@ -83,28 +116,36 @@ export default function SubmissionGradingModal({
       criterionId: c.id,
       criterionName: c.name,
       score: Math.round(
-        (c.maxScore / (defaultCriteria.reduce((a, b) => a + b.maxScore, 0) || 100)) * currentScore
+        (c.maxScore /
+          (defaultCriteria.reduce((a, b) => a + b.maxScore, 0) || 100)) *
+          currentScore,
       ),
       maxScore: c.maxScore,
-      comment: '',
+      comment: "",
     }));
   });
 
-  const [feedback, setFeedback] = useState(submission.feedback || '');
+  const [feedback, setFeedback] = useState(submission.feedback || "");
   const [privateNotes, setPrivateNotes] = useState(
-    submission.privateTeacherNotes || submission.private_teacher_notes || ''
+    submission.privateTeacherNotes || submission.private_teacher_notes || "",
   );
   const [status, setStatus] = useState<SubmissionStatus | string>(
-    submission.status || 'Graded'
+    submission.status || "Graded",
   );
   const [isSaving, setIsSaving] = useState(false);
   const [isDiagnosingAI, setIsDiagnosingAI] = useState(false);
 
   const [isAIDiffOpen, setIsAIDiffOpen] = useState(false);
-  const [aiSuggestion, setAiSuggestion] = useState<AISuggestionPayload | null>(null);
+  const [aiSuggestion, setAiSuggestion] = useState<AISuggestionPayload | null>(
+    null,
+  );
 
-  const totalScore = rubricItems.reduce((acc, item) => acc + (item.score || 0), 0);
-  const percentage = maxTotalScore > 0 ? Math.round((totalScore / maxTotalScore) * 100) : 0;
+  const totalScore = rubricItems.reduce(
+    (acc, item) => acc + (item.score || 0),
+    0,
+  );
+  const percentage =
+    maxTotalScore > 0 ? Math.round((totalScore / maxTotalScore) * 100) : 0;
 
   const handleCriterionScoreChange = (idx: number, score: number) => {
     const updated = [...rubricItems];
@@ -123,21 +164,27 @@ export default function SubmissionGradingModal({
     try {
       await new Promise((r) => setTimeout(r, 700));
 
-      const assignmentTitle = material?.name || submission.materialName || 'Student Assignment';
+      const assignmentTitle =
+        material?.name || submission.materialName || "Student Assignment";
       const studentName = student.name;
 
-      const suggestedRubric: RubricBreakdownItem[] = defaultCriteria.map((c) => {
-        const score = Math.round(c.maxScore * 0.85);
-        return {
-          criterionId: c.id,
-          criterionName: c.name,
-          score,
-          maxScore: c.maxScore,
-          comment: `Meets core expectations for ${c.name}.`,
-        };
-      });
+      const suggestedRubric: RubricBreakdownItem[] = defaultCriteria.map(
+        (c) => {
+          const score = Math.round(c.maxScore * 0.85);
+          return {
+            criterionId: c.id,
+            criterionName: c.name,
+            score,
+            maxScore: c.maxScore,
+            comment: `Meets core expectations for ${c.name}.`,
+          };
+        },
+      );
 
-      const suggestedTotal = suggestedRubric.reduce((acc, r) => acc + r.score, 0);
+      const suggestedTotal = suggestedRubric.reduce(
+        (acc, r) => acc + r.score,
+        0,
+      );
 
       const generatedFeedback = `Work reviewed for "${assignmentTitle}". Demonstrates understanding of primary rubric criteria with opportunities for further refinement.`;
       const generatedNotes = `Draft evaluation prepared for review. Verify individual criteria scores before publishing.`;
@@ -149,7 +196,8 @@ export default function SubmissionGradingModal({
         feedback: generatedFeedback,
         privateTeacherNotes: generatedNotes,
         rubricBreakdown: suggestedRubric,
-        rationale: 'Rubric criteria baseline drafted for educator verification.',
+        rationale:
+          "Rubric criteria baseline drafted for educator verification.",
       });
 
       setIsAIDiffOpen(true);
@@ -169,14 +217,17 @@ export default function SubmissionGradingModal({
     setRubricItems(applied.rubricBreakdown);
     setFeedback(applied.feedback);
     setPrivateNotes(applied.privateTeacherNotes);
-    setStatus('Evaluated');
-    if (onTriggerToast) onTriggerToast('AI suggestions successfully applied to grading session!');
+    setStatus("Evaluated");
+    if (onTriggerToast)
+      onTriggerToast("AI suggestions successfully applied to grading session!");
   };
 
   const handleSaveEvaluation = () => {
     const calculatedGrade = `${percentage}%`;
     const targetId =
-      submission.id && !submission.id.startsWith('sub-') ? submission.id : crypto.randomUUID();
+      submission.id && !submission.id.startsWith("sub-")
+        ? submission.id
+        : crypto.randomUUID();
 
     const optimisticSubmission: StudentSubmission = {
       ...submission,
@@ -210,7 +261,10 @@ export default function SubmissionGradingModal({
         content: submission.content || [],
       })
       .then(() => {
-        if (onTriggerToast) onTriggerToast('Submission grade and feedback successfully committed!');
+        if (onTriggerToast)
+          onTriggerToast(
+            "Submission grade and feedback successfully committed!",
+          );
       })
       .catch((err: unknown) => {
         const msg = err instanceof Error ? err.message : String(err);
@@ -219,7 +273,8 @@ export default function SubmissionGradingModal({
   };
 
   const submissionFiles = submission.content || [];
-  const assignmentTitle = material?.name || submission.materialName || 'Assignment Submission';
+  const assignmentTitle =
+    material?.name || submission.materialName || "Assignment Submission";
 
   return (
     <>
@@ -234,14 +289,20 @@ export default function SubmissionGradingModal({
           title={student.name}
           subtitle={
             <span>
-              Reviewing: <span className="text-primary-text font-semibold">{assignmentTitle}</span>
+              Reviewing:{" "}
+              <span className="text-primary-text font-semibold">
+                {assignmentTitle}
+              </span>
               {submission.submittedAt && (
                 <span className="text-muted-text ml-2">
-                  • Submitted{' '}
-                  {new Date(submission.submittedAt).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                  })}
+                  • Submitted{" "}
+                  {new Date(submission.submittedAt).toLocaleDateString(
+                    "en-US",
+                    {
+                      month: "short",
+                      day: "numeric",
+                    },
+                  )}
                 </span>
               )}
             </span>
@@ -249,7 +310,11 @@ export default function SubmissionGradingModal({
           badge={
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-mono text-muted-text">
-                ID: {student.rollNumber || (student.id ? student.id.slice(0, 8).toUpperCase() : 'Unassigned')}
+                ID:{" "}
+                {student.rollNumber ||
+                  (student.id
+                    ? student.id.slice(0, 8).toUpperCase()
+                    : "Unassigned")}
               </span>
               <Badge variant="primary">{status}</Badge>
             </div>
@@ -257,9 +322,9 @@ export default function SubmissionGradingModal({
           icon={
             <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-display font-bold text-base shadow-sm">
               {student.name
-                .split(' ')
+                .split(" ")
                 .map((n) => n[0])
-                .join('')
+                .join("")
                 .substring(0, 2)
                 .toUpperCase()}
             </div>
@@ -274,7 +339,7 @@ export default function SubmissionGradingModal({
             leftIcon={<Sparkles className="w-4 h-4" />}
             title="Generate AI Evaluation Breakdown and Constructive Feedback"
           >
-            {isDiagnosingAI ? 'Analyzing...' : 'Diagnose with AI'}
+            {isDiagnosingAI ? "Analyzing..." : "Diagnose with AI"}
           </Button>
         </ModalHeader>
 
@@ -293,23 +358,28 @@ export default function SubmissionGradingModal({
               <div className="p-8 border border-dashed border-border-color rounded-2xl text-center space-y-2 bg-surface">
                 <FileText className="w-8 h-8 text-muted-text mx-auto" />
                 <p className="text-xs text-muted-text font-mono">
-                  No physical file attachment logged. Student turned in written / in-class responses.
+                  No physical file attachment logged. Student turned in written
+                  / in-class responses.
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
                 {submissionFiles.map((file, idx) => {
-                  const isUrl = file.type === 'URL' || (file.path && (file.path.startsWith('http://') || file.path.startsWith('https://')));
-                  const isText = file.type === 'Text';
-                  const isGradeRef = file.path?.startsWith('grade://');
-                  const targetUrl = file.path || file.value || '';
+                  const isUrl =
+                    file.type === "URL" ||
+                    (file.path &&
+                      (file.path.startsWith("http://") ||
+                        file.path.startsWith("https://")));
+                  const isText = file.type === "Text";
+                  const isGradeRef = file.path?.startsWith("grade://");
+                  const targetUrl = file.path || file.value || "";
                   const sizeLabel = file.size_bytes
                     ? file.size_bytes >= 1024 * 1024
                       ? `${(file.size_bytes / (1024 * 1024)).toFixed(1)} MB`
                       : `${(file.size_bytes / 1024).toFixed(0)} KB`
                     : isText
-                    ? `${(file.value || file.description || '').length} chars`
-                    : null;
+                      ? `${(file.value || file.description || "").length} chars`
+                      : null;
 
                   return (
                     <div
@@ -329,10 +399,13 @@ export default function SubmissionGradingModal({
                           </div>
                           <div>
                             <h5 className="text-xs font-bold text-primary-text truncate max-w-[200px]">
-                              {file.name || file.value?.split('/').pop() || 'Submission Document'}
+                              {file.name ||
+                                file.value?.split("/").pop() ||
+                                "Submission Document"}
                             </h5>
                             <span className="text-[10px] font-mono text-muted-text">
-                              {file.type || 'File'} {sizeLabel ? `• ${sizeLabel}` : ''}
+                              {file.type || "File"}{" "}
+                              {sizeLabel ? `• ${sizeLabel}` : ""}
                             </span>
                           </div>
                         </div>
@@ -342,18 +415,26 @@ export default function SubmissionGradingModal({
                             type="button"
                             onClick={async () => {
                               if (isUrl) {
-                                window.open(targetUrl, '_blank');
+                                window.open(targetUrl, "_blank");
                                 return;
                               }
                               try {
-                                const signedUrl = await studentService.getSubmissionDownloadUrl(file.path!);
-                                window.open(signedUrl, '_blank');
+                                const signedUrl =
+                                  await studentService.getSubmissionDownloadUrl(
+                                    file.path!,
+                                  );
+                                window.open(signedUrl, "_blank");
                               } catch (err: any) {
-                                if (onTriggerToast) onTriggerToast(`Failed to open submission file: ${err.message}`);
+                                if (onTriggerToast)
+                                  onTriggerToast(
+                                    `Failed to open submission file: ${err.message}`,
+                                  );
                               }
                             }}
                             className="p-1.5 hover:bg-elevated rounded-lg text-muted-text hover:text-primary transition-colors cursor-pointer"
-                            title={isUrl ? "Open Web Resource" : "Download File"}
+                            title={
+                              isUrl ? "Open Web Resource" : "Download File"
+                            }
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </button>
@@ -362,7 +443,9 @@ export default function SubmissionGradingModal({
 
                       <div className="bg-elevated/70 border border-border-color/60 rounded-xl p-3 text-xs text-secondary-text font-mono leading-relaxed max-h-48 overflow-y-auto">
                         <span className="text-[10px] uppercase font-bold text-muted-text block mb-1">
-                          {isText ? 'Student Answer Text:' : 'Submission Context:'}
+                          {isText
+                            ? "Student Answer Text:"
+                            : "Submission Context:"}
                         </span>
                         <div className="whitespace-pre-wrap">
                           {file.value ||
@@ -382,22 +465,28 @@ export default function SubmissionGradingModal({
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span className="text-muted-text text-[10px] block">Learning Style</span>
+                  <span className="text-muted-text text-[10px] block">
+                    Learning Style
+                  </span>
                   <span className="text-primary font-semibold capitalize">
-                    {student.learningStyle || 'Unspecified'}
+                    {student.learningStyle || "Unspecified"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-muted-text text-[10px] block">Performance Tier</span>
+                  <span className="text-muted-text text-[10px] block">
+                    Performance Tier
+                  </span>
                   <span className="text-primary font-semibold capitalize">
-                    {student.performanceTier || 'Unassessed'}
+                    {student.performanceTier || "Unassessed"}
                   </span>
                 </div>
               </div>
 
               {student.strengths && student.strengths.length > 0 && (
                 <div>
-                  <span className="text-muted-text text-[10px] block mb-1">Strengths:</span>
+                  <span className="text-muted-text text-[10px] block mb-1">
+                    Strengths:
+                  </span>
                   <div className="flex flex-wrap gap-1">
                     {student.strengths.map((s, i) => (
                       <Badge key={i} variant="success" size="sm">
@@ -421,7 +510,9 @@ export default function SubmissionGradingModal({
                   <span className="text-3xl font-bold font-display text-primary">
                     {totalScore}
                   </span>
-                  <span className="text-sm font-mono text-muted-text">/ {maxTotalScore}</span>
+                  <span className="text-sm font-mono text-muted-text">
+                    / {maxTotalScore}
+                  </span>
                   <Badge variant="success" size="md">
                     {percentage}%
                   </Badge>
@@ -429,10 +520,14 @@ export default function SubmissionGradingModal({
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs text-secondary-text font-medium">Status:</span>
+                <span className="text-xs text-secondary-text font-medium">
+                  Status:
+                </span>
                 <select
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as SubmissionStatus)}
+                  onChange={(e) =>
+                    setStatus(e.target.value as SubmissionStatus)
+                  }
                   title={getEnumTooltip(status)}
                   className="bg-surface border border-border-color rounded-xl px-3 py-1.5 text-xs text-primary font-semibold outline-none focus:border-primary cursor-pointer shadow-sm"
                 >
@@ -480,7 +575,10 @@ export default function SubmissionGradingModal({
                           max={item.maxScore}
                           value={item.score}
                           onChange={(e) =>
-                            handleCriterionScoreChange(idx, parseInt(e.target.value) || 0)
+                            handleCriterionScoreChange(
+                              idx,
+                              parseInt(e.target.value) || 0,
+                            )
                           }
                           className="w-16 bg-elevated border border-border-color rounded-lg px-2 py-1 text-xs text-center font-mono font-bold text-primary focus:border-primary outline-none"
                         />
@@ -497,7 +595,10 @@ export default function SubmissionGradingModal({
                         max={item.maxScore}
                         value={item.score}
                         onChange={(e) =>
-                          handleCriterionScoreChange(idx, parseInt(e.target.value) || 0)
+                          handleCriterionScoreChange(
+                            idx,
+                            parseInt(e.target.value) || 0,
+                          )
                         }
                         className="flex-1 accent-primary h-1.5 bg-border-color rounded-lg cursor-pointer"
                       />
@@ -506,8 +607,10 @@ export default function SubmissionGradingModal({
                     <input
                       type="text"
                       placeholder="Criterion note e.g. Demonstrated solid algebraic reasoning..."
-                      value={item.comment || ''}
-                      onChange={(e) => handleCriterionCommentChange(idx, e.target.value)}
+                      value={item.comment || ""}
+                      onChange={(e) =>
+                        handleCriterionCommentChange(idx, e.target.value)
+                      }
                       className="w-full bg-elevated border border-border-color/80 rounded-xl px-3 py-1.5 text-xs text-secondary-text placeholder-muted-text focus:outline-none focus:border-primary"
                     />
                   </div>
@@ -548,7 +651,11 @@ export default function SubmissionGradingModal({
         <ModalFooter className="p-4 justify-between">
           <div className="flex items-center gap-2 text-xs text-muted-text font-mono">
             <span>
-              Score: <strong>{totalScore}/{maxTotalScore}</strong> ({percentage}%)
+              Score:{" "}
+              <strong>
+                {totalScore}/{maxTotalScore}
+              </strong>{" "}
+              ({percentage}%)
             </span>
             <span>•</span>
             <span>

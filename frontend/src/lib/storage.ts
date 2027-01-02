@@ -1,4 +1,4 @@
-import { logger } from './logger';
+import { logger } from "./logger";
 
 export interface CacheWrapper<T> {
   data: T;
@@ -23,7 +23,9 @@ export interface FetcherResult<T> {
 }
 
 export type FetcherFn<T> = () => Promise<FetcherResult<T> | T>;
-export type ValidatorFn<T> = (cached: CachedItemDetails<T>) => Promise<boolean> | boolean;
+export type ValidatorFn<T> = (
+  cached: CachedItemDetails<T>,
+) => Promise<boolean> | boolean;
 
 export interface GetCacheOptions<T> {
   fetcher: FetcherFn<T>;
@@ -52,7 +54,7 @@ const setItem = (
     const str = JSON.stringify(value);
     store.setItem(key, str);
   } catch (e) {
-    logger.error('STORAGE', 'Failed to set item in storage', e);
+    logger.error("STORAGE", "Failed to set item in storage", e);
   }
 };
 
@@ -65,7 +67,7 @@ const getItem = (
     if (!str) return null;
     return JSON.parse(str);
   } catch (e) {
-    logger.warn('STORAGE', `Failed to parse storage item for key: ${key}`, e);
+    logger.warn("STORAGE", `Failed to parse storage item for key: ${key}`, e);
     return null;
   }
 };
@@ -74,7 +76,7 @@ const removeItem = (key: string, store: Storage = localStorage) => {
   try {
     store.removeItem(key);
   } catch (e) {
-    logger.error('STORAGE', `Failed to remove item for key: ${key}`, e);
+    logger.error("STORAGE", `Failed to remove item for key: ${key}`, e);
   }
 };
 
@@ -86,16 +88,24 @@ export const secureStorage = {
     const keysToRemove: string[] = [];
     try {
       for (const key of iterStorageKeys(store)) {
-        if (key && (key.startsWith('didactiq_') || key.startsWith('teach_and_learn_') || key.startsWith('edu_rag_'))) {
+        if (
+          key &&
+          (key.startsWith("didactiq_") ||
+            key.startsWith("teach_and_learn_") ||
+            key.startsWith("edu_rag_"))
+        ) {
           const value = getItem(key, store);
           if (!value) continue;
-          if (typeof value.expiresAt === 'number' && Date.now() > value.expiresAt) {
+          if (
+            typeof value.expiresAt === "number" &&
+            Date.now() > value.expiresAt
+          ) {
             keysToRemove.push(key);
           }
         }
       }
     } catch (e) {
-      logger.warn('STORAGE', 'Startup TTL purge failed', e);
+      logger.warn("STORAGE", "Startup TTL purge failed", e);
     } finally {
       keysToRemove.forEach((key) => removeItem(key, store));
     }
@@ -108,12 +118,17 @@ export const secureStorage = {
     const keysToRemove: string[] = [];
     try {
       for (const key of iterStorageKeys(store)) {
-        if (key && (key.startsWith('didactiq_') || key.startsWith('teach_and_learn_') || key.startsWith('edu_rag_'))) {
+        if (
+          key &&
+          (key.startsWith("didactiq_") ||
+            key.startsWith("teach_and_learn_") ||
+            key.startsWith("edu_rag_"))
+        ) {
           keysToRemove.push(key);
         }
       }
     } catch (e) {
-      logger.error('STORAGE', 'Failed to clear cache', e);
+      logger.error("STORAGE", "Failed to clear cache", e);
     } finally {
       keysToRemove.forEach((key) => removeItem(key, store));
     }
@@ -152,7 +167,7 @@ export const secureStorage = {
     const cache = getItem(key, store);
     if (!cache) return null;
     try {
-      if (typeof cache.expiresAt === 'number') {
+      if (typeof cache.expiresAt === "number") {
         if (Date.now() < cache.expiresAt) {
           return cache.data as T;
         } else {
@@ -161,7 +176,7 @@ export const secureStorage = {
       }
       return cache.data as T;
     } catch (e) {
-      logger.warn('STORAGE', `Failed to read TTL cache for key: ${key}`, e);
+      logger.warn("STORAGE", `Failed to read TTL cache for key: ${key}`, e);
       return null;
     }
   },
@@ -178,14 +193,15 @@ export const secureStorage = {
     const cache = getItem(key, store);
     if (!cache) return null;
     const now = Date.now();
-    const isExpired = typeof cache.expiresAt === 'number' ? now >= cache.expiresAt : false;
+    const isExpired =
+      typeof cache.expiresAt === "number" ? now >= cache.expiresAt : false;
     return {
       data: cache.data as T,
       lastModified: cache.lastModified,
       isExpired,
       cachedAt: cache.cachedAt || now,
       ttlMs: cache.ttlMs || DEFAULT_TTL_MS,
-      expiresAt: cache.expiresAt || (now + DEFAULT_TTL_MS),
+      expiresAt: cache.expiresAt || now + DEFAULT_TTL_MS,
     };
   },
 
@@ -200,7 +216,8 @@ export const secureStorage = {
   ): void => {
     const cache = getItem(key, store);
     if (!cache) return;
-    const effectiveTtl = newTtlMs && newTtlMs > 0 ? newTtlMs : (cache.ttlMs || DEFAULT_TTL_MS);
+    const effectiveTtl =
+      newTtlMs && newTtlMs > 0 ? newTtlMs : cache.ttlMs || DEFAULT_TTL_MS;
     cache.ttlMs = effectiveTtl;
     cache.expiresAt = Date.now() + effectiveTtl;
     setItem(key, cache, store);
@@ -249,12 +266,19 @@ export const secureStorage = {
           try {
             const isValid = await options.validator(cached);
             if (isValid) {
-              logger.info('STORAGE', `getCache: item ${key} validated as fresh (304), bumping TTL`);
+              logger.info(
+                "STORAGE",
+                `getCache: item ${key} validated as fresh (304), bumping TTL`,
+              );
               secureStorage.touchCachedItemTTL(key, ttl, store);
               return cached.data;
             }
           } catch (valErr) {
-            logger.warn('STORAGE', `getCache: validation error for key ${key}, falling back to cache`, valErr);
+            logger.warn(
+              "STORAGE",
+              `getCache: validation error for key ${key}, falling back to cache`,
+              valErr,
+            );
             return cached.data;
           }
         }
@@ -267,9 +291,9 @@ export const secureStorage = {
 
         if (
           fetchResult !== null &&
-          typeof fetchResult === 'object' &&
-          'data' in fetchResult &&
-          'lastModified' in fetchResult
+          typeof fetchResult === "object" &&
+          "data" in fetchResult &&
+          "lastModified" in fetchResult
         ) {
           const res = fetchResult as FetcherResult<T>;
           payloadData = res.data;
@@ -289,10 +313,18 @@ export const secureStorage = {
         return payloadData;
       } catch (fetchErr) {
         if (cached?.data) {
-          logger.warn('STORAGE', `getCache: fetcher failed for key ${key}, returning stale cache`, fetchErr);
+          logger.warn(
+            "STORAGE",
+            `getCache: fetcher failed for key ${key}, returning stale cache`,
+            fetchErr,
+          );
           return cached.data;
         }
-        logger.error('STORAGE', `getCache: fetcher failed for key ${key} with no cached fallback`, fetchErr);
+        logger.error(
+          "STORAGE",
+          `getCache: fetcher failed for key ${key} with no cached fallback`,
+          fetchErr,
+        );
         throw fetchErr;
       }
     };

@@ -1,36 +1,36 @@
-import React, { useState, useEffect, useRef } from 'react';
 import {
-  FileText,
-  FileCheck,
-  CheckCircle2,
-  Sparkles,
-  Sliders,
-  BrainCircuit,
-  Play,
-  Pause,
-  RotateCcw,
-  MousePointer2,
-  Check,
   AlertTriangle,
+  BrainCircuit,
+  Check,
+  CheckCircle2,
+  FileCheck,
+  FileText,
   GraduationCap,
-} from 'lucide-react';
-import { Badge } from '@/components/ui';
+  MousePointer2,
+  Pause,
+  Play,
+  RotateCcw,
+  Sliders,
+  Sparkles,
+} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Badge } from "@/components/ui";
 
 export interface InteractiveGradingSimulatorProps {
   className?: string;
 }
 
 const STEPS = [
-  { id: 0, title: 'Ingestion', label: '1. OCR Ingestion' },
-  { id: 1, title: 'Scanning', label: '2. Text Extraction' },
-  { id: 2, title: 'Rubric Eval', label: '3. AI Rubric Diff' },
-  { id: 3, title: 'Diagnosis', label: '4. Gap Diagnosis' },
-  { id: 4, title: 'Approval', label: '5. Teacher Approval' },
-  { id: 5, title: 'Synced', label: '6. Gradebook Sync' },
+  { id: 0, title: "Ingestion", label: "1. OCR Ingestion" },
+  { id: 1, title: "Scanning", label: "2. Text Extraction" },
+  { id: 2, title: "Rubric Eval", label: "3. AI Rubric Diff" },
+  { id: 3, title: "Diagnosis", label: "4. Gap Diagnosis" },
+  { id: 4, title: "Approval", label: "5. Teacher Approval" },
+  { id: 5, title: "Synced", label: "6. Gradebook Sync" },
 ];
 
 export default function InteractiveGradingSimulator({
-  className = '',
+  className = "",
 }: InteractiveGradingSimulatorProps) {
   const [activeStep, setActiveStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -49,7 +49,7 @@ export default function InteractiveGradingSimulator({
           setIsInView(true);
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.25 },
     );
 
     observer.observe(el);
@@ -83,8 +83,8 @@ export default function InteractiveGradingSimulator({
         className="preserve-3d rounded-2xl border border-border-color/90 bg-surface/90 shadow-2xl backdrop-blur-xl overflow-hidden transition-transform duration-500 ease-out sm:hover:rotate-0"
         style={{
           transform: isHovered
-            ? 'rotateX(0deg) rotateY(0deg)'
-            : 'rotateX(2deg) rotateY(-2deg)',
+            ? "rotateX(0deg) rotateY(0deg)"
+            : "rotateX(2deg) rotateY(-2deg)",
         }}
       >
         {/* Window Topbar */}
@@ -116,10 +116,10 @@ export default function InteractiveGradingSimulator({
                     }}
                     className={`px-2 py-0.5 text-[10px] font-mono rounded-md transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-primary text-white font-semibold shadow-xs'
+                        ? "bg-primary text-white font-semibold shadow-xs"
                         : isPassed
-                        ? 'text-primary hover:bg-surface/80'
-                        : 'text-muted-text hover:text-primary-text'
+                          ? "text-primary hover:bg-surface/80"
+                          : "text-muted-text hover:text-primary-text"
                     }`}
                   >
                     {step.label}
@@ -133,10 +133,14 @@ export default function InteractiveGradingSimulator({
                 id="grading-simulator-play-toggle-btn"
                 onClick={() => setIsPlaying(!isPlaying)}
                 className="p-1.5 rounded-md hover:bg-elevated text-muted-text hover:text-primary-text transition-colors cursor-pointer"
-                title={isPlaying ? 'Pause Animation' : 'Play Animation'}
-                aria-label={isPlaying ? 'Pause Animation' : 'Play Animation'}
+                title={isPlaying ? "Pause Animation" : "Play Animation"}
+                aria-label={isPlaying ? "Pause Animation" : "Play Animation"}
               >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {isPlaying ? (
+                  <Pause className="w-3.5 h-3.5" />
+                ) : (
+                  <Play className="w-3.5 h-3.5" />
+                )}
               </button>
               <button
                 id="grading-simulator-reset-btn"
@@ -162,27 +166,37 @@ export default function InteractiveGradingSimulator({
               <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
             </span>
             <span className="font-medium text-primary-text">
-              {activeStep === 0 && 'Step 1: Document Upload & Ingestion'}
-              {activeStep === 1 && 'Step 2: Serverless OCR Scanning & Evidence Extraction'}
-              {activeStep === 2 && 'Step 3: Multi-Criterion Rubric Scoring in Progress'}
-              {activeStep === 3 && 'Step 4: Pedagogical Misconception Diagnosis'}
-              {activeStep === 4 && 'Step 5: Teacher-in-the-Loop Verification'}
-              {activeStep === 5 && 'Step 6: Realtime Gradebook Matrix Synchronized'}
+              {activeStep === 0 && "Step 1: Document Upload & Ingestion"}
+              {activeStep === 1 &&
+                "Step 2: Serverless OCR Scanning & Evidence Extraction"}
+              {activeStep === 2 &&
+                "Step 3: Multi-Criterion Rubric Scoring in Progress"}
+              {activeStep === 3 &&
+                "Step 4: Pedagogical Misconception Diagnosis"}
+              {activeStep === 4 && "Step 5: Teacher-in-the-Loop Verification"}
+              {activeStep === 5 &&
+                "Step 6: Realtime Gradebook Matrix Synchronized"}
             </span>
           </div>
 
           <Badge
-            variant={activeStep >= 4 ? 'success' : activeStep >= 2 ? 'primary' : 'neutral'}
+            variant={
+              activeStep >= 4
+                ? "success"
+                : activeStep >= 2
+                  ? "primary"
+                  : "neutral"
+            }
             size="sm"
             dot
           >
             {activeStep >= 5
-              ? 'Synced (95%)'
+              ? "Synced (95%)"
               : activeStep >= 4
-              ? 'Approved'
-              : activeStep >= 2
-              ? 'Evaluating'
-              : 'Ingesting'}
+                ? "Approved"
+                : activeStep >= 2
+                  ? "Evaluating"
+                  : "Ingesting"}
           </Badge>
         </div>
 
@@ -192,9 +206,7 @@ export default function InteractiveGradingSimulator({
           <div className="rounded-xl border border-border-color/70 bg-elevated/40 p-4 flex flex-col justify-between relative overflow-hidden">
             {/* Laser Scan Line (Active during Step 1) */}
             {activeStep === 1 && (
-              <div
-                className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_rgba(59,130,246,0.9)] animate-laser-scan z-20 pointer-events-none"
-              />
+              <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_rgba(59,130,246,0.9)] animate-laser-scan z-20 pointer-events-none" />
             )}
 
             <div>
@@ -205,21 +217,29 @@ export default function InteractiveGradingSimulator({
                     MC
                   </div>
                   <div>
-                    <h5 className="text-xs font-bold text-primary-text">Maya Chen</h5>
-                    <span className="text-[10px] text-muted-text font-mono">Roll #PH-2041 · Grade 11</span>
+                    <h5 className="text-xs font-bold text-primary-text">
+                      Maya Chen
+                    </h5>
+                    <span className="text-[10px] text-muted-text font-mono">
+                      Roll #PH-2041 · Grade 11
+                    </span>
                   </div>
                 </div>
 
                 <span
                   className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition-all ${
                     activeStep >= 4
-                      ? 'bg-success/15 text-success border-success/30 font-semibold'
+                      ? "bg-success/15 text-success border-success/30 font-semibold"
                       : activeStep >= 1
-                      ? 'bg-primary/15 text-primary border-primary/30 font-semibold animate-pulse'
-                      : 'bg-surface text-muted-text border-border-color'
+                        ? "bg-primary/15 text-primary border-primary/30 font-semibold animate-pulse"
+                        : "bg-surface text-muted-text border-border-color"
                   }`}
                 >
-                  {activeStep >= 4 ? 'Graded' : activeStep >= 1 ? 'OCR Parsing' : 'Submitted'}
+                  {activeStep >= 4
+                    ? "Graded"
+                    : activeStep >= 1
+                      ? "OCR Parsing"
+                      : "Submitted"}
                 </span>
               </div>
 
@@ -232,33 +252,36 @@ export default function InteractiveGradingSimulator({
               {/* Document Text Extract Box */}
               <div className="bg-surface/80 border border-border-color/50 rounded-lg p-3 text-xs leading-relaxed text-secondary-text font-mono space-y-2 relative">
                 <p>
-                  <span className="text-primary font-bold">1. Hypothesis:</span> The total initial
-                  momentum &Sigma;p_i of two isolated gliders will equal the final momentum
-                  &Sigma;p_f within a 5% experimental tolerance margin.
+                  <span className="text-primary font-bold">1. Hypothesis:</span>{" "}
+                  The total initial momentum &Sigma;p_i of two isolated gliders
+                  will equal the final momentum &Sigma;p_f within a 5%
+                  experimental tolerance margin.
                 </p>
 
                 <p
                   className={`transition-colors duration-500 rounded px-1 -mx-1 ${
                     activeStep >= 1
-                      ? 'bg-primary/10 text-primary-text font-medium'
-                      : 'text-muted-text'
+                      ? "bg-primary/10 text-primary-text font-medium"
+                      : "text-muted-text"
                   }`}
                 >
-                  <span className="font-bold">2. Observations:</span> Photogate timers recorded glider
-                  A (m₁ = 250g) entering the collision zone at 1.42 m/s.
-                  After inelastic coupling with stationary glider B (m₂ = 250g), the
-                  combined velocity was measured at 0.68 m/s.
+                  <span className="font-bold">2. Observations:</span> Photogate
+                  timers recorded glider A (m₁ = 250g) entering the collision
+                  zone at 1.42 m/s. After inelastic coupling with stationary
+                  glider B (m₂ = 250g), the combined velocity was measured at
+                  0.68 m/s.
                 </p>
 
                 <p
                   className={`text-[11px] transition-colors duration-500 rounded px-1 -mx-1 ${
                     activeStep >= 3
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-medium'
-                      : 'text-muted-text/80'
+                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 font-medium"
+                      : "text-muted-text/80"
                   }`}
                 >
-                  <span className="font-bold">3. Error Analysis:</span> Kinetic dissipation of 14.2%
-                  was observed due to deformation, though track friction was assumed negligible.
+                  <span className="font-bold">3. Error Analysis:</span> Kinetic
+                  dissipation of 14.2% was observed due to deformation, though
+                  track friction was assumed negligible.
                 </p>
               </div>
             </div>
@@ -287,7 +310,9 @@ export default function InteractiveGradingSimulator({
 
                 <span className="font-mono font-bold text-xs bg-surface/90 border border-primary/20 px-2.5 py-0.5 rounded-full text-primary-text shadow-xs">
                   {activeStep >= 2 ? (
-                    <span className="text-success font-bold">38 / 40 (95%)</span>
+                    <span className="text-success font-bold">
+                      38 / 40 (95%)
+                    </span>
                   ) : (
                     <span className="text-muted-text">-- / 40</span>
                   )}
@@ -303,20 +328,20 @@ export default function InteractiveGradingSimulator({
                       1. Hypothesis &amp; Theory
                     </span>
                     <span className="font-mono font-bold text-primary">
-                      {activeStep >= 2 ? '10 / 10' : '—'}
+                      {activeStep >= 2 ? "10 / 10" : "—"}
                     </span>
                   </div>
                   {/* Progress Bar */}
                   <div className="w-full bg-elevated h-1.5 rounded-full overflow-hidden">
                     <div
                       className="bg-primary h-full transition-all duration-700 ease-out"
-                      style={{ width: activeStep >= 2 ? '100%' : '0%' }}
+                      style={{ width: activeStep >= 2 ? "100%" : "0%" }}
                     />
                   </div>
                   <span className="text-[10px] text-muted-text block">
                     {activeStep >= 2
-                      ? 'Theoretical conservation equations correctly established.'
-                      : 'Awaiting evaluation...'}
+                      ? "Theoretical conservation equations correctly established."
+                      : "Awaiting evaluation..."}
                   </span>
                 </div>
 
@@ -327,20 +352,20 @@ export default function InteractiveGradingSimulator({
                       2. Error Propagation &amp; Calibration
                     </span>
                     <span className="font-mono font-bold text-amber-500">
-                      {activeStep >= 2 ? '8 / 10' : '—'}
+                      {activeStep >= 2 ? "8 / 10" : "—"}
                     </span>
                   </div>
                   {/* Progress Bar */}
                   <div className="w-full bg-elevated h-1.5 rounded-full overflow-hidden">
                     <div
                       className="bg-amber-500 h-full transition-all duration-700 ease-out"
-                      style={{ width: activeStep >= 2 ? '80%' : '0%' }}
+                      style={{ width: activeStep >= 2 ? "80%" : "0%" }}
                     />
                   </div>
                   <span className="text-[10px] text-muted-text block">
                     {activeStep >= 2
-                      ? 'Minor: Air track leveling calibration friction unaddressed (-2 pts).'
-                      : 'Awaiting evaluation...'}
+                      ? "Minor: Air track leveling calibration friction unaddressed (-2 pts)."
+                      : "Awaiting evaluation..."}
                   </span>
                 </div>
 
@@ -351,20 +376,20 @@ export default function InteractiveGradingSimulator({
                       3. Data Integrity &amp; Graphs
                     </span>
                     <span className="font-mono font-bold text-primary">
-                      {activeStep >= 2 ? '20 / 20' : '—'}
+                      {activeStep >= 2 ? "20 / 20" : "—"}
                     </span>
                   </div>
                   {/* Progress Bar */}
                   <div className="w-full bg-elevated h-1.5 rounded-full overflow-hidden">
                     <div
                       className="bg-primary h-full transition-all duration-700 ease-out"
-                      style={{ width: activeStep >= 2 ? '100%' : '0%' }}
+                      style={{ width: activeStep >= 2 ? "100%" : "0%" }}
                     />
                   </div>
                   <span className="text-[10px] text-muted-text block">
                     {activeStep >= 2
-                      ? 'Kinetic energy curves and sensor tables verified.'
-                      : 'Awaiting evaluation...'}
+                      ? "Kinetic energy curves and sensor tables verified."
+                      : "Awaiting evaluation..."}
                   </span>
                 </div>
               </div>
@@ -373,15 +398,17 @@ export default function InteractiveGradingSimulator({
               <div
                 className={`mt-2.5 p-2.5 rounded-lg border text-xs transition-all duration-500 flex items-start gap-2 ${
                   activeStep >= 3
-                    ? 'opacity-100 translate-y-0 bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
-                    : 'opacity-0 translate-y-2 pointer-events-none h-0 p-0 border-transparent overflow-hidden'
+                    ? "opacity-100 translate-y-0 bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300"
+                    : "opacity-0 translate-y-2 pointer-events-none h-0 p-0 border-transparent overflow-hidden"
                 }`}
               >
                 <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="text-[11px]">
-                  <span className="font-bold block">Pedagogical Gap Alert:</span>
-                  Student shows sign confusion regarding direction vectors in inelastic collision.
-                  Recommend assign Problem Set 4.
+                  <span className="font-bold block">
+                    Pedagogical Gap Alert:
+                  </span>
+                  Student shows sign confusion regarding direction vectors in
+                  inelastic collision. Recommend assign Problem Set 4.
                 </div>
               </div>
             </div>
@@ -393,8 +420,8 @@ export default function InteractiveGradingSimulator({
                 onClick={() => setActiveStep(5)}
                 className={`w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm ${
                   activeStep >= 4
-                    ? 'bg-success text-white shadow-success/20 ring-2 ring-success/30'
-                    : 'bg-primary text-white hover:bg-primary/90'
+                    ? "bg-success text-white shadow-success/20 ring-2 ring-success/30"
+                    : "bg-primary text-white hover:bg-primary/90"
                 }`}
               >
                 {activeStep >= 4 ? (
@@ -426,7 +453,9 @@ export default function InteractiveGradingSimulator({
               {activeStep === 5 && (
                 <div className="mt-2 text-center text-[11px] text-success font-medium flex items-center justify-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Gradebook Matrix &amp; Student Portfolio updated in realtime</span>
+                  <span>
+                    Gradebook Matrix &amp; Student Portfolio updated in realtime
+                  </span>
                 </div>
               )}
             </div>

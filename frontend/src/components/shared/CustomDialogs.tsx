@@ -1,6 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { AlertCircle, HelpCircle, Check, Loader2 } from 'lucide-react';
-import { Button, Input, Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui';
+import { AlertCircle, Check, HelpCircle, Loader2 } from "lucide-react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Input,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from "@/components/ui";
 
 interface LoadingOverlayProps {
   isOpen: boolean;
@@ -12,7 +20,7 @@ interface LoadingOverlayProps {
 
 export function LoadingOverlay({
   isOpen,
-  message = 'Processing...',
+  message = "Processing...",
   subMessage,
   showProgressBar = false,
   progress,
@@ -44,13 +52,17 @@ export function LoadingOverlay({
         <div className="space-y-1">
           <p className="text-sm font-semibold text-primary-text">{message}</p>
           {subMessage && (
-            <p className="text-xs text-muted-text leading-relaxed">{subMessage}</p>
+            <p className="text-xs text-muted-text leading-relaxed">
+              {subMessage}
+            </p>
           )}
         </div>
         {showProgressBar && (
           <div className="w-full space-y-1.5 pt-1">
             <div className="flex items-center justify-between text-[10px] font-mono text-muted-text px-0.5">
-              <span className="animate-pulse text-primary font-semibold">Transferring...</span>
+              <span className="animate-pulse text-primary font-semibold">
+                Transferring...
+              </span>
               <span>{displayProgress}%</span>
             </div>
             <div className="w-full h-2 bg-elevated rounded-full overflow-hidden border border-border-color/60">
@@ -60,7 +72,8 @@ export function LoadingOverlay({
               />
             </div>
             <p className="text-[10px] font-mono text-muted-text pt-0.5">
-              Please wait and do not close this window until the operation completes.
+              Please wait and do not close this window until the operation
+              completes.
             </p>
           </div>
         )}
@@ -82,10 +95,10 @@ interface ConfirmModalProps {
 
 export function ConfirmModal({
   isOpen,
-  title = 'Confirm Action',
+  title = "Confirm Action",
   message,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText = "Confirm",
+  cancelText = "Cancel",
   isDestructive = false,
   onConfirm,
   onCancel,
@@ -98,16 +111,24 @@ export function ConfirmModal({
         <div className="flex items-start gap-3 mb-4">
           <div
             className={`p-2 rounded-xl shrink-0 ${
-              isDestructive ? 'bg-error/10 text-error' : 'bg-primary/10 text-primary'
+              isDestructive
+                ? "bg-error/10 text-error"
+                : "bg-primary/10 text-primary"
             }`}
           >
-            {isDestructive ? <AlertCircle className="w-5 h-5" /> : <HelpCircle className="w-5 h-5" />}
+            {isDestructive ? (
+              <AlertCircle className="w-5 h-5" />
+            ) : (
+              <HelpCircle className="w-5 h-5" />
+            )}
           </div>
           <div>
             <h3 className="text-sm font-semibold text-primary-text font-display leading-tight">
               {title}
             </h3>
-            <p className="text-xs text-secondary-text mt-1.5 leading-relaxed">{message}</p>
+            <p className="text-xs text-secondary-text mt-1.5 leading-relaxed">
+              {message}
+            </p>
           </div>
         </div>
 
@@ -116,7 +137,7 @@ export function ConfirmModal({
             {cancelText}
           </Button>
           <Button
-            variant={isDestructive ? 'danger' : 'primary'}
+            variant={isDestructive ? "danger" : "primary"}
             size="xs"
             onClick={onConfirm}
             leftIcon={<Check className="w-3.5 h-3.5" />}
@@ -145,10 +166,10 @@ export function PromptModal({
   isOpen,
   title,
   message,
-  defaultValue = '',
-  placeholder = 'Enter value...',
-  submitText = 'Submit',
-  cancelText = 'Cancel',
+  defaultValue = "",
+  placeholder = "Enter value...",
+  submitText = "Submit",
+  cancelText = "Cancel",
   onSubmit,
   onCancel,
 }: PromptModalProps) {
@@ -189,7 +210,12 @@ export function PromptModal({
           <Button type="button" variant="ghost" size="xs" onClick={onCancel}>
             {cancelText}
           </Button>
-          <Button type="submit" variant="primary" size="xs" disabled={!value.trim()}>
+          <Button
+            type="submit"
+            variant="primary"
+            size="xs"
+            disabled={!value.trim()}
+          >
             {submitText}
           </Button>
         </ModalFooter>

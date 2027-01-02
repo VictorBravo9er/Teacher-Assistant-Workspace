@@ -1,64 +1,82 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Constants } from "@/types/db";
+import React, { useCallback, useEffect, useState } from "react";
 import {
-  ClassModel,
-  Material,
-  Instruction,
+  ConfirmModal,
+  LoadingOverlay,
+  PromptModal,
+} from "@/components/shared/CustomDialogs";
+import { MultiSelect } from "@/components/shared/MultiSelect";
+import { announcementService } from "@/services/announcementService";
+import { materialService } from "@/services/materialService";
+import { notificationService } from "@/services/notificationService";
+import { Constants } from "@/types/db";
+import type {
   Announcement,
-  ContentCategory,
-  RubricCriterion,
-  InstructionType,
-  TeachingStyle,
   AssessmentPreference,
-  ExperienceLevel,
+  ClassModel,
+  ContentCategory,
   ContentItem,
+  ExperienceLevel,
+  Instruction,
+  InstructionType,
+  Material,
+  RubricCriterion,
+  TeachingStyle,
 } from "@/types/main";
 import { formatEnumLabel } from "@/utils/enumFormatters";
 import { getEnumTooltip } from "@/utils/enumTooltips";
-import { materialService } from "@/services/materialService";
-import { announcementService } from "@/services/announcementService";
-import { notificationService } from "@/services/notificationService";
-import { ConfirmModal, PromptModal, LoadingOverlay } from "@/components/shared/CustomDialogs";
-import { MultiSelect } from '@/components/shared/MultiSelect';
 
 // Lazy-loaded sub-features and modals for optimized classroom payload
-const CalendarView = React.lazy(() => import("@/features/calendar/CalendarView"));
-const MaterialPreviewModal = React.lazy(() => import('@/features/classroom/MaterialPreviewModal'));
-const RubricBuilderModal = React.lazy(() => import('@/features/classroom/RubricBuilderModal'));
+const CalendarView = React.lazy(
+  () => import("@/features/calendar/CalendarView"),
+);
+const MaterialPreviewModal = React.lazy(
+  () => import("@/features/classroom/MaterialPreviewModal"),
+);
+const RubricBuilderModal = React.lazy(
+  () => import("@/features/classroom/RubricBuilderModal"),
+);
+
 import {
-  Building2,
-  BookMarked,
-  History,
-  Trash2,
-  Plus,
-  Tag,
-  Paperclip,
-  ChevronRight,
-  Calendar,
-  Sparkles,
-  FileText,
   Award,
-  Globe,
-  Settings,
-  X,
-  PlusCircle,
-  FileCheck2,
-  Info,
-  ExternalLink,
-  Download,
-  Eye,
-  Sliders,
-  Lock,
   Bell,
-  Pin,
-  Send,
-  Edit3,
-  Save,
-  Link2,
+  BookMarked,
   BookOpen,
+  Building2,
+  Calendar,
+  ChevronRight,
+  Download,
+  Edit3,
+  ExternalLink,
+  Eye,
+  FileCheck2,
+  FileText,
+  Globe,
+  History,
+  Info,
+  Link2,
+  Lock,
+  Paperclip,
+  Pin,
+  Plus,
+  PlusCircle,
+  Save,
+  Send,
+  Settings,
+  Sliders,
+  Sparkles,
+  Tag,
+  Trash2,
   UploadCloud,
+  X,
 } from "lucide-react";
-import { Button, Badge, Modal, FormField, Input, Textarea } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  FormField,
+  Input,
+  Modal,
+  Textarea,
+} from "@/components/ui";
 
 interface ClassDetailsProps {
   classItem: ClassModel;
@@ -71,14 +89,18 @@ interface ClassDetailsProps {
     notifyStudents?: boolean,
   ) => void;
   onDeleteMaterial: (wsId: string, matId: string) => void;
-  onAddInstruction: (
-    wsId: string,
-    prompt: Omit<Instruction, "id">,
-  ) => void;
+  onAddInstruction: (wsId: string, prompt: Omit<Instruction, "id">) => void;
   onDeleteInstruction: (wsId: string, promptId: string) => void;
   onTriggerToast: (text: string) => void;
-  activeSubTab?: "profile" | "materials" | "prompts" | "announcements" | "calendar";
-  onSubTabChange?: (tab: "profile" | "materials" | "prompts" | "announcements" | "calendar") => void;
+  activeSubTab?:
+    | "profile"
+    | "materials"
+    | "prompts"
+    | "announcements"
+    | "calendar";
+  onSubTabChange?: (
+    tab: "profile" | "materials" | "prompts" | "announcements" | "calendar",
+  ) => void;
   onStartEdit?: () => void;
   onSaveEdit?: () => void;
   onCancelEdit?: () => void;
@@ -103,16 +125,22 @@ export default function ClassDetails({
     "profile" | "materials" | "prompts" | "announcements" | "calendar"
   >("profile");
 
-  const activeSubTab = externalSubTab !== undefined ? externalSubTab : internalSubTab;
-  const setActiveSubTab = (tab: "profile" | "materials" | "prompts" | "announcements" | "calendar") => {
+  const activeSubTab =
+    externalSubTab !== undefined ? externalSubTab : internalSubTab;
+  const setActiveSubTab = (
+    tab: "profile" | "materials" | "prompts" | "announcements" | "calendar",
+  ) => {
     if (onSubTabChange) onSubTabChange(tab);
     setInternalSubTab(tab);
   };
 
   // Local form states for files/materials
-  const [materialMode, setMaterialMode] = useState<"file" | "url" | "text">("file");
+  const [materialMode, setMaterialMode] = useState<"file" | "url" | "text">(
+    "file",
+  );
   const [newFileName, setNewFileName] = useState("");
-  const [newCategory, setNewCategory] = useState<ContentCategory>("Study Material");
+  const [newCategory, setNewCategory] =
+    useState<ContentCategory>("Study Material");
   const [newFileTags, setNewFileTags] = useState("");
   const [newFileObj, setNewFileObj] = useState<File | null>(null);
   const [newUrlString, setNewUrlString] = useState("");
@@ -137,7 +165,8 @@ export default function ClassDetails({
 
   // Material Preview & Rubric Builder states
   const [previewMaterial, setPreviewMaterial] = useState<Material | null>(null);
-  const [rubricModalMaterial, setRubricModalMaterial] = useState<Material | null>(null);
+  const [rubricModalMaterial, setRubricModalMaterial] =
+    useState<Material | null>(null);
 
   // Announcements state
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -182,7 +211,7 @@ export default function ClassDetails({
     const optimisticAnn: Announcement = {
       id: tempId,
       classId: classItem.id,
-      authorId: '',
+      authorId: "",
       title,
       content,
       isPinned,
@@ -206,13 +235,15 @@ export default function ClassDetails({
       })
       .then((created) => {
         setAnnouncements((prev) =>
-          prev.map((a) => (a.id === tempId ? { ...created, isPending: false } : a))
+          prev.map((a) =>
+            a.id === tempId ? { ...created, isPending: false } : a,
+          ),
         );
         if (shouldNotifyStudents) {
           void notificationService.notifyAnnouncement(
             created.id,
             classItem.id,
-            shouldNotifyParents
+            shouldNotifyParents,
           );
           onTriggerToast("Announcement posted. Notification emails queued.");
         } else {
@@ -245,11 +276,15 @@ export default function ClassDetails({
       });
   };
 
-  const handleSaveRubric = (materialId: string, criteria: RubricCriterion[], maxScore: number) => {
+  const handleSaveRubric = (
+    materialId: string,
+    criteria: RubricCriterion[],
+    maxScore: number,
+  ) => {
     const updated = classItem.materials.map((m) =>
       m.id === materialId
         ? { ...m, rubricCriteria: criteria, maxScore, toBeScored: true }
-        : m
+        : m,
     );
     onUpdateClass(classItem.id, { materials: updated });
   };
@@ -258,16 +293,18 @@ export default function ClassDetails({
     e.preventDefault();
     if (!newFileName.trim()) return;
 
-    if (materialMode === 'file' && !newFileObj) {
+    if (materialMode === "file" && !newFileObj) {
       if (onTriggerToast) onTriggerToast("Please select a file to attach.");
       return;
     }
-    if (materialMode === 'url' && !newUrlString.trim()) {
-      if (onTriggerToast) onTriggerToast("Please provide a valid web link URL.");
+    if (materialMode === "url" && !newUrlString.trim()) {
+      if (onTriggerToast)
+        onTriggerToast("Please provide a valid web link URL.");
       return;
     }
-    if (materialMode === 'text' && !newTextContent.trim()) {
-      if (onTriggerToast) onTriggerToast("Please enter the note or text content.");
+    if (materialMode === "text" && !newTextContent.trim()) {
+      if (onTriggerToast)
+        onTriggerToast("Please enter the note or text content.");
       return;
     }
 
@@ -276,33 +313,38 @@ export default function ClassDetails({
       .map((t) => t.trim())
       .filter((t) => t.length > 0);
 
-    const isScored = newToBeScored || ['Assignment', 'Test', 'Exam', 'Practical'].includes(newCategory);
+    const isScored =
+      newToBeScored ||
+      ["Assignment", "Test", "Exam", "Practical"].includes(newCategory);
 
     let contentItem: ContentItem;
-    if (materialMode === 'file' && newFileObj) {
+    if (materialMode === "file" && newFileObj) {
       contentItem = {
         id: crypto.randomUUID(),
         name: newFileName.trim() || newFileObj.name,
-        type: 'File',
-        path: '',
+        type: "File",
+        path: "",
         size_bytes: newFileObj.size,
-        mime_type: newFileObj.type || 'application/octet-stream',
-        description: newDescription.trim() || `Uploaded document for ${newFileName.trim()}`,
+        mime_type: newFileObj.type || "application/octet-stream",
+        description:
+          newDescription.trim() ||
+          `Uploaded document for ${newFileName.trim()}`,
       };
-    } else if (materialMode === 'url') {
+    } else if (materialMode === "url") {
       contentItem = {
         id: crypto.randomUUID(),
         name: newFileName.trim(),
-        type: 'URL',
+        type: "URL",
         path: newUrlString.trim(),
-        description: newDescription.trim() || `Web resource: ${newUrlString.trim()}`,
+        description:
+          newDescription.trim() || `Web resource: ${newUrlString.trim()}`,
       };
     } else {
       contentItem = {
         id: crypto.randomUUID(),
         name: newFileName.trim(),
-        type: 'Text',
-        path: '',
+        type: "Text",
+        path: "",
         value: newTextContent.trim(),
         description: newDescription.trim() || newTextContent.trim(),
       };
@@ -315,17 +357,20 @@ export default function ClassDetails({
         category: newCategory,
         content: [contentItem],
         size:
-          materialMode === 'file' && newFileObj
+          materialMode === "file" && newFileObj
             ? `${(newFileObj.size / (1024 * 1024)).toFixed(1)} MB`
-            : materialMode === 'text'
-            ? `${newTextContent.trim().length} chars`
-            : 'Web Link',
+            : materialMode === "text"
+              ? `${newTextContent.trim().length} chars`
+              : "Web Link",
         tags: tagsArr.length > 0 ? tagsArr : ["General"],
-        dueAt: isScored || newDueDate ? (newDueDate || new Date(Date.now() + 7 * 86400000).toISOString()) : undefined,
+        dueAt:
+          isScored || newDueDate
+            ? newDueDate || new Date(Date.now() + 7 * 86400000).toISOString()
+            : undefined,
         maxScore: isScored ? newMaxScore : undefined,
         toBeScored: isScored,
       },
-      materialMode === 'file' ? newFileObj || undefined : undefined,
+      materialMode === "file" ? newFileObj || undefined : undefined,
       notifyOnCreateMaterial,
     );
 
@@ -350,9 +395,9 @@ export default function ClassDetails({
         mat.id,
         classItem.id,
         firstItem?.path,
-        firstItem?.id
+        firstItem?.id,
       );
-      window.open(url, '_blank');
+      window.open(url, "_blank");
     } catch (err: any) {
       onTriggerToast(`Could not open file: ${err.message}`);
     } finally {
@@ -515,11 +560,15 @@ export default function ClassDetails({
               </span>
               <input
                 type="text"
-                value={classItem.instituteName || ''}
+                value={classItem.instituteName || ""}
                 disabled={!isEditMode}
                 readOnly={!isEditMode}
-                onChange={(e) => onUpdateClass(classItem.id, { instituteName: e.target.value })}
-                placeholder={isEditMode ? "e.g. Lincoln High School" : "Independent"}
+                onChange={(e) =>
+                  onUpdateClass(classItem.id, { instituteName: e.target.value })
+                }
+                placeholder={
+                  isEditMode ? "e.g. Lincoln High School" : "Independent"
+                }
                 title={classItem.instituteName || "Independent"}
                 className={`w-full rounded-md px-1.5 py-1 text-xs font-semibold border focus:outline-none transition-colors mt-0.5 truncate ${
                   !isEditMode
@@ -528,7 +577,10 @@ export default function ClassDetails({
                 }`}
               />
               {classItem.instituteAddress && !isEditMode && (
-                <span className="text-[10px] text-secondary-text block px-1.5 truncate" title={classItem.instituteAddress}>
+                <span
+                  className="text-[10px] text-secondary-text block px-1.5 truncate"
+                  title={classItem.instituteAddress}
+                >
                   {classItem.instituteAddress}
                 </span>
               )}
@@ -542,7 +594,9 @@ export default function ClassDetails({
                 value={classItem.subject}
                 disabled={!isEditMode}
                 readOnly={!isEditMode}
-                onChange={(e) => onUpdateClass(classItem.id, { subject: e.target.value })}
+                onChange={(e) =>
+                  onUpdateClass(classItem.id, { subject: e.target.value })
+                }
                 title={classItem.subject}
                 className={`w-full rounded-md px-1.5 py-1 text-xs font-semibold border focus:outline-none transition-colors mt-0.5 truncate ${
                   !isEditMode
@@ -562,7 +616,9 @@ export default function ClassDetails({
                   value={classItem.semester}
                   disabled={!isEditMode}
                   readOnly={!isEditMode}
-                  onChange={(e) => onUpdateClass(classItem.id, { semester: e.target.value })}
+                  onChange={(e) =>
+                    onUpdateClass(classItem.id, { semester: e.target.value })
+                  }
                   title={classItem.semester}
                   className={`w-full rounded-md px-1.5 py-1 text-xs font-semibold border focus:outline-none transition-colors truncate ${
                     !isEditMode
@@ -576,7 +632,11 @@ export default function ClassDetails({
                   value={classItem.academicYear}
                   disabled={!isEditMode}
                   readOnly={!isEditMode}
-                  onChange={(e) => onUpdateClass(classItem.id, { academicYear: e.target.value })}
+                  onChange={(e) =>
+                    onUpdateClass(classItem.id, {
+                      academicYear: e.target.value,
+                    })
+                  }
                   title={classItem.academicYear}
                   className={`w-full rounded-md px-1.5 py-1 text-xs font-semibold border focus:outline-none transition-colors truncate ${
                     !isEditMode
@@ -588,481 +648,519 @@ export default function ClassDetails({
             </div>
           </div>
 
-            {/* Teaching style details */}
-            <div className="bg-surface border border-border-color rounded-xl p-3.5 space-y-3.5 shadow-sm">
-              <div className="flex items-center gap-2 pb-2.5 border-b border-border-color">
-                <Globe className="w-4 h-4 text-primary" />
-                <h4 className="text-xs font-bold text-primary-text">
-                  Teaching Methodology & Philosophy
-                </h4>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
-                    Instructor style
-                  </label>
-                  {isEditMode ? (
-                    <MultiSelect
-                      id="class-profile-teaching-style-input"
-                      options={[...Constants.public.Enums.teaching_style]}
-                      selectedValues={classItem.teachingStyle}
-                      onChange={(values) =>
-                        onUpdateClass(classItem.id, {
-                          teachingStyle: values as TeachingStyle[],
-                        })
-                      }
-                      placeholder="Select teaching styles"
-                    />
-                  ) : (
-                    <div className="min-h-[38px] w-full border border-transparent rounded-md px-1.5 py-1 flex flex-wrap gap-1 items-center">
-                      {classItem.teachingStyle.length > 0 ? (
-                        classItem.teachingStyle.map((ts) => (
-                          <span
-                            key={ts}
-                            title={getEnumTooltip(ts)}
-                            className="cursor-help px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-semibold rounded-full border border-primary/20"
-                          >
-                            {ts}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-xs text-secondary-text">Not specified</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
-                    Experience scale
-                  </label>
-                  <select
-                    value={classItem.experienceLevel}
-                    disabled={!isEditMode}
-                    onChange={(e) =>
-                      onUpdateClass(classItem.id, {
-                        experienceLevel: e.target.value as ExperienceLevel,
-                      })
-                    }
-                    title={!isEditMode ? getEnumTooltip(classItem.experienceLevel) : undefined}
-                    className={`w-full rounded-md px-1.5 py-1 text-xs border focus:outline-none transition-colors ${
-                      !isEditMode
-                        ? "bg-transparent border-transparent text-secondary-text cursor-default disabled:cursor-default disabled:text-secondary-text disabled:opacity-100 appearance-none pointer-events-none"
-                        : "bg-primary/5 border-primary/30 text-primary-text focus:border-primary cursor-pointer"
-                    }`}
-                  >
-                    {Constants.public.Enums.experience_level.map((level) => (
-                      <option key={level} value={level}>
-                        {formatEnumLabel(level)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
-                    Assessment Preferences
-                  </label>
-                  {isEditMode ? (
-                    <MultiSelect
-                      id="class-profile-assessment-preferences-input"
-                      options={[...Constants.public.Enums.assessment_preference]}
-                      selectedValues={classItem.assessmentPreferences || []}
-                      onChange={(values) =>
-                        onUpdateClass(classItem.id, {
-                          assessmentPreferences: values as AssessmentPreference[],
-                        })
-                      }
-                      placeholder="Select assessment preferences"
-                    />
-                  ) : (
-                    <div className="min-h-[38px] w-full border border-transparent rounded-md px-1.5 py-1 flex flex-wrap gap-1 items-center">
-                      {(classItem.assessmentPreferences || []).length > 0 ? (
-                        (classItem.assessmentPreferences || []).map((ap) => (
-                          <span
-                            key={ap}
-                            title={getEnumTooltip(ap)}
-                            className="cursor-help px-2 py-0.5 bg-secondary/10 text-secondary text-[10px] font-semibold rounded-full border border-secondary/20"
-                          >
-                            {ap}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-xs text-secondary-text">No specific preferences.</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-mono text-muted-text">
-                    Class Reminders / Notes
-                  </label>
-                  <textarea
-                    id="class-profile-special-notes-input"
-                    value={classItem.specialNotes || ""}
-                    disabled={!isEditMode}
-                    readOnly={!isEditMode}
-                    onChange={(e) =>
-                      onUpdateClass(classItem.id, {
-                        specialNotes: e.target.value,
-                      })
-                    }
-                    placeholder="E.g. Focus on bridging Algebra basics before Geometry exams..."
-                    className={`w-full rounded-lg p-2 text-xs text-secondary-text h-14 resize-none border focus:outline-none shadow-sm transition-colors mt-0.5 ${
-                      !isEditMode
-                        ? "bg-surface border-border-color cursor-default opacity-85 disabled:cursor-default disabled:text-secondary-text disabled:opacity-85"
-                        : "bg-primary/5 border-primary/30 focus:border-primary"
-                    }`}
-                  />
-                </div>
-              </div>
+          {/* Teaching style details */}
+          <div className="bg-surface border border-border-color rounded-xl p-3.5 space-y-3.5 shadow-sm">
+            <div className="flex items-center gap-2 pb-2.5 border-b border-border-color">
+              <Globe className="w-4 h-4 text-primary" />
+              <h4 className="text-xs font-bold text-primary-text">
+                Teaching Methodology & Philosophy
+              </h4>
             </div>
 
-            <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex gap-2.5">
-              <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <p className="text-[11px] text-primary/80 leading-normal">
-                Changes in this dossier automatically sync into the RAG
-                Assistant scope. Chat searches will retrieve this context
-                automatically.
-              </p>
+            <div className="space-y-3">
+              <div>
+                <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
+                  Instructor style
+                </label>
+                {isEditMode ? (
+                  <MultiSelect
+                    id="class-profile-teaching-style-input"
+                    options={[...Constants.public.Enums.teaching_style]}
+                    selectedValues={classItem.teachingStyle}
+                    onChange={(values) =>
+                      onUpdateClass(classItem.id, {
+                        teachingStyle: values as TeachingStyle[],
+                      })
+                    }
+                    placeholder="Select teaching styles"
+                  />
+                ) : (
+                  <div className="min-h-[38px] w-full border border-transparent rounded-md px-1.5 py-1 flex flex-wrap gap-1 items-center">
+                    {classItem.teachingStyle.length > 0 ? (
+                      classItem.teachingStyle.map((ts) => (
+                        <span
+                          key={ts}
+                          title={getEnumTooltip(ts)}
+                          className="cursor-help px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-semibold rounded-full border border-primary/20"
+                        >
+                          {ts}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-secondary-text">
+                        Not specified
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
+                  Experience scale
+                </label>
+                <select
+                  value={classItem.experienceLevel}
+                  disabled={!isEditMode}
+                  onChange={(e) =>
+                    onUpdateClass(classItem.id, {
+                      experienceLevel: e.target.value as ExperienceLevel,
+                    })
+                  }
+                  title={
+                    !isEditMode
+                      ? getEnumTooltip(classItem.experienceLevel)
+                      : undefined
+                  }
+                  className={`w-full rounded-md px-1.5 py-1 text-xs border focus:outline-none transition-colors ${
+                    !isEditMode
+                      ? "bg-transparent border-transparent text-secondary-text cursor-default disabled:cursor-default disabled:text-secondary-text disabled:opacity-100 appearance-none pointer-events-none"
+                      : "bg-primary/5 border-primary/30 text-primary-text focus:border-primary cursor-pointer"
+                  }`}
+                >
+                  {Constants.public.Enums.experience_level.map((level) => (
+                    <option key={level} value={level}>
+                      {formatEnumLabel(level)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
+                  Assessment Preferences
+                </label>
+                {isEditMode ? (
+                  <MultiSelect
+                    id="class-profile-assessment-preferences-input"
+                    options={[...Constants.public.Enums.assessment_preference]}
+                    selectedValues={classItem.assessmentPreferences || []}
+                    onChange={(values) =>
+                      onUpdateClass(classItem.id, {
+                        assessmentPreferences: values as AssessmentPreference[],
+                      })
+                    }
+                    placeholder="Select assessment preferences"
+                  />
+                ) : (
+                  <div className="min-h-[38px] w-full border border-transparent rounded-md px-1.5 py-1 flex flex-wrap gap-1 items-center">
+                    {(classItem.assessmentPreferences || []).length > 0 ? (
+                      (classItem.assessmentPreferences || []).map((ap) => (
+                        <span
+                          key={ap}
+                          title={getEnumTooltip(ap)}
+                          className="cursor-help px-2 py-0.5 bg-secondary/10 text-secondary text-[10px] font-semibold rounded-full border border-secondary/20"
+                        >
+                          {ap}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-secondary-text">
+                        No specific preferences.
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="text-[10px] uppercase font-mono text-muted-text">
+                  Class Reminders / Notes
+                </label>
+                <textarea
+                  id="class-profile-special-notes-input"
+                  value={classItem.specialNotes || ""}
+                  disabled={!isEditMode}
+                  readOnly={!isEditMode}
+                  onChange={(e) =>
+                    onUpdateClass(classItem.id, {
+                      specialNotes: e.target.value,
+                    })
+                  }
+                  placeholder="E.g. Focus on bridging Algebra basics before Geometry exams..."
+                  className={`w-full rounded-lg p-2 text-xs text-secondary-text h-14 resize-none border focus:outline-none shadow-sm transition-colors mt-0.5 ${
+                    !isEditMode
+                      ? "bg-surface border-border-color cursor-default opacity-85 disabled:cursor-default disabled:text-secondary-text disabled:opacity-85"
+                      : "bg-primary/5 border-primary/30 focus:border-primary"
+                  }`}
+                />
+              </div>
             </div>
           </div>
+
+          <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex gap-2.5">
+            <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <p className="text-[11px] text-primary/80 leading-normal">
+              Changes in this dossier automatically sync into the RAG Assistant
+              scope. Chat searches will retrieve this context automatically.
+            </p>
+          </div>
+        </div>
 
         {/* Materials Repository Tab */}
         <div className={activeSubTab === "materials" ? "space-y-4" : "hidden"}>
           <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-primary-text font-display">
-                Classroom Document Repo
-              </h4>
-              <Button
-                id="materials-upload-file-button"
-                variant="secondary"
-                size="xs"
-                onClick={() => setShowFileForm(!showFileForm)}
-                leftIcon={showFileForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-              >
-                {showFileForm ? "Cancel" : "Add Material"}
-              </Button>
-            </div>
+            <h4 className="text-xs font-bold text-primary-text font-display">
+              Classroom Document Repo
+            </h4>
+            <Button
+              id="materials-upload-file-button"
+              variant="secondary"
+              size="xs"
+              onClick={() => setShowFileForm(!showFileForm)}
+              leftIcon={
+                showFileForm ? (
+                  <X className="w-3.5 h-3.5" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )
+              }
+            >
+              {showFileForm ? "Cancel" : "Add Material"}
+            </Button>
+          </div>
 
-            {/* Material creation form supporting File, URL, and Text */}
-            {showFileForm && (
-              <form
-                onSubmit={handleCreateMaterial}
-                className="bg-surface border border-border-color rounded-xl p-4 space-y-4 shadow-sm"
-              >
-                {/* Content Type Selector */}
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono text-muted-text uppercase font-bold block">
-                    RESOURCE FORMAT
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setMaterialMode('file')}
-                      className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        materialMode === 'file'
-                          ? 'bg-primary/10 border-primary text-primary shadow-sm'
-                          : 'bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text'
-                      }`}
-                    >
-                      <Paperclip className="w-3.5 h-3.5" />
-                      Upload File
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMaterialMode('url')}
-                      className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        materialMode === 'url'
-                          ? 'bg-primary/10 border-primary text-primary shadow-sm'
-                          : 'bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text'
-                      }`}
-                    >
-                      <Link2 className="w-3.5 h-3.5" />
-                      Web URL
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMaterialMode('text')}
-                      className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        materialMode === 'text'
-                          ? 'bg-primary/10 border-primary text-primary shadow-sm'
-                          : 'bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text'
-                      }`}
-                    >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      Notes & Text
-                    </button>
-                  </div>
+          {/* Material creation form supporting File, URL, and Text */}
+          {showFileForm && (
+            <form
+              onSubmit={handleCreateMaterial}
+              className="bg-surface border border-border-color rounded-xl p-4 space-y-4 shadow-sm"
+            >
+              {/* Content Type Selector */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-mono text-muted-text uppercase font-bold block">
+                  RESOURCE FORMAT
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMaterialMode("file")}
+                    className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      materialMode === "file"
+                        ? "bg-primary/10 border-primary text-primary shadow-sm"
+                        : "bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text"
+                    }`}
+                  >
+                    <Paperclip className="w-3.5 h-3.5" />
+                    Upload File
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMaterialMode("url")}
+                    className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      materialMode === "url"
+                        ? "bg-primary/10 border-primary text-primary shadow-sm"
+                        : "bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text"
+                    }`}
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                    Web URL
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMaterialMode("text")}
+                    className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      materialMode === "text"
+                        ? "bg-primary/10 border-primary text-primary shadow-sm"
+                        : "bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text"
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Notes & Text
+                  </button>
                 </div>
+              </div>
 
-                <div>
-                  <label className="text-[10px] font-mono text-muted-text block mb-1">
-                    RESOURCE TITLE
-                  </label>
-                  <input
-                    type="text"
-                    placeholder={
-                      materialMode === 'file'
-                        ? "Geometry_Formulas_Apx.pdf"
-                        : materialMode === 'url'
+              <div>
+                <label className="text-[10px] font-mono text-muted-text block mb-1">
+                  RESOURCE TITLE
+                </label>
+                <input
+                  type="text"
+                  placeholder={
+                    materialMode === "file"
+                      ? "Geometry_Formulas_Apx.pdf"
+                      : materialMode === "url"
                         ? "Khan Academy - Differential Calculus"
                         : "Unit 3 - Lecture Summary Notes"
+                  }
+                  value={newFileName}
+                  onChange={(e) => setNewFileName(e.target.value)}
+                  className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
+                  required
+                />
+              </div>
+
+              {/* Mode-specific input */}
+              {materialMode === "file" && (
+                <div>
+                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                    CHOOSE ATTACHMENT FILE
+                  </label>
+                  <input
+                    type="file"
+                    onChange={(e) =>
+                      setNewFileObj(e.target.files ? e.target.files[0] : null)
                     }
-                    value={newFileName}
-                    onChange={(e) => setNewFileName(e.target.value)}
+                    className="w-full text-xs text-primary-text file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
+                    required
+                  />
+                </div>
+              )}
+
+              {materialMode === "url" && (
+                <div>
+                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                    RESOURCE URL
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://example.com/syllabus.pdf"
+                    value={newUrlString}
+                    onChange={(e) => setNewUrlString(e.target.value)}
                     className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
                     required
                   />
                 </div>
+              )}
 
-                {/* Mode-specific input */}
-                {materialMode === 'file' && (
-                  <div>
-                    <label className="text-[10px] font-mono text-muted-text block mb-1">
-                      CHOOSE ATTACHMENT FILE
-                    </label>
-                    <input
-                      type="file"
-                      onChange={(e) => setNewFileObj(e.target.files ? e.target.files[0] : null)}
-                      className="w-full text-xs text-primary-text file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
-                      required
-                    />
-                  </div>
-                )}
-
-                {materialMode === 'url' && (
-                  <div>
-                    <label className="text-[10px] font-mono text-muted-text block mb-1">
-                      RESOURCE URL
-                    </label>
-                    <input
-                      type="url"
-                      placeholder="https://example.com/syllabus.pdf"
-                      value={newUrlString}
-                      onChange={(e) => setNewUrlString(e.target.value)}
-                      className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
-                      required
-                    />
-                  </div>
-                )}
-
-                {materialMode === 'text' && (
-                  <div>
-                    <label className="text-[10px] font-mono text-muted-text block mb-1">
-                      TEXT / NOTE BODY
-                    </label>
-                    <textarea
-                      placeholder="Type or paste study guide, lesson notes, or reading excerpt..."
-                      value={newTextContent}
-                      onChange={(e) => setNewTextContent(e.target.value)}
-                      rows={4}
-                      className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary font-mono leading-relaxed resize-y"
-                      required
-                    />
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[10px] font-mono text-muted-text block mb-1">
-                      RESOURCE CATEGORY
-                    </label>
-                    <select
-                      value={newCategory}
-                      onChange={(e) => {
-                        const cat = e.target.value as ContentCategory;
-                        setNewCategory(cat);
-                        if (['Assignment', 'Test', 'Exam', 'Practical'].includes(cat)) {
-                          setNewToBeScored(true);
-                        }
-                      }}
-                      className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary cursor-pointer"
-                    >
-                      {Constants.public.Enums.content_category.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {formatEnumLabel(cat)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-mono text-muted-text block mb-1">
-                      TAGS (COMMA SEPARATED)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Geometry, Exam"
-                      value={newFileTags}
-                      onChange={(e) => setNewFileTags(e.target.value)}
-                      className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
-                    />
-                  </div>
-                </div>
-
+              {materialMode === "text" && (
                 <div>
                   <label className="text-[10px] font-mono text-muted-text block mb-1">
-                    BRIEF DESCRIPTION / PEDAGOGICAL CONTEXT (OPTIONAL)
+                    TEXT / NOTE BODY
+                  </label>
+                  <textarea
+                    placeholder="Type or paste study guide, lesson notes, or reading excerpt..."
+                    value={newTextContent}
+                    onChange={(e) => setNewTextContent(e.target.value)}
+                    rows={4}
+                    className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary font-mono leading-relaxed resize-y"
+                    required
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                    RESOURCE CATEGORY
+                  </label>
+                  <select
+                    value={newCategory}
+                    onChange={(e) => {
+                      const cat = e.target.value as ContentCategory;
+                      setNewCategory(cat);
+                      if (
+                        ["Assignment", "Test", "Exam", "Practical"].includes(
+                          cat,
+                        )
+                      ) {
+                        setNewToBeScored(true);
+                      }
+                    }}
+                    className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary cursor-pointer"
+                  >
+                    {Constants.public.Enums.content_category.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {formatEnumLabel(cat)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                    TAGS (COMMA SEPARATED)
                   </label>
                   <input
                     type="text"
-                    placeholder="Reference chapter formulas and prerequisite concepts..."
-                    value={newDescription}
-                    onChange={(e) => setNewDescription(e.target.value)}
-                    className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-secondary-text focus:outline-none focus:border-primary"
+                    placeholder="Geometry, Exam"
+                    value={newFileTags}
+                    onChange={(e) => setNewFileTags(e.target.value)}
+                    className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
                   />
                 </div>
+              </div>
 
-                {/* Graded Assessment Scoring Options */}
-                <div className="pt-2 border-t border-border-color/60 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={newToBeScored}
-                        onChange={(e) => setNewToBeScored(e.target.checked)}
-                        className="rounded border-border-color text-primary focus:ring-primary h-3.5 w-3.5"
-                      />
-                      <span className="text-xs font-semibold text-primary-text">
-                        To be scored as graded assignment / assessment
-                      </span>
-                    </label>
-                  </div>
+              <div>
+                <label className="text-[10px] font-mono text-muted-text block mb-1">
+                  BRIEF DESCRIPTION / PEDAGOGICAL CONTEXT (OPTIONAL)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Reference chapter formulas and prerequisite concepts..."
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-secondary-text focus:outline-none focus:border-primary"
+                />
+              </div>
 
-                  {newToBeScored && (
-                    <div className="grid grid-cols-2 gap-3 pt-1">
-                      <div>
-                        <label className="text-[10px] font-mono text-muted-text block mb-1">
-                          DUE DATE
-                        </label>
-                        <input
-                          type="date"
-                          value={newDueDate}
-                          onChange={(e) => setNewDueDate(e.target.value)}
-                          className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
-                          required={newToBeScored}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-mono text-muted-text block mb-1">
-                          MAX SCORE
-                        </label>
-                        <input
-                          type="number"
-                          min="1"
-                          value={newMaxScore}
-                          onChange={(e) => setNewMaxScore(parseInt(e.target.value) || 100)}
-                          className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
-                          required={newToBeScored}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 pt-1 pb-1">
-                  <input
-                    type="checkbox"
-                    id="notify-students-material"
-                    checked={notifyOnCreateMaterial}
-                    onChange={(e) => setNotifyOnCreateMaterial(e.target.checked)}
-                    className="rounded border-border-color text-primary focus:ring-primary h-3.5 w-3.5"
-                  />
-                  <label htmlFor="notify-students-material" className="text-xs text-secondary-text cursor-pointer select-none">
-                    Notify enrolled students via email
+              {/* Graded Assessment Scoring Options */}
+              <div className="pt-2 border-t border-border-color/60 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={newToBeScored}
+                      onChange={(e) => setNewToBeScored(e.target.checked)}
+                      className="rounded border-border-color text-primary focus:ring-primary h-3.5 w-3.5"
+                    />
+                    <span className="text-xs font-semibold text-primary-text">
+                      To be scored as graded assignment / assessment
+                    </span>
                   </label>
                 </div>
 
-                <button
-                  type="submit"
-                  className="w-full bg-primary hover:bg-primary/90 text-white font-semibold text-xs py-2.5 rounded-lg transition-colors cursor-pointer shadow-sm"
+                {newToBeScored && (
+                  <div className="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label className="text-[10px] font-mono text-muted-text block mb-1">
+                        DUE DATE
+                      </label>
+                      <input
+                        type="date"
+                        value={newDueDate}
+                        onChange={(e) => setNewDueDate(e.target.value)}
+                        className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
+                        required={newToBeScored}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-mono text-muted-text block mb-1">
+                        MAX SCORE
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        value={newMaxScore}
+                        onChange={(e) =>
+                          setNewMaxScore(parseInt(e.target.value) || 100)
+                        }
+                        className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-primary"
+                        required={newToBeScored}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 pt-1 pb-1">
+                <input
+                  type="checkbox"
+                  id="notify-students-material"
+                  checked={notifyOnCreateMaterial}
+                  onChange={(e) => setNotifyOnCreateMaterial(e.target.checked)}
+                  className="rounded border-border-color text-primary focus:ring-primary h-3.5 w-3.5"
+                />
+                <label
+                  htmlFor="notify-students-material"
+                  className="text-xs text-secondary-text cursor-pointer select-none"
                 >
-                  Commit & Publish Material
-                </button>
-              </form>
-            )}
+                  Notify enrolled students via email
+                </label>
+              </div>
 
-            {/* Materials Grid list */}
-            <div className="space-y-2.5">
-              {classItem.materials.length === 0 ? (
-                <div className="text-center py-6 text-muted-text text-xs font-mono border border-dashed border-border-color rounded-xl">
-                  No reference materials. Click &quot;Add Material&quot; to upload files, links, or notes.
-                </div>
-              ) : (
-                classItem.materials.map((mat) => {
-                  const firstItem = mat.content && mat.content[0];
-                  const itemType = firstItem?.type || (mat.category === 'Link' ? 'URL' : mat.category === 'Note' ? 'Text' : 'File');
+              <button
+                type="submit"
+                className="w-full bg-primary hover:bg-primary/90 text-white font-semibold text-xs py-2.5 rounded-lg transition-colors cursor-pointer shadow-sm"
+              >
+                Commit & Publish Material
+              </button>
+            </form>
+          )}
 
-                  return (
+          {/* Materials Grid list */}
+          <div className="space-y-2.5">
+            {classItem.materials.length === 0 ? (
+              <div className="text-center py-6 text-muted-text text-xs font-mono border border-dashed border-border-color rounded-xl">
+                No reference materials. Click &quot;Add Material&quot; to upload
+                files, links, or notes.
+              </div>
+            ) : (
+              classItem.materials.map((mat) => {
+                const firstItem = mat.content && mat.content[0];
+                const itemType =
+                  firstItem?.type ||
+                  (mat.category === "Link"
+                    ? "URL"
+                    : mat.category === "Note"
+                      ? "Text"
+                      : "File");
+
+                return (
+                  <div
+                    key={mat.id}
+                    className="group bg-surface border border-border-color hover:bg-elevated rounded-xl p-3 flex items-center justify-between transition-colors cursor-pointer"
+                  >
                     <div
-                      key={mat.id}
-                      className="group bg-surface border border-border-color hover:bg-elevated rounded-xl p-3 flex items-center justify-between transition-colors cursor-pointer"
+                      className="flex items-center gap-3 truncate flex-1 min-w-0"
+                      onClick={() => setSelectedMaterialHistory(mat)}
                     >
-                      <div
-                        className="flex items-center gap-3 truncate flex-1 min-w-0"
-                        onClick={() => setSelectedMaterialHistory(mat)}
-                      >
-                        <div className="p-2.5 bg-background rounded-lg text-muted-text group-hover:text-primary group-hover:bg-primary/10 transition-all border border-border-color shrink-0">
-                          {itemType === 'URL' ? (
-                            <Link2 className="w-4 h-4 text-sky-500" />
-                          ) : itemType === 'Text' ? (
-                            <BookOpen className="w-4 h-4 text-emerald-500" />
-                          ) : (
-                            <FileText className="w-4 h-4 text-primary" />
-                          )}
-                        </div>
-                        <div className="truncate flex flex-col min-w-0">
-                          <span className="text-xs font-medium text-primary-text truncate group-hover:text-primary-text">
-                            {mat.name}
+                      <div className="p-2.5 bg-background rounded-lg text-muted-text group-hover:text-primary group-hover:bg-primary/10 transition-all border border-border-color shrink-0">
+                        {itemType === "URL" ? (
+                          <Link2 className="w-4 h-4 text-sky-500" />
+                        ) : itemType === "Text" ? (
+                          <BookOpen className="w-4 h-4 text-emerald-500" />
+                        ) : (
+                          <FileText className="w-4 h-4 text-primary" />
+                        )}
+                      </div>
+                      <div className="truncate flex flex-col min-w-0">
+                        <span className="text-xs font-medium text-primary-text truncate group-hover:text-primary-text">
+                          {mat.name}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <span className="text-[9px] font-mono text-muted-text uppercase">
+                            {mat.category || "Study Material"}
                           </span>
-                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                            <span className="text-[9px] font-mono text-muted-text uppercase">
-                              {mat.category || 'Study Material'}
+                          <span className="w-1 h-1 bg-border-color rounded-full"></span>
+                          <span
+                            className={`text-[9px] font-mono px-1.5 py-0.2 rounded border ${
+                              itemType === "URL"
+                                ? "text-sky-500 bg-sky-500/10 border-sky-500/20"
+                                : itemType === "Text"
+                                  ? "text-emerald-500 bg-emerald-500/10 border-emerald-500/20"
+                                  : "text-primary bg-primary/10 border-primary/20"
+                            }`}
+                          >
+                            {itemType}
+                          </span>
+                          <span className="w-1 h-1 bg-border-color rounded-full"></span>
+                          <span className="text-[9px] font-mono text-secondary-text">
+                            {mat.size ||
+                              (itemType === "URL" ? "Web Link" : "File")}
+                          </span>
+                          {mat.toBeScored && (
+                            <span className="inline-flex items-center gap-0.5 text-[9px] font-mono text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                              Graded • Max {mat.maxScore || 100} pts
                             </span>
-                            <span className="w-1 h-1 bg-border-color rounded-full"></span>
-                            <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded border ${
-                              itemType === 'URL'
-                                ? 'text-sky-500 bg-sky-500/10 border-sky-500/20'
-                                : itemType === 'Text'
-                                ? 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20'
-                                : 'text-primary bg-primary/10 border-primary/20'
-                            }`}>
-                              {itemType}
+                          )}
+                          {mat.dueAt && (
+                            <span className="text-[9px] font-mono text-muted-text">
+                              Due {new Date(mat.dueAt).toLocaleDateString()}
                             </span>
-                            <span className="w-1 h-1 bg-border-color rounded-full"></span>
-                            <span className="text-[9px] font-mono text-secondary-text">
-                              {mat.size || (itemType === 'URL' ? 'Web Link' : 'File')}
+                          )}
+                          {mat.isShared && (
+                            <span className="inline-flex items-center gap-0.5 text-[9px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">
+                              <Globe className="w-2.5 h-2.5" /> Shared
                             </span>
-                            {mat.toBeScored && (
+                          )}
+                          {mat.customContent &&
+                            mat.customContent.length > 0 && (
                               <span className="inline-flex items-center gap-0.5 text-[9px] font-mono text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                                Graded • Max {mat.maxScore || 100} pts
+                                <Lock className="w-2.5 h-2.5" /> Private (+
+                                {mat.customContent.length})
                               </span>
                             )}
-                            {mat.dueAt && (
-                              <span className="text-[9px] font-mono text-muted-text">
-                                Due {new Date(mat.dueAt).toLocaleDateString()}
-                              </span>
-                            )}
-                            {mat.isShared && (
-                              <span className="inline-flex items-center gap-0.5 text-[9px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">
-                                <Globe className="w-2.5 h-2.5" /> Shared
-                              </span>
-                            )}
-                            {mat.customContent && mat.customContent.length > 0 && (
+                          {mat.customRubricCriteria &&
+                            mat.customRubricCriteria.length > 0 && (
                               <span className="inline-flex items-center gap-0.5 text-[9px] font-mono text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                                <Lock className="w-2.5 h-2.5" /> Private (+{mat.customContent.length})
+                                <Sliders className="w-2.5 h-2.5" /> Augmented
+                                Rubric
                               </span>
                             )}
-                            {mat.customRubricCriteria && mat.customRubricCriteria.length > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[9px] font-mono text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                                <Sliders className="w-2.5 h-2.5" /> Augmented Rubric
-                              </span>
-                            )}
-                          </div>
                         </div>
                       </div>
+                    </div>
 
                     <div className="flex items-center gap-1.5 transition-opacity">
                       <button
@@ -1073,7 +1171,9 @@ export default function ClassDetails({
                         <Eye className="w-3.5 h-3.5" />
                       </button>
 
-                      {['Assignment', 'Test', 'Exam', 'Practical'].includes(mat.category) && (
+                      {["Assignment", "Test", "Exam", "Practical"].includes(
+                        mat.category,
+                      ) && (
                         <button
                           onClick={() => setRubricModalMaterial(mat)}
                           title="Design / Edit Grading Criteria"
@@ -1109,135 +1209,141 @@ export default function ClassDetails({
                 );
               })
             )}
-            </div>
           </div>
+        </div>
 
         {/* AI Custom Instructions Tab */}
         <div className={activeSubTab === "prompts" ? "space-y-4" : "hidden"}>
           <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-primary-text font-display">
-                Class Guidelines & Rubric Rules
-              </h4>
-              <Button
-                id="instructions-new-guideline-button"
-                variant="secondary"
-                size="xs"
-                onClick={() => setShowPromptForm(!showPromptForm)}
-                leftIcon={showPromptForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-              >
-                {showPromptForm ? "Cancel" : "New Guideline"}
-              </Button>
-            </div>
-
-            {/* Prompt design form */}
-            {showPromptForm && (
-              <form
-                onSubmit={handleCreateInstruction}
-                className="bg-surface border border-border-color rounded-xl p-3.5 space-y-3 shadow-sm"
-              >
-                <div>
-                  <label className="text-[10px] font-mono text-muted-text block">
-                    INSTRUCTION TITLE
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Socratic Equation Prompts"
-                    value={newPromptTitle}
-                    onChange={(e) => setNewPromptTitle(e.target.value)}
-                    className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-secondary"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-mono text-muted-text block">
-                    GUIDELINE TYPE
-                  </label>
-                  <select
-                    value={newPromptType}
-                    onChange={(e) =>
-                      setNewPromptType(e.target.value as InstructionType)
-                    }
-                    className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-secondary cursor-pointer"
-                  >
-                    {Constants.public.Enums.instruction_type.map((typeOption) => (
-                      <option key={typeOption} value={typeOption}>
-                        {formatEnumLabel(typeOption)}
-                      </option>
-                    ))}
-                  </select>
-                  {getEnumTooltip(newPromptType) && (
-                    <p className="text-[11px] text-muted-text italic mt-1 bg-surface/50 p-2 rounded border border-border-color/50">
-                      💡 {getEnumTooltip(newPromptType)}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-mono text-muted-text block">
-                    GUIDELINE CONTENT
-                  </label>
-                  <textarea
-                    placeholder="Specify instructional guidelines, rubric criteria, or classroom marking preferences..."
-                    value={newPromptContent}
-                    onChange={(e) => setNewPromptContent(e.target.value)}
-                    className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text h-20 resize-none focus:outline-none focus:border-secondary"
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-secondary hover:bg-secondary/90 text-white font-semibold text-xs py-2 rounded-lg transition-colors cursor-pointer"
-                >
-                  Save Guideline Rule
-                </button>
-              </form>
-            )}
-
-            {/* Prompts list */}
-            <div className="space-y-3">
-              {classItem.instructions.length === 0 ? (
-                <div className="text-center py-6 text-muted-text text-xs font-mono border border-dashed border-border-color rounded-xl">
-                  No criteria instructions flagged. Using standard grading rules.
-                </div>
-              ) : (
-                classItem.instructions.map((inst) => (
-                  <div
-                    key={inst.id}
-                    className="bg-surface border border-border-color rounded-xl p-3.5 space-y-2 shadow-sm transition-colors"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span
-                        title={getEnumTooltip(inst.type)}
-                        className="text-[10px] uppercase font-mono px-2 py-0.5 bg-background text-secondary border border-secondary/30 rounded-full font-semibold cursor-help"
-                      >
-                        {formatEnumLabel(inst.type)}
-                      </span>
-                      <button
-                        onClick={() =>
-                          onDeleteInstruction(classItem.id, inst.id)
-                        }
-                        className="text-muted-text hover:text-red-500 p-1 rounded hover:bg-background transition-colors cursor-pointer"
-                        title="Delete Guideline"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <h5 className="text-xs font-bold text-primary-text">
-                      {inst.title}
-                    </h5>
-                    <p className="text-[11px] text-secondary-text leading-relaxed font-mono whitespace-pre-line bg-elevated rounded-lg p-2 border border-border-color">
-                      {inst.content}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
+            <h4 className="text-xs font-bold text-primary-text font-display">
+              Class Guidelines & Rubric Rules
+            </h4>
+            <Button
+              id="instructions-new-guideline-button"
+              variant="secondary"
+              size="xs"
+              onClick={() => setShowPromptForm(!showPromptForm)}
+              leftIcon={
+                showPromptForm ? (
+                  <X className="w-3.5 h-3.5" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )
+              }
+            >
+              {showPromptForm ? "Cancel" : "New Guideline"}
+            </Button>
           </div>
 
+          {/* Prompt design form */}
+          {showPromptForm && (
+            <form
+              onSubmit={handleCreateInstruction}
+              className="bg-surface border border-border-color rounded-xl p-3.5 space-y-3 shadow-sm"
+            >
+              <div>
+                <label className="text-[10px] font-mono text-muted-text block">
+                  INSTRUCTION TITLE
+                </label>
+                <input
+                  type="text"
+                  placeholder="Socratic Equation Prompts"
+                  value={newPromptTitle}
+                  onChange={(e) => setNewPromptTitle(e.target.value)}
+                  className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-secondary"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-mono text-muted-text block">
+                  GUIDELINE TYPE
+                </label>
+                <select
+                  value={newPromptType}
+                  onChange={(e) =>
+                    setNewPromptType(e.target.value as InstructionType)
+                  }
+                  className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text focus:outline-none focus:border-secondary cursor-pointer"
+                >
+                  {Constants.public.Enums.instruction_type.map((typeOption) => (
+                    <option key={typeOption} value={typeOption}>
+                      {formatEnumLabel(typeOption)}
+                    </option>
+                  ))}
+                </select>
+                {getEnumTooltip(newPromptType) && (
+                  <p className="text-[11px] text-muted-text italic mt-1 bg-surface/50 p-2 rounded border border-border-color/50">
+                    💡 {getEnumTooltip(newPromptType)}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="text-[10px] font-mono text-muted-text block">
+                  GUIDELINE CONTENT
+                </label>
+                <textarea
+                  placeholder="Specify instructional guidelines, rubric criteria, or classroom marking preferences..."
+                  value={newPromptContent}
+                  onChange={(e) => setNewPromptContent(e.target.value)}
+                  className="w-full bg-elevated border border-border-color rounded-lg p-2 text-xs text-primary-text h-20 resize-none focus:outline-none focus:border-secondary"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-secondary hover:bg-secondary/90 text-white font-semibold text-xs py-2 rounded-lg transition-colors cursor-pointer"
+              >
+                Save Guideline Rule
+              </button>
+            </form>
+          )}
+
+          {/* Prompts list */}
+          <div className="space-y-3">
+            {classItem.instructions.length === 0 ? (
+              <div className="text-center py-6 text-muted-text text-xs font-mono border border-dashed border-border-color rounded-xl">
+                No criteria instructions flagged. Using standard grading rules.
+              </div>
+            ) : (
+              classItem.instructions.map((inst) => (
+                <div
+                  key={inst.id}
+                  className="bg-surface border border-border-color rounded-xl p-3.5 space-y-2 shadow-sm transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      title={getEnumTooltip(inst.type)}
+                      className="text-[10px] uppercase font-mono px-2 py-0.5 bg-background text-secondary border border-secondary/30 rounded-full font-semibold cursor-help"
+                    >
+                      {formatEnumLabel(inst.type)}
+                    </span>
+                    <button
+                      onClick={() => onDeleteInstruction(classItem.id, inst.id)}
+                      className="text-muted-text hover:text-red-500 p-1 rounded hover:bg-background transition-colors cursor-pointer"
+                      title="Delete Guideline"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <h5 className="text-xs font-bold text-primary-text">
+                    {inst.title}
+                  </h5>
+                  <p className="text-[11px] text-secondary-text leading-relaxed font-mono whitespace-pre-line bg-elevated rounded-lg p-2 border border-border-color">
+                    {inst.content}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
         {/* Announcements Tab */}
-        <div className={activeSubTab === "announcements" ? "space-y-4" : "hidden"}>
+        <div
+          className={activeSubTab === "announcements" ? "space-y-4" : "hidden"}
+        >
           {/* Post Announcement Composer Card */}
           <div className="bg-surface border border-border-color rounded-2xl p-4 shadow-sm space-y-3">
             <div className="flex items-center gap-2 pb-2 border-b border-border-color">
@@ -1293,7 +1399,9 @@ export default function ClassDetails({
                     <input
                       type="checkbox"
                       checked={newAnnNotifyStudents}
-                      onChange={(e) => setNewAnnNotifyStudents(e.target.checked)}
+                      onChange={(e) =>
+                        setNewAnnNotifyStudents(e.target.checked)
+                      }
                       className="rounded border-border-color text-primary focus:ring-primary h-3.5 w-3.5"
                     />
                     Email students
@@ -1331,7 +1439,8 @@ export default function ClassDetails({
               </div>
             ) : announcements.length === 0 ? (
               <div className="text-center py-8 text-muted-text text-xs font-mono border border-dashed border-border-color rounded-xl">
-                No announcements posted yet. Post a notice to notify enrolled students.
+                No announcements posted yet. Post a notice to notify enrolled
+                students.
               </div>
             ) : (
               announcements.map((ann) => (
@@ -1341,8 +1450,8 @@ export default function ClassDetails({
                     ann.isPending
                       ? "border-primary/40 bg-primary/5 opacity-90"
                       : ann.isPinned
-                      ? "border-warning/40 bg-warning/5"
-                      : "border-border-color hover:border-primary/30"
+                        ? "border-warning/40 bg-warning/5"
+                        : "border-border-color hover:border-primary/30"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -1370,7 +1479,9 @@ export default function ClassDetails({
                       <button
                         type="button"
                         disabled={ann.isPending}
-                        onClick={() => !ann.isPending && handleDeleteAnnouncement(ann.id)}
+                        onClick={() =>
+                          !ann.isPending && handleDeleteAnnouncement(ann.id)
+                        }
                         className={`p-1 rounded transition-colors ${
                           ann.isPending
                             ? "text-muted-text/40 cursor-not-allowed"
@@ -1543,7 +1654,10 @@ export default function ClassDetails({
         </React.Suspense>
       )}
 
-      <LoadingOverlay isOpen={!!isDownloadingMsg} message={isDownloadingMsg || undefined} />
+      <LoadingOverlay
+        isOpen={!!isDownloadingMsg}
+        message={isDownloadingMsg || undefined}
+      />
     </div>
   );
 }

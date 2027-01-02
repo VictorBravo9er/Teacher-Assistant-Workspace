@@ -1,29 +1,47 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from "react";
+import { ConfirmModal } from "@/components/shared/CustomDialogs";
 import {
+  calculateAverageScore,
+  getPerformanceStyles,
+  getPerformanceTier,
+} from "@/lib/studentCalculations";
+import { studentService } from "@/services/studentService";
+import type {
   ClassModel,
+  Material,
   Student,
   StudentSubmission,
-  Material,
-} from '@/types/main';
-import { ConfirmModal } from '@/components/shared/CustomDialogs';
-import { studentService } from '@/services/studentService';
-import { getPerformanceStyles, calculateAverageScore, getPerformanceTier } from '@/lib/studentCalculations';
+} from "@/types/main";
 
 // Lazy-load student modals on demand
-const SubmissionGradingModal = React.lazy(() => import('@/features/students/SubmissionGradingModal'));
-const StudentSubmissionUploadModal = React.lazy(() => import('@/features/students/StudentSubmissionUploadModal'));
-const AttendanceManagerModal = React.lazy(() => import('@/features/students/AttendanceManagerModal'));
-const ReportCardModal = React.lazy(() => import('@/features/students/ReportCardModal'));
-const StudentDetailModal = React.lazy(() => import('@/features/students/StudentDetailModal'));
+const SubmissionGradingModal = React.lazy(
+  () => import("@/features/students/SubmissionGradingModal"),
+);
+const StudentSubmissionUploadModal = React.lazy(
+  () => import("@/features/students/StudentSubmissionUploadModal"),
+);
+const AttendanceManagerModal = React.lazy(
+  () => import("@/features/students/AttendanceManagerModal"),
+);
+const ReportCardModal = React.lazy(
+  () => import("@/features/students/ReportCardModal"),
+);
+const StudentDetailModal = React.lazy(
+  () => import("@/features/students/StudentDetailModal"),
+);
+
+import { Contact2, Loader2, Plus, UploadCloud, UserCheck } from "lucide-react";
 import {
-  Plus,
-  Contact2,
-  UserCheck,
-  UploadCloud,
-  Loader2,
-} from 'lucide-react';
-import { Button, Badge, Modal, ModalHeader, ModalBody, ModalFooter, FormField, Input } from '@/components/ui';
-import { logger } from '@/lib/logger';
+  Badge,
+  Button,
+  FormField,
+  Input,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from "@/components/ui";
+import { logger } from "@/lib/logger";
 
 interface StudentRegisterProps {
   classItem: ClassModel;
@@ -36,7 +54,9 @@ export default function StudentRegister({
   onUpdateClass,
   onTriggerToast,
 }: StudentRegisterProps) {
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
+    null,
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
   const classItemRef = useRef(classItem);
   useEffect(() => {
@@ -56,11 +76,20 @@ export default function StudentRegister({
   };
 
   const nonPendingStudents = classItem.students.filter((s) => !s.isPending);
-  const selectedStudentIndex = nonPendingStudents.findIndex((s) => s.id === selectedStudentId);
-  const selectedStudent = selectedStudentIndex !== -1 ? nonPendingStudents[selectedStudentIndex] : undefined;
-  const previousStudent = selectedStudentIndex > 0 ? nonPendingStudents[selectedStudentIndex - 1] : null;
+  const selectedStudentIndex = nonPendingStudents.findIndex(
+    (s) => s.id === selectedStudentId,
+  );
+  const selectedStudent =
+    selectedStudentIndex !== -1
+      ? nonPendingStudents[selectedStudentIndex]
+      : undefined;
+  const previousStudent =
+    selectedStudentIndex > 0
+      ? nonPendingStudents[selectedStudentIndex - 1]
+      : null;
   const nextStudent =
-    selectedStudentIndex !== -1 && selectedStudentIndex < nonPendingStudents.length - 1
+    selectedStudentIndex !== -1 &&
+    selectedStudentIndex < nonPendingStudents.length - 1
       ? nonPendingStudents[selectedStudentIndex + 1]
       : null;
 
@@ -75,7 +104,9 @@ export default function StudentRegister({
   } | null>(null);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
-  const [reportCardStudentId, setReportCardStudentId] = useState<string | null>(null);
+  const [reportCardStudentId, setReportCardStudentId] = useState<string | null>(
+    null,
+  );
 
   const handleAddNewStudent = (payload: { name: string; email: string }) => {
     if (!payload.name.trim() || !payload.email.trim()) return;
@@ -85,19 +116,19 @@ export default function StudentRegister({
     const newStudent: Student = {
       id: tempId,
       name: payload.name.trim(),
-      rollNumber: '',
+      rollNumber: "",
       email: payload.email.trim(),
-      phone: '',
-      address: '',
-      parentName: '',
-      parentContact: '',
-      parentNotes: '',
-      performanceTier: 'Unassessed',
-      performanceIndicator: 'Unassessed',
-      statusIndicator: 'active',
+      phone: "",
+      address: "",
+      parentName: "",
+      parentContact: "",
+      parentNotes: "",
+      performanceTier: "Unassessed",
+      performanceIndicator: "Unassessed",
+      statusIndicator: "active",
       submissions: [],
       customFields: [],
-      avatarSeed: payload.name.trim().split(' ')[0] || 'Student',
+      avatarSeed: payload.name.trim().split(" ")[0] || "Student",
       isPending: true,
     };
 
@@ -112,27 +143,35 @@ export default function StudentRegister({
       .then((realStudentId) => {
         const latestStudents = classItemRef.current.students;
         const updated = latestStudents.map((s) =>
-          s.id === tempId ? { ...s, id: realStudentId || tempId, isPending: false } : s
+          s.id === tempId
+            ? { ...s, id: realStudentId || tempId, isPending: false }
+            : s,
         );
         classItemRef.current = { ...classItemRef.current, students: updated };
         onUpdateClass(classItem.id, { students: updated });
         notify(`Invitation sent to ${newStudent.name}!`);
       })
       .catch((e: unknown) => {
-        logger.error('STUDENT_SERVICE', 'Failed to add student to class', e);
+        logger.error("STUDENT_SERVICE", "Failed to add student to class", e);
         const latestStudents = classItemRef.current.students;
         const rolledBack = latestStudents.filter((s) => s.id !== tempId);
-        classItemRef.current = { ...classItemRef.current, students: rolledBack };
+        classItemRef.current = {
+          ...classItemRef.current,
+          students: rolledBack,
+        };
         onUpdateClass(classItem.id, { students: rolledBack });
         const errMsg = e instanceof Error ? e.message : String(e);
         notify(`Failed to invite ${newStudent.name}: ${errMsg}`);
       });
   };
 
-  const handleUpdateStudentDetails = (studentId: string, updatedFields: Partial<Student>) => {
+  const handleUpdateStudentDetails = (
+    studentId: string,
+    updatedFields: Partial<Student>,
+  ) => {
     const previousStudents = [...classItemRef.current.students];
     const updated = previousStudents.map((s) =>
-      s.id === studentId ? { ...s, ...updatedFields } : s
+      s.id === studentId ? { ...s, ...updatedFields } : s,
     );
     classItemRef.current = { ...classItemRef.current, students: updated };
     onUpdateClass(classItem.id, { students: updated });
@@ -140,8 +179,11 @@ export default function StudentRegister({
     studentService
       .updateStudentClassData(classItem.id, studentId, updatedFields)
       .catch((e: unknown) => {
-        logger.error('STUDENT_SERVICE', 'Failed to persist student details', e);
-        classItemRef.current = { ...classItemRef.current, students: previousStudents };
+        logger.error("STUDENT_SERVICE", "Failed to persist student details", e);
+        classItemRef.current = {
+          ...classItemRef.current,
+          students: previousStudents,
+        };
         onUpdateClass(classItem.id, { students: previousStudents });
         const errMsg = e instanceof Error ? e.message : String(e);
         notify(`Failed to save student details: ${errMsg}`);
@@ -158,11 +200,18 @@ export default function StudentRegister({
     studentService
       .removeStudentFromClass(classItem.id, studId)
       .then(() => {
-        notify('Student portfolio removed.');
+        notify("Student portfolio removed.");
       })
       .catch((e: unknown) => {
-        logger.error('STUDENT_SERVICE', 'Failed to remove student from class', e);
-        classItemRef.current = { ...classItemRef.current, students: previousStudents };
+        logger.error(
+          "STUDENT_SERVICE",
+          "Failed to remove student from class",
+          e,
+        );
+        classItemRef.current = {
+          ...classItemRef.current,
+          students: previousStudents,
+        };
         onUpdateClass(classItem.id, { students: previousStudents });
         const errMsg = e instanceof Error ? e.message : String(e);
         notify(`Failed to delete student: ${errMsg}`);
@@ -177,7 +226,9 @@ export default function StudentRegister({
 
     const existingSubs = student.submissions || [];
     const idx = existingSubs.findIndex(
-      (s) => s.id === updatedSub.id || (s.materialId && s.materialId === updatedSub.materialId)
+      (s) =>
+        s.id === updatedSub.id ||
+        (s.materialId && s.materialId === updatedSub.materialId),
     );
     const newSubs = [...existingSubs];
     if (idx >= 0) {
@@ -191,13 +242,21 @@ export default function StudentRegister({
 
     handleUpdateStudentDetails(studentId, {
       submissions: newSubs,
-      performanceIndicator: tier === 'High' ? 'excellent' : tier === 'Average' ? 'good' : 'critical',
+      performanceIndicator:
+        tier === "High"
+          ? "excellent"
+          : tier === "Average"
+            ? "good"
+            : "critical",
       performanceTier: tier,
       currentScore: avg,
     });
   };
 
-  const handleSubmissionCreatedFromModal = (studentId: string, newSubmission: StudentSubmission) => {
+  const handleSubmissionCreatedFromModal = (
+    studentId: string,
+    newSubmission: StudentSubmission,
+  ) => {
     const student = classItem.students.find((s) => s.id === studentId);
     if (!student) return;
     const newSubs = [...(student.submissions || []), newSubmission];
@@ -256,19 +315,20 @@ export default function StudentRegister({
         ref={scrollRef}
         onWheel={handleWheel}
         className="flex items-center gap-3 overflow-x-auto pb-2.5 px-0.5"
-        style={{ scrollSnapType: 'x mandatory' }}
+        style={{ scrollSnapType: "x mandatory" }}
       >
         {classItem.students.length === 0 ? (
           <div className="text-muted-text text-xs font-mono py-4 px-4 border border-dashed border-border-color/60 rounded-xl w-full text-center">
-            No students registered in this class. Click Add Student above to begin roster.
+            No students registered in this class. Click Add Student above to
+            begin roster.
           </div>
         ) : (
           classItem.students.map((stud) => {
             const perf = getPerformanceStyles(stud.performanceIndicator);
             const initials = stud.name
-              .split(' ')
+              .split(" ")
               .map((n) => n[0])
-              .join('')
+              .join("")
               .substring(0, 2)
               .toUpperCase();
             const isSelected = stud.id === selectedStudentId;
@@ -280,12 +340,12 @@ export default function StudentRegister({
                 onClick={() => !stud.isPending && setSelectedStudentId(stud.id)}
                 className={`group min-w-52.5 max-w-55 shrink-0 border rounded-xl p-3 flex flex-col gap-2.5 transition-all relative overflow-hidden backdrop-blur ${
                   stud.isPending
-                    ? 'border-primary/40 bg-surface/60 cursor-not-allowed select-none opacity-90'
+                    ? "border-primary/40 bg-surface/60 cursor-not-allowed select-none opacity-90"
                     : isSelected
-                    ? 'border-primary/80 bg-primary/5 shadow-[0_0_15px_rgba(37,99,235,0.1)] ring-1 ring-primary/20 cursor-pointer'
-                    : 'border-border-color bg-surface hover:border-muted-text/30 hover:bg-elevated/40 cursor-pointer'
+                      ? "border-primary/80 bg-primary/5 shadow-[0_0_15px_rgba(37,99,235,0.1)] ring-1 ring-primary/20 cursor-pointer"
+                      : "border-border-color bg-surface hover:border-muted-text/30 hover:bg-elevated/40 cursor-pointer"
                 }`}
-                style={{ scrollSnapAlign: 'start' }}
+                style={{ scrollSnapAlign: "start" }}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-full bg-elevated border border-border-color flex items-center justify-center font-bold text-xs text-primary uppercase select-none shrink-0">
@@ -296,7 +356,10 @@ export default function StudentRegister({
                       {stud.name}
                     </h4>
                     <span className="text-[10px] font-mono text-muted-text">
-                      {stud.rollNumber || (stud.id && !stud.isPending ? stud.id.slice(0, 8).toUpperCase() : '')}
+                      {stud.rollNumber ||
+                        (stud.id && !stud.isPending
+                          ? stud.id.slice(0, 8).toUpperCase()
+                          : "")}
                     </span>
                   </div>
                 </div>
@@ -305,14 +368,18 @@ export default function StudentRegister({
                   <span
                     className={`text-[9px] font-semibold px-2 py-0.5 font-mono border rounded-full ${perf.bg} ${perf.text} flex items-center gap-1.5`}
                   >
-                    <span className={`w-1.2 h-1.2 rounded-full ${perf.dot} inline-block`}></span>
-                    {stud.performanceIndicator || stud.performanceTier || 'Unassessed'}
+                    <span
+                      className={`w-1.2 h-1.2 rounded-full ${perf.dot} inline-block`}
+                    ></span>
+                    {stud.performanceIndicator ||
+                      stud.performanceTier ||
+                      "Unassessed"}
                   </span>
 
                   <span className="text-[10px] font-mono text-secondary-text bg-elevated/55 px-1.5 py-0.2 rounded border border-border-color/40">
                     {stud.attendanceRecords && stud.attendanceRecords.length > 0
                       ? `${stud.attendance ?? 0}% attendance`
-                      : 'No attendance recorded'}
+                      : "No attendance recorded"}
                   </span>
                 </div>
 
@@ -376,8 +443,8 @@ export default function StudentRegister({
             onSubmit={(e) => {
               e.preventDefault();
               const formData = new FormData(e.currentTarget);
-              const name = formData.get('name') as string;
-              const email = formData.get('email') as string;
+              const name = formData.get("name") as string;
+              const email = formData.get("email") as string;
               if (name && email) {
                 handleAddNewStudent({ name, email });
                 setIsAddStudentPromptOpen(false);
@@ -441,7 +508,9 @@ export default function StudentRegister({
             isOpen={isUploadModalOpen}
             onClose={() => setIsUploadModalOpen(false)}
             classId={classItem.id}
-            student={selectedStudent || nonPendingStudents[0] || classItem.students[0]}
+            student={
+              selectedStudent || nonPendingStudents[0] || classItem.students[0]
+            }
             materials={classItem.materials || []}
             onSubmissionCreated={handleSubmissionCreatedFromModal}
             onTriggerToast={onTriggerToast}

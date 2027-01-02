@@ -7,13 +7,15 @@ export type InstructionType = Database["public"]["Enums"]["instruction_type"];
 export type SubmissionStatus = Database["public"]["Enums"]["submission_status"];
 export type AttendanceStatus = Database["public"]["Enums"]["attendance_status"];
 export type TeachingStyle = Database["public"]["Enums"]["teaching_style"];
-export type AssessmentPreference = Database["public"]["Enums"]["assessment_preference"];
+export type AssessmentPreference =
+  Database["public"]["Enums"]["assessment_preference"];
 export type ExperienceLevel = Database["public"]["Enums"]["experience_level"];
 export type InstituteType = Database["public"]["Enums"]["institute_type"];
 
-export type PerformanceTier = 'High' | 'Average' | 'At Risk' | 'Unassessed';
-export type PerformanceIndicator = 'excellent' | 'good' | 'average' | 'critical' | PerformanceTier;
-export type StatusIndicator = 'active' | 'inactive' | 'needs-attention';
+export type PerformanceTier = "High" | "Average" | "At Risk" | "Unassessed";
+export type PerformanceIndicator =
+  "excellent" | "good" | "average" | "critical" | PerformanceTier;
+export type StatusIndicator = "active" | "inactive" | "needs-attention";
 
 export interface ContentItem {
   id?: string;
@@ -116,7 +118,7 @@ export interface Instruction {
 export interface CustomField {
   id: string;
   label: string;
-  type: 'text' | 'boolean' | 'tag';
+  type: "text" | "boolean" | "tag";
   value: string;
   visibility: boolean;
 }
@@ -201,7 +203,7 @@ export interface VisualizationItem {
 }
 
 export interface VisualizationData {
-  type: 'charts' | 'heatmap' | 'ranking' | 'timeline' | 'radar' | 'stats';
+  type: "charts" | "heatmap" | "ranking" | "timeline" | "radar" | "stats";
   title: string;
   description?: string;
   data: VisualizationItem[];
@@ -209,7 +211,7 @@ export interface VisualizationData {
 
 export interface Message {
   id: string;
-  role: 'user' | 'assistant';
+  role: "user" | "assistant";
   text: string;
   timestamp: string;
   attachments?: { name: string; type: string }[];
@@ -220,7 +222,7 @@ export interface RAGSession {
   id: string;
   title: string;
   type: string;
-  scopeType: 'class' | 'students' | 'materials' | 'assessments';
+  scopeType: "class" | "students" | "materials" | "assessments";
   selectedIds: string[];
   customInstructions?: string;
   messages: Message[];
@@ -258,8 +260,8 @@ export interface Template {
   teachingStyle: TeachingStyle[];
   experienceLevel?: ExperienceLevel;
   assessmentPreferences?: AssessmentPreference[];
-  instructions: Omit<Instruction, 'id'>[];
-  materialsPreset?: Omit<Material, 'id' | 'uploadDate'>[];
+  instructions: Omit<Instruction, "id">[];
+  materialsPreset?: Omit<Material, "id" | "uploadDate">[];
   defaultCustomFields?: CustomField[];
   isArchived?: boolean;
 }
@@ -282,13 +284,17 @@ export interface NotificationLog {
   announcementId?: string;
   materialId?: string;
   submissionId?: string;
-  notificationType: 'announcement' | 'material_published' | 'material_updated' | 'submission_turned_in';
+  notificationType:
+    | "announcement"
+    | "material_published"
+    | "material_updated"
+    | "submission_turned_in";
   recipientEmail: string;
   recipientName?: string;
-  recipientType: 'student' | 'parent' | 'teacher';
+  recipientType: "student" | "parent" | "teacher";
   studentId?: string;
   resendEmailId?: string;
-  status: 'queued' | 'delivered' | 'bounced' | 'failed' | 'complained';
+  status: "queued" | "delivered" | "bounced" | "failed" | "complained";
   errorMessage?: string;
   createdAt: string;
   updatedAt: string;

@@ -1,6 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ClassModel, Student } from "@/types/main";
-import { Search, Sparkles, User, Settings, FolderClosed, Terminal, Minimize, BookOpen } from 'lucide-react';
+import {
+  BookOpen,
+  FolderClosed,
+  Minimize,
+  Search,
+  Settings,
+  Sparkles,
+  Terminal,
+  User,
+} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { type ClassModel, Student } from "@/types/main";
 
 interface CommandPaletteProps {
   classes: ClassModel[];
@@ -19,26 +28,26 @@ export default function CommandPalette({
   onOpenStudent,
   onToggleFocusMode,
   isFocusMode,
-  onTriggerToast
+  onTriggerToast,
 }: CommandPaletteProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const commandPaletteRef = useRef<HTMLDivElement | null>(null);
 
   // Keyboard binding for CMD/CTRL + K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        setIsOpen(prev => !prev);
+        setIsOpen((prev) => !prev);
       }
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         setIsOpen(false);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   // Filter rosters matches
@@ -58,20 +67,24 @@ export default function CommandPalette({
   const handleSelectClass = (id: string) => {
     onSelectClass(id);
     setIsOpen(false);
-    setQuery('');
+    setQuery("");
     onTriggerToast(`Switched active class context.`);
   };
 
   const handleSelectStudent = (id: string) => {
     onOpenStudent(id);
     setIsOpen(false);
-    setQuery('');
+    setQuery("");
   };
 
   const handleToggleFocus = () => {
     onToggleFocusMode(!isFocusMode);
     setIsOpen(false);
-    onTriggerToast(isFocusMode ? "Restored full classItem widgets" : "Entered immersive Focus Mode");
+    onTriggerToast(
+      isFocusMode
+        ? "Restored full classItem widgets"
+        : "Entered immersive Focus Mode",
+    );
   };
 
   if (!isOpen) return null;

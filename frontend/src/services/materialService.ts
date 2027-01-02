@@ -1,8 +1,13 @@
-import { supabase } from '@/lib/supabase';
-import { Material, ContentCategory, ContentItem, RubricCriterion } from '@/types/main';
-import { logger } from '@/lib/logger';
+import { logger } from "@/lib/logger";
+import { supabase } from "@/lib/supabase";
+import type {
+  ContentCategory,
+  ContentItem,
+  Material,
+  RubricCriterion,
+} from "@/types/main";
 
-const BUCKET_NAME = 'class-materials';
+const BUCKET_NAME = "class-materials";
 
 export const materialService = {
   /**
@@ -20,9 +25,11 @@ export const materialService = {
       description?: string;
       toBeScored?: boolean;
       rubricCriteria?: any[];
-    }
+    },
   ): Promise<Material> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthenticated user");
 
     const materialId = crypto.randomUUID();
@@ -35,24 +42,34 @@ export const materialService = {
       .upload(storagePath, file);
 
     if (uploadError) {
-      logger.error('STORAGE', 'Storage upload failed', uploadError);
+      logger.error("STORAGE", "Storage upload failed", uploadError);
       throw new Error(`Storage upload error: ${uploadError.message}`);
     }
 
-    const category: ContentCategory = options?.category || 'Study Material';
-    const scoredCategories: ContentCategory[] = ['Assignment', 'Test', 'Exam', 'Practical'];
-    const toBeScored = options?.toBeScored !== undefined ? options.toBeScored : scoredCategories.includes(category);
+    const category: ContentCategory = options?.category || "Study Material";
+    const scoredCategories: ContentCategory[] = [
+      "Assignment",
+      "Test",
+      "Exam",
+      "Practical",
+    ];
+    const toBeScored =
+      options?.toBeScored !== undefined
+        ? options.toBeScored
+        : scoredCategories.includes(category);
 
     const contentItems: ContentItem[] = [
       {
         id: itemId,
         name: file.name,
-        type: 'File',
+        type: "File",
         path: storagePath,
         size_bytes: file.size,
-        mime_type: file.type || 'application/octet-stream',
-        description: options?.description || `Uploaded document for ${options?.name || file.name}`
-      }
+        mime_type: file.type || "application/octet-stream",
+        description:
+          options?.description ||
+          `Uploaded document for ${options?.name || file.name}`,
+      },
     ];
 
     // 2. Insert record into public.materials
@@ -63,12 +80,13 @@ export const materialService = {
       category,
       content: contentItems,
       to_be_scored: toBeScored,
-      tags: options?.tags || ['General'],
+      tags: options?.tags || ["General"],
       rubric_criteria: options?.rubricCriteria || null,
     };
 
     if (toBeScored) {
-      materialInsertPayload.due_at = options?.dueAt || new Date(Date.now() + 7 * 86400000).toISOString();
+      materialInsertPayload.due_at =
+        options?.dueAt || new Date(Date.now() + 7 * 86400000).toISOString();
       materialInsertPayload.max_score = options?.maxScore ?? 100;
     } else if (options?.dueAt) {
       materialInsertPayload.due_at = options.dueAt;
@@ -76,28 +94,34 @@ export const materialService = {
     }
 
     const { data: insertedMat, error: matDbError } = await supabase
-      .from('materials')
+      .from("materials")
       .insert(materialInsertPayload)
       .select()
       .single();
 
     if (matDbError) {
-      logger.error('MATERIAL_SERVICE', 'Database insert materials failed', matDbError);
+      logger.error(
+        "MATERIAL_SERVICE",
+        "Database insert materials failed",
+        matDbError,
+      );
       // Clean up uploaded file if DB insert fails
       await supabase.storage.from(BUCKET_NAME).remove([storagePath]);
       throw new Error(`Database error: ${matDbError.message}`);
     }
 
     // 3. Link to class via public.class_materials
-    const { error: linkError } = await supabase
-      .from('class_materials')
-      .insert({
-        class_id: classId,
-        material_id: materialId,
-      });
+    const { error: linkError } = await supabase.from("class_materials").insert({
+      class_id: classId,
+      material_id: materialId,
+    });
 
     if (linkError) {
-      logger.error('MATERIAL_SERVICE', 'Link class_materials failed', linkError);
+      logger.error(
+        "MATERIAL_SERVICE",
+        "Link class_materials failed",
+        linkError,
+      );
       throw new Error(`Failed to link material to class: ${linkError.message}`);
     }
 
@@ -130,39 +154,50 @@ export const materialService = {
       dueAt?: string;
       maxScore?: number;
       toBeScored?: boolean;
-    }
+    },
   ): Promise<Material> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthenticated user");
 
     const materialId = crypto.randomUUID();
     const itemId = crypto.randomUUID();
-    const category: ContentCategory = payload.category || 'Link';
-    const scoredCategories: ContentCategory[] = ['Assignment', 'Test', 'Exam', 'Practical'];
-    const toBeScored = payload.toBeScored !== undefined ? payload.toBeScored : scoredCategories.includes(category);
+    const category: ContentCategory = payload.category || "Link";
+    const scoredCategories: ContentCategory[] = [
+      "Assignment",
+      "Test",
+      "Exam",
+      "Practical",
+    ];
+    const toBeScored =
+      payload.toBeScored !== undefined
+        ? payload.toBeScored
+        : scoredCategories.includes(category);
 
     const contentItems: ContentItem[] = [
       {
         id: itemId,
         name: payload.name,
-        type: 'URL',
+        type: "URL",
         path: payload.url,
-        description: payload.description || `Web link: ${payload.url}`
-      }
+        description: payload.description || `Web link: ${payload.url}`,
+      },
     ];
 
     const materialInsertPayload: any = {
       id: materialId,
       user_id: user.id,
-      name: payload.name.trim() || 'Untitled Link',
+      name: payload.name.trim() || "Untitled Link",
       category,
       content: contentItems,
       to_be_scored: toBeScored,
-      tags: payload.tags || ['Web Link'],
+      tags: payload.tags || ["Web Link"],
     };
 
     if (toBeScored) {
-      materialInsertPayload.due_at = payload.dueAt || new Date(Date.now() + 7 * 86400000).toISOString();
+      materialInsertPayload.due_at =
+        payload.dueAt || new Date(Date.now() + 7 * 86400000).toISOString();
       materialInsertPayload.max_score = payload.maxScore ?? 100;
     } else if (payload.dueAt) {
       materialInsertPayload.due_at = payload.dueAt;
@@ -170,7 +205,7 @@ export const materialService = {
     }
 
     const { data: insertedMat, error: matDbError } = await supabase
-      .from('materials')
+      .from("materials")
       .insert(materialInsertPayload)
       .select()
       .single();
@@ -179,15 +214,15 @@ export const materialService = {
       throw new Error(`Database error: ${matDbError.message}`);
     }
 
-    const { error: linkError } = await supabase
-      .from('class_materials')
-      .insert({
-        class_id: classId,
-        material_id: materialId,
-      });
+    const { error: linkError } = await supabase.from("class_materials").insert({
+      class_id: classId,
+      material_id: materialId,
+    });
 
     if (linkError) {
-      throw new Error(`Failed to link link-material to class: ${linkError.message}`);
+      throw new Error(
+        `Failed to link link-material to class: ${linkError.message}`,
+      );
     }
 
     return {
@@ -196,7 +231,7 @@ export const materialService = {
       category: insertedMat.category as ContentCategory,
       content: insertedMat.content as ContentItem[],
       uploadDate: insertedMat.created_at,
-      size: 'Web Link',
+      size: "Web Link",
       tags: insertedMat.tags || [],
       dueAt: insertedMat.due_at || undefined,
       maxScore: insertedMat.max_score || undefined,
@@ -219,40 +254,51 @@ export const materialService = {
       dueAt?: string;
       maxScore?: number;
       toBeScored?: boolean;
-    }
+    },
   ): Promise<Material> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthenticated user");
 
     const materialId = crypto.randomUUID();
     const itemId = crypto.randomUUID();
-    const category: ContentCategory = payload.category || 'Note';
-    const scoredCategories: ContentCategory[] = ['Assignment', 'Test', 'Exam', 'Practical'];
-    const toBeScored = payload.toBeScored !== undefined ? payload.toBeScored : scoredCategories.includes(category);
+    const category: ContentCategory = payload.category || "Note";
+    const scoredCategories: ContentCategory[] = [
+      "Assignment",
+      "Test",
+      "Exam",
+      "Practical",
+    ];
+    const toBeScored =
+      payload.toBeScored !== undefined
+        ? payload.toBeScored
+        : scoredCategories.includes(category);
 
     const contentItems: ContentItem[] = [
       {
         id: itemId,
         name: payload.name,
-        type: 'Text',
-        path: '',
+        type: "Text",
+        path: "",
         value: payload.text,
         description: payload.description || payload.text,
-      }
+      },
     ];
 
     const materialInsertPayload: any = {
       id: materialId,
       user_id: user.id,
-      name: payload.name.trim() || 'Untitled Note',
+      name: payload.name.trim() || "Untitled Note",
       category,
       content: contentItems,
       to_be_scored: toBeScored,
-      tags: payload.tags || ['Study Note'],
+      tags: payload.tags || ["Study Note"],
     };
 
     if (toBeScored) {
-      materialInsertPayload.due_at = payload.dueAt || new Date(Date.now() + 7 * 86400000).toISOString();
+      materialInsertPayload.due_at =
+        payload.dueAt || new Date(Date.now() + 7 * 86400000).toISOString();
       materialInsertPayload.max_score = payload.maxScore ?? 100;
     } else if (payload.dueAt) {
       materialInsertPayload.due_at = payload.dueAt;
@@ -260,7 +306,7 @@ export const materialService = {
     }
 
     const { data: insertedMat, error: matDbError } = await supabase
-      .from('materials')
+      .from("materials")
       .insert(materialInsertPayload)
       .select()
       .single();
@@ -269,15 +315,15 @@ export const materialService = {
       throw new Error(`Database error: ${matDbError.message}`);
     }
 
-    const { error: linkError } = await supabase
-      .from('class_materials')
-      .insert({
-        class_id: classId,
-        material_id: materialId,
-      });
+    const { error: linkError } = await supabase.from("class_materials").insert({
+      class_id: classId,
+      material_id: materialId,
+    });
 
     if (linkError) {
-      throw new Error(`Failed to link text-material to class: ${linkError.message}`);
+      throw new Error(
+        `Failed to link text-material to class: ${linkError.message}`,
+      );
     }
 
     const charCount = payload.text.length;
@@ -299,11 +345,21 @@ export const materialService = {
   /**
    * Check if a material is shared across multiple classes or templates.
    */
-  async checkMaterialSharing(materialId: string): Promise<{ isShared: boolean; classCount: number; templateCount: number }> {
-    const [{ count: classCount }, { count: templateCount }] = await Promise.all([
-      supabase.from('class_materials').select('*', { count: 'exact', head: true }).eq('material_id', materialId),
-      supabase.from('template_materials').select('*', { count: 'exact', head: true }).eq('material_id', materialId),
-    ]);
+  async checkMaterialSharing(
+    materialId: string,
+  ): Promise<{ isShared: boolean; classCount: number; templateCount: number }> {
+    const [{ count: classCount }, { count: templateCount }] = await Promise.all(
+      [
+        supabase
+          .from("class_materials")
+          .select("*", { count: "exact", head: true })
+          .eq("material_id", materialId),
+        supabase
+          .from("template_materials")
+          .select("*", { count: "exact", head: true })
+          .eq("material_id", materialId),
+      ],
+    );
 
     const total = (classCount || 0) + (templateCount || 0);
     return {
@@ -320,41 +376,55 @@ export const materialService = {
     materialId: string,
     criteria: RubricCriterion[],
     maxScore?: number,
-    classId?: string
+    classId?: string,
   ): Promise<void> {
     const publicCriteria = criteria.filter((c) => !c.isPrivate);
     const privateCriteria = criteria.filter((c) => c.isPrivate);
 
     // 1. Update public/base criteria in canonical materials table
     const payload: any = {
-      rubric_criteria: publicCriteria.length > 0 ? publicCriteria : (privateCriteria.length > 0 ? [] : null),
+      rubric_criteria:
+        publicCriteria.length > 0
+          ? publicCriteria
+          : privateCriteria.length > 0
+            ? []
+            : null,
     };
     if (maxScore !== undefined) {
       payload.max_score = maxScore;
     }
 
     const { error: matError } = await supabase
-      .from('materials')
+      .from("materials")
       .update(payload)
-      .eq('id', materialId);
+      .eq("id", materialId);
 
     if (matError) {
-      logger.error('MATERIAL_SERVICE', 'Database error updating material rubric', matError);
+      logger.error(
+        "MATERIAL_SERVICE",
+        "Database error updating material rubric",
+        matError,
+      );
       throw matError;
     }
 
     // 2. If classId provided, update custom_rubric_criteria in class_materials
     if (classId) {
       const { error: linkError } = await supabase
-        .from('class_materials')
+        .from("class_materials")
         .update({
-          custom_rubric_criteria: privateCriteria.length > 0 ? privateCriteria : null,
+          custom_rubric_criteria:
+            privateCriteria.length > 0 ? privateCriteria : null,
         })
-        .eq('class_id', classId)
-        .eq('material_id', materialId);
+        .eq("class_id", classId)
+        .eq("material_id", materialId);
 
       if (linkError) {
-        logger.error('MATERIAL_SERVICE', 'Database error updating class custom rubric', linkError);
+        logger.error(
+          "MATERIAL_SERVICE",
+          "Database error updating class custom rubric",
+          linkError,
+        );
         throw linkError;
       }
     }
@@ -366,13 +436,15 @@ export const materialService = {
   async addMaterialContent(
     materialId: string,
     item: { name: string; url?: string; file?: File },
-    options: { classId?: string; isClassPrivate?: boolean }
+    options: { classId?: string; isClassPrivate?: boolean },
   ): Promise<ContentItem> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthenticated user");
 
     const itemId = crypto.randomUUID();
-    let storagePath: string | undefined = undefined;
+    let storagePath: string | undefined;
 
     if (item.file) {
       storagePath = `${user.id}/${materialId}/${itemId}`;
@@ -380,17 +452,23 @@ export const materialService = {
         .from(BUCKET_NAME)
         .upload(storagePath, item.file);
 
-      if (uploadError) throw new Error(`Storage upload error: ${uploadError.message}`);
+      if (uploadError)
+        throw new Error(`Storage upload error: ${uploadError.message}`);
     }
 
     const newItem: ContentItem = {
       id: itemId,
       name: item.name.trim(),
-      type: item.file ? 'File' : 'URL',
-      path: item.file ? storagePath : (item.url || ''),
+      type: item.file ? "File" : "URL",
+      path: item.file ? storagePath : item.url || "",
       size_bytes: item.file?.size,
-      mime_type: item.file?.type || (item.file ? 'application/octet-stream' : undefined),
-      description: item.file ? `Uploaded file for ${item.name}` : (item.url ? `Web resource: ${item.url}` : `Web resource for ${item.name}`),
+      mime_type:
+        item.file?.type || (item.file ? "application/octet-stream" : undefined),
+      description: item.file
+        ? `Uploaded file for ${item.name}`
+        : item.url
+          ? `Web resource: ${item.url}`
+          : `Web resource for ${item.name}`,
       isPrivate: options.isClassPrivate || false,
       isShared: !options.isClassPrivate,
     };
@@ -398,37 +476,43 @@ export const materialService = {
     if (options.isClassPrivate && options.classId) {
       // Fetch current custom_content
       const { data: linkData } = await supabase
-        .from('class_materials')
-        .select('custom_content')
-        .eq('class_id', options.classId)
-        .eq('material_id', materialId)
+        .from("class_materials")
+        .select("custom_content")
+        .eq("class_id", options.classId)
+        .eq("material_id", materialId)
         .single();
 
-      const existingCustom: ContentItem[] = Array.isArray(linkData?.custom_content) ? linkData.custom_content : [];
+      const existingCustom: ContentItem[] = Array.isArray(
+        linkData?.custom_content,
+      )
+        ? linkData.custom_content
+        : [];
       const updatedCustom = [...existingCustom, newItem];
 
       const { error: updateLinkErr } = await supabase
-        .from('class_materials')
+        .from("class_materials")
         .update({ custom_content: updatedCustom })
-        .eq('class_id', options.classId)
-        .eq('material_id', materialId);
+        .eq("class_id", options.classId)
+        .eq("material_id", materialId);
 
       if (updateLinkErr) throw updateLinkErr;
     } else {
       // Fetch current canonical content
       const { data: matData } = await supabase
-        .from('materials')
-        .select('content')
-        .eq('id', materialId)
+        .from("materials")
+        .select("content")
+        .eq("id", materialId)
         .single();
 
-      const existingCanonical: ContentItem[] = Array.isArray(matData?.content) ? matData.content : [];
+      const existingCanonical: ContentItem[] = Array.isArray(matData?.content)
+        ? matData.content
+        : [];
       const updatedCanonical = [...existingCanonical, newItem];
 
       const { error: updateMatErr } = await supabase
-        .from('materials')
+        .from("materials")
         .update({ content: updatedCanonical })
-        .eq('id', materialId);
+        .eq("id", materialId);
 
       if (updateMatErr) throw updateMatErr;
     }
@@ -443,17 +527,20 @@ export const materialService = {
     materialId: string,
     classId?: string,
     storagePath?: string,
-    contentItemId?: string
+    contentItemId?: string,
   ): Promise<string> {
     if (classId) {
       try {
-        const { data, error } = await supabase.functions.invoke('get-material-url', {
-          body: {
-            material_id: materialId,
-            class_id: classId,
-            content_item_id: contentItemId,
+        const { data, error } = await supabase.functions.invoke(
+          "get-material-url",
+          {
+            body: {
+              material_id: materialId,
+              class_id: classId,
+              content_item_id: contentItemId,
+            },
           },
-        });
+        );
 
         if (!error && data?.signedUrl) {
           return data.signedUrl;
@@ -467,13 +554,20 @@ export const materialService = {
           }
         }
       } catch (err) {
-        logger.warn('MATERIAL_SERVICE', 'Edge Function get-material-url fallback to client SDK', err);
+        logger.warn(
+          "MATERIAL_SERVICE",
+          "Edge Function get-material-url fallback to client SDK",
+          err,
+        );
       }
     }
 
     // Direct fallback for teacher client if path provided
     if (storagePath) {
-      if (storagePath.startsWith('http://') || storagePath.startsWith('https://')) {
+      if (
+        storagePath.startsWith("http://") ||
+        storagePath.startsWith("https://")
+      ) {
         return storagePath;
       }
       const { data, error } = await supabase.storage
@@ -491,8 +585,11 @@ export const materialService = {
   /**
    * Unlink a material from a specific class without deleting the material globally.
    */
-  async unlinkMaterialFromClass(classId: string, materialId: string): Promise<void> {
-    const { error } = await supabase.rpc('unlink_material_from_class', {
+  async unlinkMaterialFromClass(
+    classId: string,
+    materialId: string,
+  ): Promise<void> {
+    const { error } = await supabase.rpc("unlink_material_from_class", {
       p_class_id: classId,
       p_material_id: materialId,
     });
@@ -500,10 +597,10 @@ export const materialService = {
     if (error) {
       // Fallback to direct DELETE on class_materials
       const { error: directErr } = await supabase
-        .from('class_materials')
+        .from("class_materials")
         .delete()
-        .eq('class_id', classId)
-        .eq('material_id', materialId);
+        .eq("class_id", classId)
+        .eq("material_id", materialId);
 
       if (directErr) {
         throw new Error(`Failed to unlink material: ${directErr.message}`);
@@ -516,9 +613,9 @@ export const materialService = {
    */
   async archiveMaterial(materialId: string): Promise<void> {
     const { error } = await supabase
-      .from('materials')
+      .from("materials")
       .update({ is_archived: true })
-      .eq('id', materialId);
+      .eq("id", materialId);
 
     if (error) {
       throw new Error(`Failed to archive material: ${error.message}`);
@@ -530,9 +627,12 @@ export const materialService = {
    */
   async deleteMaterial(materialId: string): Promise<void> {
     // 1. Call RPC delete_material
-    const { data: deletedPaths, error: rpcError } = await supabase.rpc('delete_material', {
-      p_material_id: materialId,
-    });
+    const { data: deletedPaths, error: rpcError } = await supabase.rpc(
+      "delete_material",
+      {
+        p_material_id: materialId,
+      },
+    );
 
     if (rpcError) {
       throw new Error(`Delete material error: ${rpcError.message}`);
@@ -545,7 +645,7 @@ export const materialService = {
         .remove(deletedPaths);
 
       if (storageDelError) {
-        logger.warn('STORAGE', 'Storage files removal error', storageDelError);
+        logger.warn("STORAGE", "Storage files removal error", storageDelError);
       }
     }
   },
@@ -554,7 +654,9 @@ export const materialService = {
    * Fork material for a new class by creating an independent material record (reusing storage files).
    */
   async forkMaterial(classId: string, material: Material): Promise<Material> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthenticated user");
 
     const newMaterialId = crypto.randomUUID();
@@ -562,9 +664,9 @@ export const materialService = {
       id: newMaterialId,
       user_id: user.id,
       name: material.name,
-      category: material.category || 'Study Material',
+      category: material.category || "Study Material",
       content: material.content || [],
-      tags: material.tags || ['General'],
+      tags: material.tags || ["General"],
       due_at: material.dueAt || null,
       max_score: material.maxScore ?? 100,
       to_be_scored: material.toBeScored ?? false,
@@ -572,26 +674,28 @@ export const materialService = {
     };
 
     const { data: insertedMat, error: insertError } = await supabase
-      .from('materials')
+      .from("materials")
       .insert(materialInsertPayload)
       .select()
       .single();
 
     if (insertError) {
-      logger.error('MATERIAL_SERVICE', 'Fork material insert failed', insertError);
+      logger.error(
+        "MATERIAL_SERVICE",
+        "Fork material insert failed",
+        insertError,
+      );
       throw new Error(`Failed to fork material: ${insertError.message}`);
     }
 
     // Link new independent material to target class
-    const { error: linkError } = await supabase
-      .from('class_materials')
-      .insert({
-        class_id: classId,
-        material_id: newMaterialId,
-      });
+    const { error: linkError } = await supabase.from("class_materials").insert({
+      class_id: classId,
+      material_id: newMaterialId,
+    });
 
     if (linkError) {
-      logger.error('MATERIAL_SERVICE', 'Class link error on fork', linkError);
+      logger.error("MATERIAL_SERVICE", "Class link error on fork", linkError);
       throw new Error(`Failed to link forked material: ${linkError.message}`);
     }
 
@@ -601,7 +705,7 @@ export const materialService = {
       category: insertedMat.category as ContentCategory,
       content: insertedMat.content as ContentItem[],
       uploadDate: insertedMat.created_at,
-      size: material.size || '0 MB',
+      size: material.size || "0 MB",
       tags: insertedMat.tags || [],
       dueAt: insertedMat.due_at || undefined,
       maxScore: insertedMat.max_score || undefined,
@@ -613,16 +717,21 @@ export const materialService = {
   /**
    * Link an existing material directly to a class as a shared reference.
    */
-  async linkSharedMaterial(classId: string, material: Material): Promise<Material> {
-    const { error: linkError } = await supabase
-      .from('class_materials')
-      .insert({
-        class_id: classId,
-        material_id: material.id,
-      });
+  async linkSharedMaterial(
+    classId: string,
+    material: Material,
+  ): Promise<Material> {
+    const { error: linkError } = await supabase.from("class_materials").insert({
+      class_id: classId,
+      material_id: material.id,
+    });
 
     if (linkError) {
-      logger.warn('MATERIAL_SERVICE', 'Class link error on shared link', linkError);
+      logger.warn(
+        "MATERIAL_SERVICE",
+        "Class link error on shared link",
+        linkError,
+      );
     }
 
     return { ...material };
@@ -631,10 +740,14 @@ export const materialService = {
   /**
    * Duplicate material (defaults to forking for complete class-level rubric isolation).
    */
-  async duplicateMaterial(classId: string, material: Material, fork: boolean = true): Promise<Material> {
+  async duplicateMaterial(
+    classId: string,
+    material: Material,
+    fork: boolean = true,
+  ): Promise<Material> {
     if (fork) {
       return this.forkMaterial(classId, material);
     }
     return this.linkSharedMaterial(classId, material);
-  }
+  },
 };

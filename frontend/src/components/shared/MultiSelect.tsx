@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Check, ChevronDown, X } from 'lucide-react';
+import { Check, ChevronDown, X } from "lucide-react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface MultiSelectProps {
   id?: string;
@@ -15,20 +16,23 @@ export function MultiSelect({
   options,
   selectedValues,
   onChange,
-  placeholder = 'Select options...',
-  className = '',
+  placeholder = "Select options...",
+  className = "",
 }: MultiSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const toggleOption = (option: string) => {
@@ -76,7 +80,9 @@ export function MultiSelect({
       {isOpen && (
         <div className="absolute top-full left-0 w-full mt-1 bg-surface border border-border-color rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto overflow-x-hidden backdrop-blur-xl">
           {options.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-muted-text">No options available</div>
+            <div className="px-3 py-2 text-xs text-muted-text">
+              No options available
+            </div>
           ) : (
             options.map((option) => {
               const isSelected = selectedValues.includes(option);
@@ -86,7 +92,11 @@ export function MultiSelect({
                   onClick={() => toggleOption(option)}
                   className="px-3 py-2 text-xs text-primary-text hover:bg-elevated cursor-pointer flex items-center justify-between transition-colors"
                 >
-                  <span className={isSelected ? 'font-semibold text-primary' : ''}>{option}</span>
+                  <span
+                    className={isSelected ? "font-semibold text-primary" : ""}
+                  >
+                    {option}
+                  </span>
                   {isSelected && <Check className="w-3.5 h-3.5 text-primary" />}
                 </div>
               );

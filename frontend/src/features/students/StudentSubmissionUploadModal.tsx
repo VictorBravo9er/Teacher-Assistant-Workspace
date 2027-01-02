@@ -1,20 +1,30 @@
-import React, { useState, useEffect } from 'react';
 import {
-  Student,
-  Material,
-  StudentSubmission,
-  ContentItem,
-} from '@/types/main';
-import { studentService } from '@/services/studentService';
-import {
-  UploadCloud,
+  Check,
   FileText,
   Link as LinkIcon,
-  Check,
-  Paperclip,
   Loader2,
-} from 'lucide-react';
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, FormField, Input, Textarea } from '@/components/ui';
+  Paperclip,
+  UploadCloud,
+} from "lucide-react";
+import type React from "react";
+import { useEffect, useState } from "react";
+import {
+  Button,
+  FormField,
+  Input,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Textarea,
+} from "@/components/ui";
+import { studentService } from "@/services/studentService";
+import type {
+  ContentItem,
+  Material,
+  Student,
+  StudentSubmission,
+} from "@/types/main";
 
 interface StudentSubmissionUploadModalProps {
   isOpen: boolean;
@@ -22,7 +32,10 @@ interface StudentSubmissionUploadModalProps {
   classId: string;
   student: Student;
   materials: Material[];
-  onSubmissionCreated: (studentId: string, submission: StudentSubmission) => void;
+  onSubmissionCreated: (
+    studentId: string,
+    submission: StudentSubmission,
+  ) => void;
   onTriggerToast?: (msg: string) => void;
 }
 
@@ -35,20 +48,20 @@ export default function StudentSubmissionUploadModal({
   onSubmissionCreated,
   onTriggerToast,
 }: StudentSubmissionUploadModalProps) {
-  const [mode, setMode] = useState<'file' | 'url' | 'text'>('file');
+  const [mode, setMode] = useState<"file" | "url" | "text">("file");
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>(
-    materials.find((m) => m.toBeScored)?.id || (materials[0]?.id || '')
+    materials.find((m) => m.toBeScored)?.id || materials[0]?.id || "",
   );
-  const [customTitle, setCustomTitle] = useState('');
+  const [customTitle, setCustomTitle] = useState("");
   const [fileObj, setFileObj] = useState<File | null>(null);
-  const [urlInput, setUrlInput] = useState('');
-  const [textContent, setTextContent] = useState('');
-  const [status, setStatus] = useState<'Submitted' | 'Pending'>('Submitted');
+  const [urlInput, setUrlInput] = useState("");
+  const [textContent, setTextContent] = useState("");
+  const [status, setStatus] = useState<"Submitted" | "Pending">("Submitted");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(15);
 
   useEffect(() => {
-    if (!isSubmitting || mode !== 'file') {
+    if (!isSubmitting || mode !== "file") {
       setUploadProgress(15);
       return;
     }
@@ -64,30 +77,34 @@ export default function StudentSubmissionUploadModal({
   if (!isOpen) return null;
 
   const selectedMaterial = materials.find((m) => m.id === selectedMaterialId);
-  const displayTitle = selectedMaterial ? selectedMaterial.name : customTitle || 'Untitled Assignment';
+  const displayTitle = selectedMaterial
+    ? selectedMaterial.name
+    : customTitle || "Untitled Assignment";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (mode === 'url' && !urlInput.trim()) {
-      if (onTriggerToast) onTriggerToast('Please enter a valid submission URL.');
+    if (mode === "url" && !urlInput.trim()) {
+      if (onTriggerToast)
+        onTriggerToast("Please enter a valid submission URL.");
       return;
     }
-    if (mode === 'text' && !textContent.trim()) {
-      if (onTriggerToast) onTriggerToast('Please enter text content for the submission.');
+    if (mode === "text" && !textContent.trim()) {
+      if (onTriggerToast)
+        onTriggerToast("Please enter text content for the submission.");
       return;
     }
 
     // 1. Optimistic non-blocking flow for URL or Text entries
-    if (mode === 'url' || mode === 'text') {
+    if (mode === "url" || mode === "text") {
       const itemId = crypto.randomUUID();
       const contentItems: ContentItem[] =
-        mode === 'url'
+        mode === "url"
           ? [
               {
                 id: itemId,
                 name: displayTitle,
-                type: 'URL',
+                type: "URL",
                 value: urlInput.trim(),
                 path: urlInput.trim(),
                 description: `Online link submission`,
@@ -97,9 +114,9 @@ export default function StudentSubmissionUploadModal({
               {
                 id: itemId,
                 name: `${displayTitle} (Text Excerpt)`,
-                type: 'Text',
+                type: "Text",
                 value: textContent.trim(),
-                path: '',
+                path: "",
                 description: textContent.trim(),
               },
             ];
@@ -116,7 +133,8 @@ export default function StudentSubmissionUploadModal({
       };
 
       onSubmissionCreated(student.id, optimisticSub);
-      if (onTriggerToast) onTriggerToast(`Logged submission for ${student.name}`);
+      if (onTriggerToast)
+        onTriggerToast(`Logged submission for ${student.name}`);
       onClose();
 
       studentService
@@ -128,14 +146,15 @@ export default function StudentSubmissionUploadModal({
         })
         .catch((err: unknown) => {
           const msg = err instanceof Error ? err.message : String(err);
-          if (onTriggerToast) onTriggerToast(`Failed to persist submission: ${msg}`);
+          if (onTriggerToast)
+            onTriggerToast(`Failed to persist submission: ${msg}`);
         });
       return;
     }
 
     // 2. Blocking progress bar flow for binary file uploads
     if (!fileObj) {
-      if (onTriggerToast) onTriggerToast('Please select a file to upload.');
+      if (onTriggerToast) onTriggerToast("Please select a file to upload.");
       return;
     }
 
@@ -143,27 +162,32 @@ export default function StudentSubmissionUploadModal({
     try {
       const fileName = fileObj.name;
       const targetMaterialId = selectedMaterialId || crypto.randomUUID();
-      const { itemId, storagePath, sizeBytes, mimeType } = await studentService.uploadSubmissionFile(targetMaterialId, fileObj);
+      const { itemId, storagePath, sizeBytes, mimeType } =
+        await studentService.uploadSubmissionFile(targetMaterialId, fileObj);
 
       const contentItems: ContentItem[] = [
         {
           id: itemId,
           name: fileName,
-          type: 'File',
+          type: "File",
           value: fileName,
           path: storagePath,
           size_bytes: sizeBytes || fileObj.size,
-          mime_type: mimeType || fileObj.type || 'application/octet-stream',
+          mime_type: mimeType || fileObj.type || "application/octet-stream",
           description: `Student turn-in document for ${displayTitle}`,
         },
       ];
 
-      const created = await studentService.createStudentSubmission(classId, student.id, {
-        materialId: selectedMaterialId || undefined,
-        content: contentItems,
-        status: status,
-        dueAt: selectedMaterial?.dueAt || new Date().toISOString(),
-      });
+      const created = await studentService.createStudentSubmission(
+        classId,
+        student.id,
+        {
+          materialId: selectedMaterialId || undefined,
+          content: contentItems,
+          status: status,
+          dueAt: selectedMaterial?.dueAt || new Date().toISOString(),
+        },
+      );
 
       setUploadProgress(100);
       const enriched: StudentSubmission = {
@@ -172,7 +196,8 @@ export default function StudentSubmissionUploadModal({
       };
 
       onSubmissionCreated(student.id, enriched);
-      if (onTriggerToast) onTriggerToast(`Logged submission for ${student.name}`);
+      if (onTriggerToast)
+        onTriggerToast(`Logged submission for ${student.name}`);
       onClose();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -183,25 +208,33 @@ export default function StudentSubmissionUploadModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={() => !isSubmitting && onClose()} id="student-submission-upload-modal" size="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={() => !isSubmitting && onClose()}
+      id="student-submission-upload-modal"
+      size="md"
+    >
       <ModalHeader
         title="Log Student Submission"
-        subtitle={`Student: ${student.name} (${student.rollNumber || (student.id ? student.id.slice(0, 8).toUpperCase() : 'Unassigned')})`}
+        subtitle={`Student: ${student.name} (${student.rollNumber || (student.id ? student.id.slice(0, 8).toUpperCase() : "Unassigned")})`}
         icon={<UploadCloud className="w-5 h-5 text-success" />}
         onClose={() => !isSubmitting && onClose()}
       />
 
       <form onSubmit={handleSubmit}>
         <ModalBody className="p-6 space-y-4 relative">
-          {isSubmitting && mode === 'file' && (
+          {isSubmitting && mode === "file" && (
             <div className="absolute inset-0 bg-surface/90 backdrop-blur-[2px] z-20 rounded-2xl flex flex-col items-center justify-center p-6 text-center gap-3 animate-fade-in">
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-primary-text">
-                  Uploading {fileObj?.name || 'Document'}...
+                  Uploading {fileObj?.name || "Document"}...
                 </p>
                 <p className="text-xs text-muted-text">
-                  {fileObj ? `${(fileObj.size / (1024 * 1024)).toFixed(2)} MB` : ''} • Transferring binary file to classroom storage vault
+                  {fileObj
+                    ? `${(fileObj.size / (1024 * 1024)).toFixed(2)} MB`
+                    : ""}{" "}
+                  • Transferring binary file to classroom storage vault
                 </p>
               </div>
               <div className="w-full max-w-xs space-y-1.5 pt-1">
@@ -229,7 +262,8 @@ export default function StudentSubmissionUploadModal({
             >
               {materials.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name} ({m.category}) {m.toBeScored ? `• Max ${m.maxScore || 100} pts` : ''}
+                  {m.name} ({m.category}){" "}
+                  {m.toBeScored ? `• Max ${m.maxScore || 100} pts` : ""}
                 </option>
               ))}
               <option value="">+ Custom / Unlinked Submission</option>
@@ -254,11 +288,11 @@ export default function StudentSubmissionUploadModal({
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => setMode('file')}
+                onClick={() => setMode("file")}
                 className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  mode === 'file'
-                    ? 'bg-primary/10 border-primary text-primary shadow-sm'
-                    : 'bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text'
+                  mode === "file"
+                    ? "bg-primary/10 border-primary text-primary shadow-sm"
+                    : "bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text"
                 }`}
               >
                 <Paperclip className="w-3.5 h-3.5" />
@@ -266,11 +300,11 @@ export default function StudentSubmissionUploadModal({
               </button>
               <button
                 type="button"
-                onClick={() => setMode('url')}
+                onClick={() => setMode("url")}
                 className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  mode === 'url'
-                    ? 'bg-primary/10 border-primary text-primary shadow-sm'
-                    : 'bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text'
+                  mode === "url"
+                    ? "bg-primary/10 border-primary text-primary shadow-sm"
+                    : "bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text"
                 }`}
               >
                 <LinkIcon className="w-3.5 h-3.5" />
@@ -278,11 +312,11 @@ export default function StudentSubmissionUploadModal({
               </button>
               <button
                 type="button"
-                onClick={() => setMode('text')}
+                onClick={() => setMode("text")}
                 className={`py-2 text-xs font-semibold rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  mode === 'text'
-                    ? 'bg-primary/10 border-primary text-primary shadow-sm'
-                    : 'bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text'
+                  mode === "text"
+                    ? "bg-primary/10 border-primary text-primary shadow-sm"
+                    : "bg-elevated/40 border-border-color text-secondary-text hover:text-primary-text"
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -291,31 +325,36 @@ export default function StudentSubmissionUploadModal({
             </div>
           </div>
 
-          {mode === 'file' && (
+          {mode === "file" && (
             <div className="space-y-2">
               <div className="border border-dashed border-border-color hover:border-primary/50 rounded-2xl p-4 text-center space-y-2 bg-elevated/30 transition-colors">
                 <input
                   type="file"
                   id="submission-file-input"
-                  onChange={(e) => setFileObj(e.target.files ? e.target.files[0] : null)}
+                  onChange={(e) =>
+                    setFileObj(e.target.files ? e.target.files[0] : null)
+                  }
                   className="hidden"
                 />
-                <label htmlFor="submission-file-input" className="cursor-pointer block space-y-1">
+                <label
+                  htmlFor="submission-file-input"
+                  className="cursor-pointer block space-y-1"
+                >
                   <UploadCloud className="w-7 h-7 text-primary mx-auto" />
                   <span className="text-xs font-bold text-primary block">
-                    {fileObj ? fileObj.name : 'Choose File to Attach'}
+                    {fileObj ? fileObj.name : "Choose File to Attach"}
                   </span>
                   <span className="text-[10px] text-muted-text font-mono block">
                     {fileObj
                       ? `${(fileObj.size / 1024).toFixed(1)} KB`
-                      : 'PDF, Word, Images, Scanned Homework Sheets'}
+                      : "PDF, Word, Images, Scanned Homework Sheets"}
                   </span>
                 </label>
               </div>
             </div>
           )}
 
-          {mode === 'url' && (
+          {mode === "url" && (
             <FormField label="External Google Doc / GitHub / Resource URL">
               <Input
                 type="url"
@@ -327,7 +366,7 @@ export default function StudentSubmissionUploadModal({
             </FormField>
           )}
 
-          {mode === 'text' && (
+          {mode === "text" && (
             <FormField label="Typed Student Response / Transcribed Calculations">
               <Textarea
                 rows={4}
@@ -340,15 +379,17 @@ export default function StudentSubmissionUploadModal({
           )}
 
           <div className="flex items-center justify-between pt-2 border-t border-border-color">
-            <span className="text-xs font-medium text-secondary-text">Initial State:</span>
+            <span className="text-xs font-medium text-secondary-text">
+              Initial State:
+            </span>
             <div className="flex items-center gap-2">
               <label className="flex items-center gap-1.5 text-xs text-secondary-text cursor-pointer">
                 <input
                   type="radio"
                   name="sub-status"
                   value="Submitted"
-                  checked={status === 'Submitted'}
-                  onChange={() => setStatus('Submitted')}
+                  checked={status === "Submitted"}
+                  onChange={() => setStatus("Submitted")}
                   className="accent-primary"
                 />
                 Submitted (Ready to grade)
@@ -358,8 +399,8 @@ export default function StudentSubmissionUploadModal({
                   type="radio"
                   name="sub-status"
                   value="Pending"
-                  checked={status === 'Pending'}
-                  onChange={() => setStatus('Pending')}
+                  checked={status === "Pending"}
+                  onChange={() => setStatus("Pending")}
                   className="accent-primary"
                 />
                 Pending Review

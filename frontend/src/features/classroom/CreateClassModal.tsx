@@ -1,18 +1,53 @@
-import React, { useState, useMemo } from 'react';
-import { Building2, MapPin, Map, Globe, Shield, Sparkles, AlertCircle, Layers, Copy, Link2 } from 'lucide-react';
-import { InstituteAutocompleteField, Institute } from '@/components/shared/InstituteAutocompleteField';
-import { GEOGRAPHY_DATA, DEFAULT_COUNTRY, sanitizeLocationInput } from '@/data/geography';
-import { instituteService, InstituteSummary } from '@/services/instituteService';
-import { secureStorage } from '@/lib/storage';
-import { Constants } from '@/types/db';
-import { Template } from '@/types/main';
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, FormField, Input } from '@/components/ui';
+import {
+  AlertCircle,
+  Building2,
+  Copy,
+  Globe,
+  Layers,
+  Link2,
+  Map,
+  MapPin,
+  Shield,
+  Sparkles,
+} from "lucide-react";
+import type React from "react";
+import { useMemo, useState } from "react";
+import {
+  type Institute,
+  InstituteAutocompleteField,
+} from "@/components/shared/InstituteAutocompleteField";
+import {
+  Button,
+  FormField,
+  Input,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from "@/components/ui";
+import {
+  DEFAULT_COUNTRY,
+  GEOGRAPHY_DATA,
+  sanitizeLocationInput,
+} from "@/data/geography";
+import { secureStorage } from "@/lib/storage";
+import {
+  type InstituteSummary,
+  instituteService,
+} from "@/services/instituteService";
+import { Constants } from "@/types/db";
+import type { Template } from "@/types/main";
 
 interface CreateClassModalProps {
   isOpen: boolean;
   onClose: () => void;
   templates?: Template[];
-  onCreateClass: (name: string, templateId?: string, instituteId?: string, forkMaterials?: boolean) => void;
+  onCreateClass: (
+    name: string,
+    templateId?: string,
+    instituteId?: string,
+    forkMaterials?: boolean,
+  ) => void;
   onTriggerToast: (text: string) => void;
 }
 
@@ -23,23 +58,25 @@ export default function CreateClassModal({
   onCreateClass,
   onTriggerToast,
 }: CreateClassModalProps) {
-  const [className, setClassName] = useState('');
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [className, setClassName] = useState("");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [forkMaterials, setForkMaterials] = useState<boolean>(true);
-  const [mode, setMode] = useState<'existing' | 'new'>('existing');
+  const [mode, setMode] = useState<"existing" | "new">("existing");
 
   // Existing mode
-  const [instituteSearch, setInstituteSearch] = useState('');
-  const [selectedInstitute, setSelectedInstitute] = useState<Institute | null>(null);
+  const [instituteSearch, setInstituteSearch] = useState("");
+  const [selectedInstitute, setSelectedInstitute] = useState<Institute | null>(
+    null,
+  );
 
   // New mode
-  const [newInstName, setNewInstName] = useState('');
+  const [newInstName, setNewInstName] = useState("");
   const [newInstType, setNewInstType] = useState<string>(
     Constants.public.Enums.institute_type[0],
   );
-  const [newInstDistrict, setNewInstDistrict] = useState('');
-  const [newInstCity, setNewInstCity] = useState('');
-  const [newInstState, setNewInstState] = useState('');
+  const [newInstDistrict, setNewInstDistrict] = useState("");
+  const [newInstCity, setNewInstCity] = useState("");
+  const [newInstState, setNewInstState] = useState("");
   const [newInstCountry, setNewInstCountry] = useState(DEFAULT_COUNTRY);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,16 +89,24 @@ export default function CreateClassModal({
 
   const availableDistricts = useMemo(() => {
     if (!newInstState) return [];
-    return (GEOGRAPHY_DATA[newInstCountry]?.states[newInstState] || []).slice().sort();
+    return (GEOGRAPHY_DATA[newInstCountry]?.states[newInstState] || [])
+      .slice()
+      .sort();
   }, [newInstCountry, newInstState]);
 
   const availableCities = useMemo(() => {
     if (!newInstState) return [];
-    const cached = secureStorage.getCachedItemWithTTL<InstituteSummary[]>('edu_institutes_directory') || [];
+    const cached =
+      secureStorage.getCachedItemWithTTL<InstituteSummary[]>(
+        "edu_institutes_directory",
+      ) || [];
     const set = new Set<string>();
     cached.forEach((inst) => {
-      const matchState = inst.state?.toLowerCase() === newInstState.toLowerCase();
-      const matchDistrict = !newInstDistrict || inst.district?.toLowerCase() === newInstDistrict.toLowerCase();
+      const matchState =
+        inst.state?.toLowerCase() === newInstState.toLowerCase();
+      const matchDistrict =
+        !newInstDistrict ||
+        inst.district?.toLowerCase() === newInstDistrict.toLowerCase();
       if (matchState && matchDistrict && inst.city) {
         set.add(inst.city);
       }
@@ -72,31 +117,34 @@ export default function CreateClassModal({
   if (!isOpen) return null;
 
   const selectedTemplate = templates.find((t) => t.id === selectedTemplateId);
-  const templateHasMaterials = selectedTemplate && selectedTemplate.materialsPreset && selectedTemplate.materialsPreset.length > 0;
+  const templateHasMaterials =
+    selectedTemplate &&
+    selectedTemplate.materialsPreset &&
+    selectedTemplate.materialsPreset.length > 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!className.trim()) {
-      setError('Class name is required.');
+      setError("Class name is required.");
       return;
     }
 
     setIsSubmitting(true);
     setError(null);
 
-    let finalInstituteId: string | undefined = undefined;
+    let finalInstituteId: string | undefined;
 
     try {
-      if (mode === 'existing') {
+      if (mode === "existing") {
         if (!selectedInstitute) {
-          setError('Please select an institute from the dropdown.');
+          setError("Please select an institute from the dropdown.");
           setIsSubmitting(false);
           return;
         }
         finalInstituteId = selectedInstitute.id;
       } else {
         if (!newInstName.trim()) {
-          setError('Institute name is required.');
+          setError("Institute name is required.");
           setIsSubmitting(false);
           return;
         }
@@ -111,30 +159,31 @@ export default function CreateClassModal({
         });
 
         finalInstituteId = newInstitute.id;
-        onTriggerToast('New institute registered successfully.');
+        onTriggerToast("New institute registered successfully.");
       }
 
       onCreateClass(
         className.trim(),
         selectedTemplateId || undefined,
         finalInstituteId,
-        forkMaterials
+        forkMaterials,
       );
 
-      setClassName('');
-      setSelectedTemplateId('');
+      setClassName("");
+      setSelectedTemplateId("");
       setForkMaterials(true);
-      setInstituteSearch('');
+      setInstituteSearch("");
       setSelectedInstitute(null);
-      setNewInstName('');
-      setNewInstDistrict('');
-      setNewInstCity('');
-      setNewInstState('');
+      setNewInstName("");
+      setNewInstDistrict("");
+      setNewInstCity("");
+      setNewInstState("");
       setNewInstCountry(DEFAULT_COUNTRY);
       onClose();
     } catch (err: unknown) {
-      console.error('Create class/institute failed:', err);
-      const errMsg = err instanceof Error ? err.message : 'An unexpected error occurred.';
+      console.error("Create class/institute failed:", err);
+      const errMsg =
+        err instanceof Error ? err.message : "An unexpected error occurred.";
       setError(errMsg);
     } finally {
       setIsSubmitting(false);
@@ -183,7 +232,8 @@ export default function CreateClassModal({
                     <option value="">None (Start from scratch)</option>
                     {templates.map((tpl) => (
                       <option key={tpl.id} value={tpl.id}>
-                        {tpl.name} ({tpl.materialsPreset?.length || 0} materials, {tpl.instructions?.length || 0} rubrics)
+                        {tpl.name} ({tpl.materialsPreset?.length || 0}{" "}
+                        materials, {tpl.instructions?.length || 0} rubrics)
                       </option>
                     ))}
                   </select>
@@ -201,8 +251,8 @@ export default function CreateClassModal({
                       onClick={() => setForkMaterials(true)}
                       className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                         forkMaterials
-                          ? 'bg-primary/5 border-primary/40 ring-1 ring-primary/20'
-                          : 'bg-surface/60 border-border-color/60 hover:bg-elevated/50'
+                          ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
+                          : "bg-surface/60 border-border-color/60 hover:bg-elevated/50"
                       }`}
                     >
                       <input
@@ -218,7 +268,9 @@ export default function CreateClassModal({
                           Independent Copies (Recommended)
                         </span>
                         <p className="text-[11px] text-muted-text mt-0.5 leading-snug">
-                          Creates dedicated material records for this class. Modifying rubrics or contents here will not alter the template or other classes.
+                          Creates dedicated material records for this class.
+                          Modifying rubrics or contents here will not alter the
+                          template or other classes.
                         </p>
                       </div>
                     </label>
@@ -227,8 +279,8 @@ export default function CreateClassModal({
                       onClick={() => setForkMaterials(false)}
                       className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                         !forkMaterials
-                          ? 'bg-primary/5 border-primary/40 ring-1 ring-primary/20'
-                          : 'bg-surface/60 border-border-color/60 hover:bg-elevated/50'
+                          ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
+                          : "bg-surface/60 border-border-color/60 hover:bg-elevated/50"
                       }`}
                     >
                       <input
@@ -244,7 +296,9 @@ export default function CreateClassModal({
                           Shared Reference
                         </span>
                         <p className="text-[11px] text-muted-text mt-0.5 leading-snug">
-                          Links directly to the template materials. Edits to rubrics or content will sync across all linked classes and templates.
+                          Links directly to the template materials. Edits to
+                          rubrics or content will sync across all linked classes
+                          and templates.
                         </p>
                       </div>
                     </label>
@@ -264,13 +318,13 @@ export default function CreateClassModal({
                   id="create-class-mode-existing-button"
                   type="button"
                   onClick={() => {
-                    setMode('existing');
+                    setMode("existing");
                     setError(null);
                   }}
                   className={`px-3 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
-                    mode === 'existing'
-                      ? 'bg-surface text-primary shadow-sm'
-                      : 'text-muted-text hover:text-primary-text'
+                    mode === "existing"
+                      ? "bg-surface text-primary shadow-sm"
+                      : "text-muted-text hover:text-primary-text"
                   }`}
                 >
                   Select Existing
@@ -279,13 +333,13 @@ export default function CreateClassModal({
                   id="create-class-mode-new-button"
                   type="button"
                   onClick={() => {
-                    setMode('new');
+                    setMode("new");
                     setError(null);
                   }}
                   className={`px-3 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
-                    mode === 'new'
-                      ? 'bg-surface text-primary shadow-sm'
-                      : 'text-muted-text hover:text-primary-text'
+                    mode === "new"
+                      ? "bg-surface text-primary shadow-sm"
+                      : "text-muted-text hover:text-primary-text"
                   }`}
                 >
                   Add New
@@ -293,7 +347,7 @@ export default function CreateClassModal({
               </div>
             </div>
 
-            {mode === 'existing' ? (
+            {mode === "existing" ? (
               <InstituteAutocompleteField
                 label="Search Institute"
                 icon={<Building2 className="w-full h-full" />}
@@ -322,9 +376,9 @@ export default function CreateClassModal({
                         value={newInstCountry}
                         onChange={(e) => {
                           setNewInstCountry(e.target.value);
-                          setNewInstState('');
-                          setNewInstDistrict('');
-                          setNewInstCity('');
+                          setNewInstState("");
+                          setNewInstDistrict("");
+                          setNewInstCity("");
                         }}
                         className="w-full bg-surface border border-border-color rounded-xl py-2 pl-9 pr-3 text-xs focus:outline-none focus:border-primary transition-all appearance-none text-primary-text cursor-pointer"
                       >
@@ -345,8 +399,8 @@ export default function CreateClassModal({
                         value={newInstState}
                         onChange={(e) => {
                           setNewInstState(e.target.value);
-                          setNewInstDistrict('');
-                          setNewInstCity('');
+                          setNewInstDistrict("");
+                          setNewInstCity("");
                         }}
                         className="w-full bg-surface border border-border-color rounded-xl py-2 pl-9 pr-3 text-xs focus:outline-none focus:border-primary transition-all appearance-none text-primary-text cursor-pointer"
                       >
@@ -375,7 +429,9 @@ export default function CreateClassModal({
                         className="w-full bg-surface border border-border-color rounded-xl py-2 pl-9 pr-3 text-xs focus:outline-none focus:border-primary transition-all appearance-none text-primary-text cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <option value="">
-                          {newInstState ? 'Select District' : 'Select State First'}
+                          {newInstState
+                            ? "Select District"
+                            : "Select State First"}
                         </option>
                         {availableDistricts.map((dist) => (
                           <option key={dist} value={dist}>
@@ -395,8 +451,14 @@ export default function CreateClassModal({
                         list="available-cities-list"
                         value={newInstCity}
                         onChange={(e) => setNewInstCity(e.target.value)}
-                        onBlur={() => setNewInstCity(sanitizeLocationInput(newInstCity))}
-                        placeholder={newInstDistrict ? `e.g. ${newInstDistrict} Central` : 'Enter city or campus'}
+                        onBlur={() =>
+                          setNewInstCity(sanitizeLocationInput(newInstCity))
+                        }
+                        placeholder={
+                          newInstDistrict
+                            ? `e.g. ${newInstDistrict} Central`
+                            : "Enter city or campus"
+                        }
                         className="w-full bg-surface border border-border-color rounded-xl py-2 pl-9 pr-3 text-xs focus:outline-none focus:border-primary transition-all text-primary-text"
                       />
                       <datalist id="available-cities-list">

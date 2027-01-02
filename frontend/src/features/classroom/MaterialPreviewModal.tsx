@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Material, ContentItem } from '@/types/main';
-import { materialService } from '@/services/materialService';
 import {
-  FileText,
+  BookOpen,
+  Check,
+  Copy,
   Download,
   ExternalLink,
+  FileText,
+  Link2,
   Maximize2,
   Minimize2,
-  Copy,
-  Check,
-  BookOpen,
-  Link2,
-} from 'lucide-react';
-import { Button, Badge, Modal, ModalHeader, ModalBody } from '@/components/ui';
+} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Badge, Button, Modal, ModalBody, ModalHeader } from "@/components/ui";
+import { materialService } from "@/services/materialService";
+import type { ContentItem, Material } from "@/types/main";
 
 interface MaterialPreviewModalProps {
   isOpen: boolean;
@@ -37,39 +37,42 @@ export default function MaterialPreviewModal({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
-  const firstItem: ContentItem | undefined = material.content && material.content[0];
-  const isUrl = firstItem?.type === 'URL' || material.category === 'Link';
-  const rawPath = firstItem?.path || firstItem?.value || '';
+  const firstItem: ContentItem | undefined =
+    material.content && material.content[0];
+  const isUrl = firstItem?.type === "URL" || material.category === "Link";
+  const rawPath = firstItem?.path || firstItem?.value || "";
 
   const isTextSubmission =
-    firstItem?.type === 'Text' ||
-    firstItem?.path?.startsWith('text://') ||
-    rawPath.startsWith('text://') ||
-    (material.category === 'Note' && Boolean(firstItem?.value || firstItem?.description));
+    firstItem?.type === "Text" ||
+    firstItem?.path?.startsWith("text://") ||
+    rawPath.startsWith("text://") ||
+    (material.category === "Note" &&
+      Boolean(firstItem?.value || firstItem?.description));
 
-  const isGradeLog = firstItem?.path?.startsWith('grade://') || rawPath.startsWith('grade://');
+  const isGradeLog =
+    firstItem?.path?.startsWith("grade://") || rawPath.startsWith("grade://");
   const isStorageFile = Boolean(
-    firstItem?.type === 'File' &&
-    firstItem?.path &&
-    !isTextSubmission &&
-    !isGradeLog &&
-    !firstItem.path.startsWith('http') &&
-    !firstItem.path.startsWith('blob:')
+    firstItem?.type === "File" &&
+      firstItem?.path &&
+      !isTextSubmission &&
+      !isGradeLog &&
+      !firstItem.path.startsWith("http") &&
+      !firstItem.path.startsWith("blob:"),
   );
 
   const textBody =
     firstItem?.value ||
     firstItem?.description ||
     (material as any).description ||
-    '';
+    "";
   const wordCount = textBody.trim() ? textBody.trim().split(/\s+/).length : 0;
   const charCount = textBody.length;
 
   const isPdf =
-    rawPath.toLowerCase().endsWith('.pdf') ||
-    (firstItem?.name || material.name).toLowerCase().endsWith('.pdf');
+    rawPath.toLowerCase().endsWith(".pdf") ||
+    (firstItem?.name || material.name).toLowerCase().endsWith(".pdf");
   const isImage = /\.(jpg|jpeg|png|webp|svg|gif)$/i.test(
-    rawPath || firstItem?.name || material.name
+    rawPath || firstItem?.name || material.name,
   );
 
   useEffect(() => {
@@ -96,13 +99,13 @@ export default function MaterialPreviewModal({
           material.id,
           classId,
           firstItem?.path,
-          firstItem?.id
+          firstItem?.id,
         );
         if (active) setSignedUrl(url);
       } catch (err: any) {
-        console.warn('Could not generate signed URL:', err);
+        console.warn("Could not generate signed URL:", err);
         if (active) {
-          if (rawPath.startsWith('http') || rawPath.startsWith('blob:')) {
+          if (rawPath.startsWith("http") || rawPath.startsWith("blob:")) {
             setSignedUrl(rawPath);
           }
         }
@@ -115,7 +118,16 @@ export default function MaterialPreviewModal({
     return () => {
       active = false;
     };
-  }, [material, classId, isUrl, isTextSubmission, isGradeLog, isStorageFile, rawPath, firstItem]);
+  }, [
+    material,
+    classId,
+    isUrl,
+    isTextSubmission,
+    isGradeLog,
+    isStorageFile,
+    rawPath,
+    firstItem,
+  ]);
 
   const handleCopyLink = () => {
     const targetUrl = signedUrl || rawPath;
@@ -123,14 +135,14 @@ export default function MaterialPreviewModal({
       navigator.clipboard.writeText(targetUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
-      if (onTriggerToast) onTriggerToast('Material link copied to clipboard!');
+      if (onTriggerToast) onTriggerToast("Material link copied to clipboard!");
     }
   };
 
   const handleDownload = () => {
     const targetUrl = signedUrl || rawPath;
     if (targetUrl) {
-      window.open(targetUrl, '_blank');
+      window.open(targetUrl, "_blank");
     }
   };
 
@@ -139,7 +151,8 @@ export default function MaterialPreviewModal({
       navigator.clipboard.writeText(textBody);
       setCopiedText(true);
       setTimeout(() => setCopiedText(false), 2000);
-      if (onTriggerToast) onTriggerToast('Submission text copied to clipboard!');
+      if (onTriggerToast)
+        onTriggerToast("Submission text copied to clipboard!");
     }
   };
 
@@ -148,38 +161,38 @@ export default function MaterialPreviewModal({
       isOpen={isOpen}
       onClose={onClose}
       id="material-preview-modal"
-      size={isFullscreen ? 'full' : 'xl'}
+      size={isFullscreen ? "full" : "xl"}
     >
       <ModalHeader
         title={material.name}
         subtitle={
           <span className="flex items-center gap-2 text-[10px] text-muted-text font-mono mt-0.5">
             <span>
-              Size:{' '}
+              Size:{" "}
               {material.size ||
                 (firstItem?.size_bytes
                   ? `${(firstItem.size_bytes / (1024 * 1024)).toFixed(2)} MB`
-                  : '0 MB')}
+                  : "0 MB")}
             </span>
             <span>•</span>
             <span>
-              Uploaded:{' '}
+              Uploaded:{" "}
               {material.uploadDate
-                ? new Date(material.uploadDate).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
+                ? new Date(material.uploadDate).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
                   })
-                : 'Recently'}
+                : "Recently"}
             </span>
             {material.dueAt && (
               <>
                 <span>•</span>
                 <span className="text-warning font-semibold">
-                  Due:{' '}
-                  {new Date(material.dueAt).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
+                  Due:{" "}
+                  {new Date(material.dueAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
                   })}
                 </span>
               </>
@@ -190,11 +203,19 @@ export default function MaterialPreviewModal({
           <div className="flex items-center gap-1.5">
             <Badge variant="primary">{material.category}</Badge>
             {material.toBeScored && (
-              <Badge variant="success">Max {material.maxScore || 100} pts</Badge>
+              <Badge variant="success">
+                Max {material.maxScore || 100} pts
+              </Badge>
             )}
           </div>
         }
-        icon={isUrl ? <Link2 className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
+        icon={
+          isUrl ? (
+            <Link2 className="w-5 h-5" />
+          ) : (
+            <FileText className="w-5 h-5" />
+          )
+        }
         onClose={onClose}
       >
         <button
@@ -202,7 +223,11 @@ export default function MaterialPreviewModal({
           className="p-2 hover:bg-elevated text-muted-text hover:text-primary rounded-xl transition-colors cursor-pointer"
           title="Copy Link"
         >
-          {copiedLink ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
+          {copiedLink ? (
+            <Check className="w-4 h-4 text-success" />
+          ) : (
+            <Copy className="w-4 h-4" />
+          )}
         </button>
 
         {(signedUrl || rawPath) && (
@@ -218,9 +243,13 @@ export default function MaterialPreviewModal({
         <button
           onClick={() => setIsFullscreen(!isFullscreen)}
           className="p-2 hover:bg-elevated text-muted-text hover:text-primary rounded-xl transition-colors cursor-pointer"
-          title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Preview'}
+          title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Preview"}
         >
-          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          {isFullscreen ? (
+            <Minimize2 className="w-4 h-4" />
+          ) : (
+            <Maximize2 className="w-4 h-4" />
+          )}
         </button>
       </ModalHeader>
 
@@ -243,7 +272,7 @@ export default function MaterialPreviewModal({
                 {material.name}
               </h4>
               <p className="text-xs text-muted-text font-mono mt-1 break-all">
-                {rawPath || 'No web address on file'}
+                {rawPath || "No web address on file"}
               </p>
             </div>
             {rawPath && (
@@ -276,7 +305,8 @@ export default function MaterialPreviewModal({
               <div className="flex flex-col items-center justify-center h-full space-y-3 p-6 text-center">
                 <FileText className="w-10 h-10 text-primary" />
                 <p className="text-xs text-primary-text font-medium">
-                  PDF Document Loaded. If embedded preview does not render in your browser:
+                  PDF Document Loaded. If embedded preview does not render in
+                  your browser:
                 </p>
                 <a
                   href={signedUrl}
@@ -314,14 +344,20 @@ export default function MaterialPreviewModal({
                 variant="secondary"
                 size="sm"
                 onClick={handleCopyText}
-                leftIcon={copiedText ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+                leftIcon={
+                  copiedText ? (
+                    <Check className="w-3.5 h-3.5 text-success" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )
+                }
               >
-                {copiedText ? 'Copied' : 'Copy Text'}
+                {copiedText ? "Copied" : "Copy Text"}
               </Button>
             </div>
 
             <div className="bg-elevated/60 p-5 rounded-2xl border border-border-color font-mono text-xs leading-relaxed whitespace-pre-wrap select-text overflow-y-auto max-h-[60vh] text-primary-text">
-              {textBody || 'No text content recorded for this submission.'}
+              {textBody || "No text content recorded for this submission."}
             </div>
           </div>
         ) : (
@@ -343,16 +379,21 @@ export default function MaterialPreviewModal({
                 <strong>Category:</strong> {material.category}
               </p>
               <p>
-                <strong>Storage Path:</strong> {rawPath || 'Uploaded directly to class cohort'}
+                <strong>Storage Path:</strong>{" "}
+                {rawPath || "Uploaded directly to class cohort"}
               </p>
               <p>
-                <strong>Tags:</strong> {(material.tags || []).join(', ') || 'General'}
+                <strong>Tags:</strong>{" "}
+                {(material.tags || []).join(", ") || "General"}
               </p>
-              {material.rubricCriteria && material.rubricCriteria.length > 0 && (
-                <p>
-                  <strong>Grading Criteria:</strong> {material.rubricCriteria.length} evaluation criteria attached
-                </p>
-              )}
+              {material.rubricCriteria &&
+                material.rubricCriteria.length > 0 && (
+                  <p>
+                    <strong>Grading Criteria:</strong>{" "}
+                    {material.rubricCriteria.length} evaluation criteria
+                    attached
+                  </p>
+                )}
             </div>
 
             {signedUrl && (

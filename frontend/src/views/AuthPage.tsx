@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from "react";
 import {
-  Sparkles,
-  Mail,
-  Lock,
-  User,
-  Phone,
-  ArrowRight,
-  KeyRound,
-  CheckCircle2,
   AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  KeyRound,
+  Lock,
+  Mail,
+  Phone,
+  Sparkles,
+  User,
 } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/contexts/AuthContext";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { Button, FormField, Input } from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 
 type AuthMode = "signin" | "signup" | "forgot-password" | "set-password";
 
@@ -60,8 +61,8 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
     const rawParams = hash.startsWith("#")
       ? hash.slice(1)
       : search.startsWith("?")
-      ? search.slice(1)
-      : "";
+        ? search.slice(1)
+        : "";
 
     if (rawParams) {
       const params = new URLSearchParams(rawParams);
@@ -105,7 +106,10 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
       });
       if (error) throw new Error("Invalid login credentials.");
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "An error occurred during sign in.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "An error occurred during sign in.";
       setErrorMsg(message);
     } finally {
       setIsLoading(false);
@@ -134,10 +138,16 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
           data: metadata,
         },
       });
-      if (error) throw new Error("Invalid registration details or account already exists.");
+      if (error)
+        throw new Error(
+          "Invalid registration details or account already exists.",
+        );
       setIsSuccess(true);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "An error occurred during sign up.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "An error occurred during sign up.";
       setErrorMsg(message);
     } finally {
       setIsLoading(false);
@@ -150,13 +160,19 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
     setErrorMsg(null);
     try {
       const redirectTarget = `${window.location.origin}/auth?mode=set-password`;
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: redirectTarget,
-      });
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim(),
+        {
+          redirectTo: redirectTarget,
+        },
+      );
       if (error) throw error;
       setIsSuccess(true);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to send password reset email.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Failed to send password reset email.";
       setErrorMsg(message);
     } finally {
       setIsLoading(false);
@@ -188,7 +204,10 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
         }
       }, 1000);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to update password. Please try again.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Failed to update password. Please try again.";
       setErrorMsg(message);
     } finally {
       setIsLoading(false);
@@ -239,7 +258,8 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                 <span>Link Expired or Already Used</span>
               </div>
               <p className="text-[11px] leading-relaxed text-red-400">
-                {urlError}. If you previously opened your invite link but did not set a password, you can request a fresh setup link below.
+                {urlError}. If you previously opened your invite link but did
+                not set a password, you can request a fresh setup link below.
               </p>
               <button
                 type="button"
@@ -270,9 +290,12 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                   <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mb-4">
                     <CheckCircle2 className="w-8 h-8 text-success" />
                   </div>
-                  <h3 className="text-xl font-bold font-display mb-2">Password Saved!</h3>
+                  <h3 className="text-xl font-bold font-display mb-2">
+                    Password Saved!
+                  </h3>
                   <p className="text-sm text-muted-text mb-6">
-                    Your password has been successfully established. Directing you to your dashboard...
+                    Your password has been successfully established. Directing
+                    you to your dashboard...
                   </p>
                   <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
@@ -282,7 +305,8 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                     Set Your Password
                   </h2>
                   <p className="text-sm text-muted-text text-center mb-6">
-                    Welcome to Teach&amp;Learn! Please set a password to activate your account.
+                    Welcome to Teach&amp;Learn! Please set a password to
+                    activate your account.
                   </p>
 
                   {currentEmail && (
@@ -306,13 +330,16 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                       <div className="p-3.5 bg-primary/5 border border-primary/25 rounded-2xl space-y-2 animate-fade-in">
                         <div className="flex items-center justify-between text-[11px] font-semibold text-primary">
                           <span>Encrypting &amp; updating credentials...</span>
-                          <span className="font-mono text-[10px]">Please wait</span>
+                          <span className="font-mono text-[10px]">
+                            Please wait
+                          </span>
                         </div>
                         <div className="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
                           <div className="h-full bg-primary animate-pulse w-4/5 rounded-full" />
                         </div>
                         <p className="text-[10px] text-muted-text">
-                          Do not close or refresh this window until confirmation.
+                          Do not close or refresh this window until
+                          confirmation.
                         </p>
                       </div>
                     )}
@@ -356,7 +383,11 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                       size="lg"
                       className="w-full mt-6 shadow-lg shadow-primary/25"
                       isLoading={isLoading}
-                      rightIcon={!isLoading ? <ArrowRight className="w-4 h-4" /> : undefined}
+                      rightIcon={
+                        !isLoading ? (
+                          <ArrowRight className="w-4 h-4" />
+                        ) : undefined
+                      }
                     >
                       Save Password &amp; Continue
                     </Button>
@@ -374,11 +405,16 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                   <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mb-4">
                     <Mail className="w-8 h-8 text-success" />
                   </div>
-                  <h3 className="text-xl font-bold font-display mb-2">Check your email</h3>
+                  <h3 className="text-xl font-bold font-display mb-2">
+                    Check your email
+                  </h3>
                   <p className="text-sm text-muted-text mb-8">
                     We've sent a password reset link to{" "}
-                    <span className="font-semibold text-primary-text">{email}</span>.
-                    Please click the link in that email to choose a new password.
+                    <span className="font-semibold text-primary-text">
+                      {email}
+                    </span>
+                    . Please click the link in that email to choose a new
+                    password.
                   </p>
                   <Button
                     variant="secondary"
@@ -398,7 +434,8 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                     Reset Password
                   </h2>
                   <p className="text-sm text-muted-text text-center mb-6">
-                    Enter your email address and we'll send you a link to reset your password.
+                    Enter your email address and we'll send you a link to reset
+                    your password.
                   </p>
 
                   <form onSubmit={handleForgotPassword} className="space-y-4">
@@ -421,7 +458,11 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                       size="lg"
                       className="w-full mt-6 shadow-lg shadow-primary/25"
                       isLoading={isLoading}
-                      rightIcon={!isLoading ? <ArrowRight className="w-4 h-4" /> : undefined}
+                      rightIcon={
+                        !isLoading ? (
+                          <ArrowRight className="w-4 h-4" />
+                        ) : undefined
+                      }
                     >
                       Send Reset Link
                     </Button>
@@ -453,11 +494,15 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                   <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mb-4">
                     <Mail className="w-8 h-8 text-success" />
                   </div>
-                  <h3 className="text-xl font-bold font-display mb-2">Check your email</h3>
+                  <h3 className="text-xl font-bold font-display mb-2">
+                    Check your email
+                  </h3>
                   <p className="text-sm text-muted-text mb-8">
                     We've sent a verification link to{" "}
-                    <span className="font-semibold text-primary-text">{email}</span>.
-                    Please verify your email address to activate your account.
+                    <span className="font-semibold text-primary-text">
+                      {email}
+                    </span>
+                    . Please verify your email address to activate your account.
                   </p>
                   <Button
                     variant="secondary"
@@ -475,7 +520,9 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
               ) : (
                 <>
                   <h2 className="text-2xl font-bold font-display text-center mb-2">
-                    {authMode === "signin" ? "Welcome back" : "Create an account"}
+                    {authMode === "signin"
+                      ? "Welcome back"
+                      : "Create an account"}
                   </h2>
                   <p className="text-sm text-muted-text text-center mb-6">
                     {authMode === "signin"
@@ -484,7 +531,9 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                   </p>
 
                   <form
-                    onSubmit={authMode === "signin" ? handleSignIn : handleSignUp}
+                    onSubmit={
+                      authMode === "signin" ? handleSignIn : handleSignUp
+                    }
                     className="space-y-4"
                   >
                     {authMode === "signup" && (
@@ -527,7 +576,9 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                                 onChange={() => setRole("teacher")}
                                 className="accent-primary w-4 h-4"
                               />
-                              <span className="text-sm font-medium">Teacher</span>
+                              <span className="text-sm font-medium">
+                                Teacher
+                              </span>
                             </label>
                             <label className="flex items-center gap-2 cursor-pointer">
                               <input
@@ -538,7 +589,9 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                                 onChange={() => setRole("student")}
                                 className="accent-primary w-4 h-4"
                               />
-                              <span className="text-sm font-medium">Student</span>
+                              <span className="text-sm font-medium">
+                                Student
+                              </span>
                             </label>
                           </div>
                         </div>
@@ -593,7 +646,11 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                       size="lg"
                       className="w-full mt-6 shadow-lg shadow-primary/25"
                       isLoading={isLoading}
-                      rightIcon={!isLoading ? <ArrowRight className="w-4 h-4" /> : undefined}
+                      rightIcon={
+                        !isLoading ? (
+                          <ArrowRight className="w-4 h-4" />
+                        ) : undefined
+                      }
                     >
                       {authMode === "signin" ? "Sign In" : "Create Account"}
                     </Button>
@@ -607,7 +664,9 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                       id="auth-toggle-mode-button"
                       type="button"
                       onClick={() => {
-                        setAuthMode(authMode === "signin" ? "signup" : "signin");
+                        setAuthMode(
+                          authMode === "signin" ? "signup" : "signin",
+                        );
                         setErrorMsg(null);
                       }}
                       className="font-semibold text-primary hover:underline focus:outline-none cursor-pointer"

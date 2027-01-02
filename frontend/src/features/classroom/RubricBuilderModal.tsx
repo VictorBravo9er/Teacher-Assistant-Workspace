@@ -1,57 +1,154 @@
-import React, { useState } from 'react';
-import { Material, RubricCriterion } from '@/types/main';
-import { materialService } from '@/services/materialService';
+import { Globe, Layers, Lock, Plus, Save, Sliders, Trash2 } from "lucide-react";
+import React, { useState } from "react";
 import {
-  Plus,
-  Trash2,
-  Sliders,
-  Save,
-  Layers,
-  Globe,
-  Lock,
-} from 'lucide-react';
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, FormField, Input, Textarea, Badge } from '@/components/ui';
+  Badge,
+  Button,
+  FormField,
+  Input,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Textarea,
+} from "@/components/ui";
+import { materialService } from "@/services/materialService";
+import type { Material, RubricCriterion } from "@/types/main";
 
 interface RubricBuilderModalProps {
   isOpen: boolean;
   onClose: () => void;
   material: Material;
   classId?: string;
-  onSaveRubric: (materialId: string, criteria: RubricCriterion[], maxScore: number) => void;
+  onSaveRubric: (
+    materialId: string,
+    criteria: RubricCriterion[],
+    maxScore: number,
+  ) => void;
   onTriggerToast?: (msg: string) => void;
 }
 
 const PRESET_RUBRICS: { name: string; criteria: RubricCriterion[] }[] = [
   {
-    name: 'Mathematics & Problem Solving',
+    name: "Mathematics & Problem Solving",
     criteria: [
-      { id: 'math-1', name: 'Conceptual Understanding & Axiom Application', description: 'Accurate identification of required formulas and theorems.', maxScore: 40, weight: 40, isPrivate: false },
-      { id: 'math-2', name: 'Step-by-Step Algebraic Accuracy', description: 'Correct mechanical computation and intermediate verification.', maxScore: 35, weight: 35, isPrivate: false },
-      { id: 'math-3', name: 'Notation & Solution Proof Clarity', description: 'Legible layout, structured proof lines, and final units.', maxScore: 25, weight: 25, isPrivate: false },
+      {
+        id: "math-1",
+        name: "Conceptual Understanding & Axiom Application",
+        description:
+          "Accurate identification of required formulas and theorems.",
+        maxScore: 40,
+        weight: 40,
+        isPrivate: false,
+      },
+      {
+        id: "math-2",
+        name: "Step-by-Step Algebraic Accuracy",
+        description:
+          "Correct mechanical computation and intermediate verification.",
+        maxScore: 35,
+        weight: 35,
+        isPrivate: false,
+      },
+      {
+        id: "math-3",
+        name: "Notation & Solution Proof Clarity",
+        description: "Legible layout, structured proof lines, and final units.",
+        maxScore: 25,
+        weight: 25,
+        isPrivate: false,
+      },
     ],
   },
   {
-    name: 'Analytical Essay & Writing',
+    name: "Analytical Essay & Writing",
     criteria: [
-      { id: 'write-1', name: 'Thesis & Argument Formulation', description: 'Original, defensible thesis statement supported throughout.', maxScore: 30, weight: 30, isPrivate: false },
-      { id: 'write-2', name: 'Textual Evidence & Analysis', description: 'Integration of primary citations and deep synthesis.', maxScore: 40, weight: 40, isPrivate: false },
-      { id: 'write-3', name: 'Grammar, Style & Academic Tone', description: 'Cohesive flow, syntactic variety, and proper citation format.', maxScore: 30, weight: 30, isPrivate: false },
+      {
+        id: "write-1",
+        name: "Thesis & Argument Formulation",
+        description:
+          "Original, defensible thesis statement supported throughout.",
+        maxScore: 30,
+        weight: 30,
+        isPrivate: false,
+      },
+      {
+        id: "write-2",
+        name: "Textual Evidence & Analysis",
+        description: "Integration of primary citations and deep synthesis.",
+        maxScore: 40,
+        weight: 40,
+        isPrivate: false,
+      },
+      {
+        id: "write-3",
+        name: "Grammar, Style & Academic Tone",
+        description:
+          "Cohesive flow, syntactic variety, and proper citation format.",
+        maxScore: 30,
+        weight: 30,
+        isPrivate: false,
+      },
     ],
   },
   {
-    name: 'Science Lab Report & Experiment',
+    name: "Science Lab Report & Experiment",
     criteria: [
-      { id: 'sci-1', name: 'Hypothesis & Variable Control', description: 'Clearly articulated hypothesis with identified variables.', maxScore: 25, weight: 25, isPrivate: false },
-      { id: 'sci-2', name: 'Data Collection & Empirical Rigor', description: 'Precise quantitative logging and graph representation.', maxScore: 35, weight: 35, isPrivate: false },
-      { id: 'sci-3', name: 'Discussion & Error Analysis', description: 'Interpretation of results, anomaly explanation, and conclusion.', maxScore: 40, weight: 40, isPrivate: false },
+      {
+        id: "sci-1",
+        name: "Hypothesis & Variable Control",
+        description:
+          "Clearly articulated hypothesis with identified variables.",
+        maxScore: 25,
+        weight: 25,
+        isPrivate: false,
+      },
+      {
+        id: "sci-2",
+        name: "Data Collection & Empirical Rigor",
+        description: "Precise quantitative logging and graph representation.",
+        maxScore: 35,
+        weight: 35,
+        isPrivate: false,
+      },
+      {
+        id: "sci-3",
+        name: "Discussion & Error Analysis",
+        description:
+          "Interpretation of results, anomaly explanation, and conclusion.",
+        maxScore: 40,
+        weight: 40,
+        isPrivate: false,
+      },
     ],
   },
   {
-    name: 'Project & Oral Presentation',
+    name: "Project & Oral Presentation",
     criteria: [
-      { id: 'proj-1', name: 'Subject Mastery & Depth', description: 'Thorough coverage of the project domain.', maxScore: 40, weight: 40, isPrivate: false },
-      { id: 'proj-2', name: 'Visual Artifacts & Slide Design', description: 'Professional, engaging visual diagrams and media.', maxScore: 30, weight: 30, isPrivate: false },
-      { id: 'proj-3', name: 'Delivery, Timing & Q&A Response', description: 'Confident presentation and articulate answers to queries.', maxScore: 30, weight: 30, isPrivate: false },
+      {
+        id: "proj-1",
+        name: "Subject Mastery & Depth",
+        description: "Thorough coverage of the project domain.",
+        maxScore: 40,
+        weight: 40,
+        isPrivate: false,
+      },
+      {
+        id: "proj-2",
+        name: "Visual Artifacts & Slide Design",
+        description: "Professional, engaging visual diagrams and media.",
+        maxScore: 30,
+        weight: 30,
+        isPrivate: false,
+      },
+      {
+        id: "proj-3",
+        name: "Delivery, Timing & Q&A Response",
+        description:
+          "Confident presentation and articulate answers to queries.",
+        maxScore: 30,
+        weight: 30,
+        isPrivate: false,
+      },
     ],
   },
 ];
@@ -75,13 +172,16 @@ export default function RubricBuilderModal({
 
   const [isSaving, setIsSaving] = useState(false);
 
-  const totalMaxScore = criteria.reduce((acc, c) => acc + (Number(c.maxScore) || 0), 0);
+  const totalMaxScore = criteria.reduce(
+    (acc, c) => acc + (Number(c.maxScore) || 0),
+    0,
+  );
 
   const handleAddCriterion = (isPrivate: boolean = false) => {
     const newCrit: RubricCriterion = {
       id: `crit-${Date.now()}`,
       name: `Criterion ${criteria.length + 1}`,
-      description: '',
+      description: "",
       maxScore: 20,
       weight: 20,
       isPrivate,
@@ -91,21 +191,26 @@ export default function RubricBuilderModal({
 
   const handleRemoveCriterion = (id: string) => {
     if (criteria.length <= 1) {
-      if (onTriggerToast) onTriggerToast('Grading criteria must include at least one criterion.');
+      if (onTriggerToast)
+        onTriggerToast("Grading criteria must include at least one criterion.");
       return;
     }
     setCriteria(criteria.filter((c) => c.id !== id));
   };
 
-  const handleUpdateCriterion = (idx: number, updates: Partial<RubricCriterion>) => {
+  const handleUpdateCriterion = (
+    idx: number,
+    updates: Partial<RubricCriterion>,
+  ) => {
     const updated = [...criteria];
     updated[idx] = { ...updated[idx], ...updates };
     setCriteria(updated);
   };
 
-  const handleLoadPreset = (preset: typeof PRESET_RUBRICS[0]) => {
+  const handleLoadPreset = (preset: (typeof PRESET_RUBRICS)[0]) => {
     setCriteria(JSON.parse(JSON.stringify(preset.criteria)));
-    if (onTriggerToast) onTriggerToast(`Loaded preset grading criteria: "${preset.name}"`);
+    if (onTriggerToast)
+      onTriggerToast(`Loaded preset grading criteria: "${preset.name}"`);
   };
 
   const handleSave = async () => {
@@ -113,19 +218,31 @@ export default function RubricBuilderModal({
     setIsSaving(true);
 
     try {
-      await materialService.updateMaterialRubric(material.id, criteria, totalMaxScore, classId);
+      await materialService.updateMaterialRubric(
+        material.id,
+        criteria,
+        totalMaxScore,
+        classId,
+      );
       onSaveRubric(material.id, criteria, totalMaxScore);
-      if (onTriggerToast) onTriggerToast('Grading criteria saved successfully!');
+      if (onTriggerToast)
+        onTriggerToast("Grading criteria saved successfully!");
       onClose();
     } catch (err: any) {
-      if (onTriggerToast) onTriggerToast(`Failed to save grading criteria: ${err.message}`);
+      if (onTriggerToast)
+        onTriggerToast(`Failed to save grading criteria: ${err.message}`);
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} id="rubric-builder-modal" size="lg">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      id="rubric-builder-modal"
+      size="lg"
+    >
       <ModalHeader
         title="Grading Criteria Builder"
         subtitle={`Designing evaluation standards for: ${material.name}`}
@@ -213,8 +330,8 @@ export default function RubricBuilderModal({
               key={c.id || idx}
               className={`border rounded-2xl p-4 space-y-3 shadow-sm transition-colors ${
                 c.isPrivate
-                  ? 'bg-amber-500/5 border-amber-500/30 hover:border-amber-500/50'
-                  : 'bg-elevated/40 border-border-color hover:border-primary/30'
+                  ? "bg-amber-500/5 border-amber-500/30 hover:border-amber-500/50"
+                  : "bg-elevated/40 border-border-color hover:border-primary/30"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -225,7 +342,9 @@ export default function RubricBuilderModal({
                         <Input
                           required
                           value={c.name}
-                          onChange={(e) => handleUpdateCriterion(idx, { name: e.target.value })}
+                          onChange={(e) =>
+                            handleUpdateCriterion(idx, { name: e.target.value })
+                          }
                           placeholder="e.g. Conceptual Understanding"
                         />
                       </FormField>
@@ -240,7 +359,9 @@ export default function RubricBuilderModal({
                         required
                         value={c.maxScore}
                         onChange={(e) =>
-                          handleUpdateCriterion(idx, { maxScore: parseInt(e.target.value) || 0 })
+                          handleUpdateCriterion(idx, {
+                            maxScore: parseInt(e.target.value) || 0,
+                          })
                         }
                         className="text-center font-mono font-bold text-primary"
                       />
@@ -253,12 +374,14 @@ export default function RubricBuilderModal({
                     <div className="flex bg-surface rounded-lg p-0.5 border border-border-color">
                       <button
                         type="button"
-                        onClick={() => handleUpdateCriterion(idx, { isPrivate: false })}
+                        onClick={() =>
+                          handleUpdateCriterion(idx, { isPrivate: false })
+                        }
                         title="Public: Shared across all classes linked to this material"
                         className={`flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
                           !c.isPrivate
-                            ? 'bg-primary text-white shadow-sm'
-                            : 'text-muted-text hover:text-primary-text'
+                            ? "bg-primary text-white shadow-sm"
+                            : "text-muted-text hover:text-primary-text"
                         }`}
                       >
                         <Globe className="w-3 h-3" />
@@ -266,12 +389,14 @@ export default function RubricBuilderModal({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleUpdateCriterion(idx, { isPrivate: true })}
+                        onClick={() =>
+                          handleUpdateCriterion(idx, { isPrivate: true })
+                        }
                         title="Class-Private: Augments criteria for this class cohort only"
                         className={`flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
                           c.isPrivate
-                            ? 'bg-amber-500 text-white shadow-sm'
-                            : 'text-muted-text hover:text-primary-text'
+                            ? "bg-amber-500 text-white shadow-sm"
+                            : "text-muted-text hover:text-primary-text"
                         }`}
                       >
                         <Lock className="w-3 h-3" />
@@ -294,8 +419,10 @@ export default function RubricBuilderModal({
               <FormField label="Description & Scoring Standard">
                 <Textarea
                   rows={2}
-                  value={c.description || ''}
-                  onChange={(e) => handleUpdateCriterion(idx, { description: e.target.value })}
+                  value={c.description || ""}
+                  onChange={(e) =>
+                    handleUpdateCriterion(idx, { description: e.target.value })
+                  }
                   placeholder="Specific performance descriptors (e.g. What constitutes an exemplary response vs flawed formulation)..."
                 />
               </FormField>
@@ -306,7 +433,8 @@ export default function RubricBuilderModal({
 
       <ModalFooter className="p-4 justify-between">
         <span className="text-xs text-muted-text font-mono">
-          {criteria.length} criteria defined • Sum: <strong>{totalMaxScore} max points</strong>
+          {criteria.length} criteria defined • Sum:{" "}
+          <strong>{totalMaxScore} max points</strong>
         </span>
 
         <div className="flex items-center gap-2">

@@ -1,20 +1,20 @@
-import React, { useState } from 'react';
-import { ClassModel, Student } from '@/types/main';
-import { studentService } from '@/services/studentService';
+import {
+  AlertTriangle,
+  Award,
+  CheckCircle2,
+  HeartHandshake,
+  Printer,
+  Save,
+  User,
+} from "lucide-react";
+import React, { useState } from "react";
+import { Button, Modal, ModalHeader } from "@/components/ui";
 import {
   calculateAverageScore,
   getPerformanceTier,
-} from '@/lib/studentCalculations';
-import {
-  Printer,
-  Award,
-  User,
-  CheckCircle2,
-  AlertTriangle,
-  HeartHandshake,
-  Save,
-} from 'lucide-react';
-import { Button, Modal, ModalHeader } from '@/components/ui';
+} from "@/lib/studentCalculations";
+import { studentService } from "@/services/studentService";
+import type { ClassModel, Student } from "@/types/main";
 
 interface ReportCardModalProps {
   isOpen: boolean;
@@ -37,7 +37,7 @@ export default function ReportCardModal({
 
   const students = classItem.students || [];
   const [selectedStudentId, setSelectedStudentId] = useState<string>(
-    initialStudentId || (students[0]?.id || '')
+    initialStudentId || students[0]?.id || "",
   );
   const [isSavingNote, setIsSavingNote] = useState(false);
 
@@ -45,15 +45,15 @@ export default function ReportCardModal({
   const student = selectedIndex >= 0 ? students[selectedIndex] : students[0];
 
   const [customParentNote, setCustomParentNote] = useState<string>(() => {
-    if (!student) return '';
-    return student.parentNotes || student.behavioralNotes || '';
+    if (!student) return "";
+    return student.parentNotes || student.behavioralNotes || "";
   });
 
   const handleStudentSwitch = (id: string) => {
     setSelectedStudentId(id);
     const target = students.find((s) => s.id === id);
     if (target) {
-      setCustomParentNote(target.parentNotes || target.behavioralNotes || '');
+      setCustomParentNote(target.parentNotes || target.behavioralNotes || "");
     }
   };
 
@@ -74,7 +74,8 @@ export default function ReportCardModal({
         student.behavioralNotes = customParentNote;
         student.parentNotes = customParentNote;
       }
-      if (onTriggerToast) onTriggerToast('Parent briefing note saved to database!');
+      if (onTriggerToast)
+        onTriggerToast("Parent briefing note saved to database!");
     } catch (err: any) {
       if (onTriggerToast) onTriggerToast(`Failed to save note: ${err.message}`);
     } finally {
@@ -85,8 +86,12 @@ export default function ReportCardModal({
   const handlePrint = () => {
     if (!student) return;
     const originalTitle = document.title;
-    const studentName = (student.name || 'Student').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-    const courseName = (classItem.subject || classItem.name || 'Course').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    const studentName = (student.name || "Student")
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, "_");
+    const courseName = (classItem.subject || classItem.name || "Course")
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, "_");
     document.title = `Report_Card_${studentName}_${courseName}`;
 
     window.print();
@@ -95,7 +100,8 @@ export default function ReportCardModal({
       document.title = originalTitle;
     }, 1000);
 
-    if (onTriggerToast) onTriggerToast('Opened system print dialog for PDF export.');
+    if (onTriggerToast)
+      onTriggerToast("Opened system print dialog for PDF export.");
   };
 
   if (!student) {
@@ -104,7 +110,7 @@ export default function ReportCardModal({
 
   const submissions = student.submissions || [];
   const evaluatedSubmissions = submissions.filter(
-    (s) => s.score !== undefined && s.score !== null
+    (s) => s.score !== undefined && s.score !== null,
   );
 
   const hasEvaluations =
@@ -115,7 +121,7 @@ export default function ReportCardModal({
     : null;
   const tier = hasEvaluations
     ? student.performanceTier || getPerformanceTier(averageScore!)
-    : student.performanceTier || 'Unassessed';
+    : student.performanceTier || "Unassessed";
 
   return (
     <Modal
@@ -143,7 +149,7 @@ export default function ReportCardModal({
             >
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.rollNumber || 'ID'})
+                  {s.name} ({s.rollNumber || "ID"})
                 </option>
               ))}
             </select>
@@ -169,37 +175,51 @@ export default function ReportCardModal({
         <div className="border-b-2 border-slate-900 pb-5 flex items-start justify-between">
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-slate-500 font-bold block">
-              {classItem.instituteName || 'DIDACTIQ ACADEMIC COHORT'}
+              {classItem.instituteName || "DIDACTIQ ACADEMIC COHORT"}
             </span>
             <h1 className="text-2xl font-black text-slate-900 font-display mt-0.5">
               Official Student Academic Report
             </h1>
             <p className="text-xs text-slate-600 mt-1 font-medium">
-              Course: <strong className="text-slate-900">{classItem.subject || classItem.name || 'General Course'}</strong>
-              {(classItem.semester || classItem.academicYear) ? (
+              Course:{" "}
+              <strong className="text-slate-900">
+                {classItem.subject || classItem.name || "General Course"}
+              </strong>
+              {classItem.semester || classItem.academicYear ? (
                 <>
-                  {' '}• Term:{' '}
+                  {" "}
+                  • Term:{" "}
                   <strong className="text-slate-900">
-                    {[classItem.semester, classItem.academicYear].filter(Boolean).join(', ')}
+                    {[classItem.semester, classItem.academicYear]
+                      .filter(Boolean)
+                      .join(", ")}
                   </strong>
                 </>
               ) : (
-                <> • Term: <span className="text-slate-400 italic font-normal">Unspecified</span></>
+                <>
+                  {" "}
+                  • Term:{" "}
+                  <span className="text-slate-400 italic font-normal">
+                    Unspecified
+                  </span>
+                </>
               )}
             </p>
           </div>
 
           <div className="text-right">
-            <span className="text-xs text-slate-500 font-mono block">Instructor:</span>
+            <span className="text-xs text-slate-500 font-mono block">
+              Instructor:
+            </span>
             <span className="text-sm font-bold text-slate-900 block">
-              {classItem.teacherName || 'Instructor on Record'}
+              {classItem.teacherName || "Instructor on Record"}
             </span>
             <span className="text-[10px] text-slate-400 font-mono mt-1 block">
-              Date:{' '}
-              {new Date().toLocaleDateString('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
+              Date:{" "}
+              {new Date().toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
               })}
             </span>
           </div>
@@ -211,9 +231,15 @@ export default function ReportCardModal({
             <span className="text-[10px] uppercase font-mono font-bold text-slate-400 block">
               Student Name
             </span>
-            <span className="text-sm font-bold text-slate-900 block mt-0.5">{student.name}</span>
+            <span className="text-sm font-bold text-slate-900 block mt-0.5">
+              {student.name}
+            </span>
             <span className="text-xs text-slate-500 font-mono">
-              ID: {student.rollNumber || (student.id ? student.id.slice(0, 8).toUpperCase() : 'Unassigned')}
+              ID:{" "}
+              {student.rollNumber ||
+                (student.id
+                  ? student.id.slice(0, 8).toUpperCase()
+                  : "Unassigned")}
             </span>
           </div>
 
@@ -222,10 +248,18 @@ export default function ReportCardModal({
               Parent / Guardian
             </span>
             <span className="text-sm font-bold text-slate-900 block mt-0.5">
-              {student.parentName || <span className="text-slate-400 font-normal italic">Not recorded</span>}
+              {student.parentName || (
+                <span className="text-slate-400 font-normal italic">
+                  Not recorded
+                </span>
+              )}
             </span>
             <span className="text-xs text-slate-500 font-mono truncate block">
-              {student.parentContact || student.email || <span className="text-slate-400 italic">No contact on file</span>}
+              {student.parentContact || student.email || (
+                <span className="text-slate-400 italic">
+                  No contact on file
+                </span>
+              )}
             </span>
           </div>
 
@@ -233,17 +267,18 @@ export default function ReportCardModal({
             <span className="text-[10px] uppercase font-mono font-bold text-slate-400 block">
               Attendance Rate
             </span>
-            {student.attendanceRecords && student.attendanceRecords.length > 0 ? (
+            {student.attendanceRecords &&
+            student.attendanceRecords.length > 0 ? (
               <>
                 <span className="text-xl font-black text-slate-900 block mt-0.5 font-mono">
                   {student.attendance ?? 0}%
                 </span>
                 <span className="text-[10px] text-slate-500 font-mono">
                   {(student.attendance ?? 0) >= 90
-                    ? 'Regular Attendance'
+                    ? "Regular Attendance"
                     : (student.attendance ?? 0) >= 75
-                    ? 'Moderate Attendance'
-                    : 'Low Attendance'}
+                      ? "Moderate Attendance"
+                      : "Low Attendance"}
                 </span>
               </>
             ) : (
@@ -341,36 +376,53 @@ export default function ReportCardModal({
                 <th className="p-2.5 font-bold">Assessment Unit</th>
                 <th className="p-2.5 font-bold text-center w-24">Score</th>
                 <th className="p-2.5 font-bold text-center w-20">Percentage</th>
-                <th className="p-2.5 font-bold">Educator Feedback & Rubric Notes</th>
+                <th className="p-2.5 font-bold">
+                  Educator Feedback & Rubric Notes
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-slate-800">
               {evaluatedSubmissions.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-4 text-center text-slate-400 font-mono">
+                  <td
+                    colSpan={4}
+                    className="p-4 text-center text-slate-400 font-mono"
+                  >
                     No scored evaluations recorded in this period.
                   </td>
                 </tr>
               ) : (
                 evaluatedSubmissions.map((sub, idx) => {
-                  const material = (classItem.materials || []).find((m) => m.id === sub.materialId);
-                  const maxScore = sub.maxScore || sub.max_score || material?.maxScore || 100;
+                  const material = (classItem.materials || []).find(
+                    (m) => m.id === sub.materialId,
+                  );
+                  const maxScore =
+                    sub.maxScore || sub.max_score || material?.maxScore || 100;
                   const pct = Math.round(((sub.score || 0) / maxScore) * 100);
                   const title =
-                    sub.materialName || material?.name || sub.content?.[0]?.value || `Assessment Unit ${idx + 1}`;
+                    sub.materialName ||
+                    material?.name ||
+                    sub.content?.[0]?.value ||
+                    `Assessment Unit ${idx + 1}`;
 
                   return (
                     <tr key={sub.id || idx}>
-                      <td className="p-2.5 font-semibold text-slate-900">{title}</td>
+                      <td className="p-2.5 font-semibold text-slate-900">
+                        {title}
+                      </td>
                       <td className="p-2.5 text-center font-mono font-bold">
                         {sub.score} / {maxScore}
                       </td>
-                      <td className="p-2.5 text-center font-mono font-bold text-blue-700">{pct}%</td>
+                      <td className="p-2.5 text-center font-mono font-bold text-blue-700">
+                        {pct}%
+                      </td>
                       <td className="p-2.5 text-slate-600">
                         {sub.feedback ? (
                           <span className="italic">{sub.feedback}</span>
                         ) : (
-                          <span className="text-slate-400 italic text-[11px]">No feedback recorded</span>
+                          <span className="text-slate-400 italic text-[11px]">
+                            No feedback recorded
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -413,7 +465,9 @@ export default function ReportCardModal({
             {customParentNote.trim() ? (
               <span className="text-slate-800">{customParentNote}</span>
             ) : (
-              <span className="text-slate-400 italic">No parent briefing or action plan recorded for this period.</span>
+              <span className="text-slate-400 italic">
+                No parent briefing or action plan recorded for this period.
+              </span>
             )}
           </div>
         </div>
@@ -425,7 +479,7 @@ export default function ReportCardModal({
             <span className="font-mono text-[10px] uppercase font-bold text-slate-500 block">
               Educator Signature
             </span>
-            <span>{classItem.teacherName || 'Instructor on Record'}</span>
+            <span>{classItem.teacherName || "Instructor on Record"}</span>
           </div>
 
           <div className="text-right flex flex-col items-end">

@@ -1,12 +1,19 @@
-import { supabase } from '@/lib/supabase';
-import { Student, StudentSubmission, AttendanceRecord, AttendanceStatus, PerformanceTier, ContentItem } from '@/types/main';
-import { calculateAttendanceRate } from '@/lib/studentCalculations';
-import { logger } from '@/lib/logger';
+import { logger } from "@/lib/logger";
+import { calculateAttendanceRate } from "@/lib/studentCalculations";
+import { supabase } from "@/lib/supabase";
+import type {
+  AttendanceRecord,
+  AttendanceStatus,
+  ContentItem,
+  PerformanceTier,
+  Student,
+  StudentSubmission,
+} from "@/types/main";
 
 export const studentService = {
   async fetchStudentsForClass(classId: string): Promise<Student[]> {
     const { data, error } = await supabase
-      .from('class_students')
+      .from("class_students")
       .select(`
         roll_number,
         parent_notes,
@@ -21,29 +28,31 @@ export const studentService = {
         behavioral_notes,
         students (*)
       `)
-      .eq('class_id', classId);
+      .eq("class_id", classId);
 
     if (error) throw error;
 
     const { data: submissionsData, error: subError } = await supabase
-      .from('student_submissions')
-      .select('*')
-      .eq('class_id', classId);
+      .from("student_submissions")
+      .select("*")
+      .eq("class_id", classId);
 
     if (subError) throw subError;
 
     const { data: attendanceData, error: attError } = await supabase
-      .from('attendance_records')
-      .select('*')
-      .eq('class_id', classId);
+      .from("attendance_records")
+      .select("*")
+      .eq("class_id", classId);
 
     if (attError) throw attError;
 
     return (data || []).map((row: any) => {
       const student = row.students || {};
-      
-      const studentSubs = (submissionsData || []).filter((sub: any) => sub.student_id === student.id);
-      
+
+      const studentSubs = (submissionsData || []).filter(
+        (sub: any) => sub.student_id === student.id,
+      );
+
       const studentAttendance: AttendanceRecord[] = (attendanceData || [])
         .filter((att: any) => att.student_id === student.id)
         .map((att: any) => ({
@@ -59,29 +68,31 @@ export const studentService = {
 
       return {
         id: student.id,
-        name: student.name || 'Unknown Student',
-        rollNumber: row.roll_number || '',
-        email: student.email || '',
-        phone: student.phone || '',
-        address: student.address || '',
-        parentName: student.parent_name || '',
-        parentContact: student.parent_contact || '',
-        parentNotes: row.parent_notes || '',
+        name: student.name || "Unknown Student",
+        rollNumber: row.roll_number || "",
+        email: student.email || "",
+        phone: student.phone || "",
+        address: student.address || "",
+        parentName: student.parent_name || "",
+        parentContact: student.parent_contact || "",
+        parentNotes: row.parent_notes || "",
         customFields: row.custom_fields || [],
-        learningStyle: row.learning_style || '',
+        learningStyle: row.learning_style || "",
         strengths: row.strengths || [],
         weaknesses: row.weaknesses || [],
-        avatarUrl: student.avatar_url || '',
-        
-        currentScore: row.current_score !== null ? Number(row.current_score) : undefined,
+        avatarUrl: student.avatar_url || "",
+
+        currentScore:
+          row.current_score !== null ? Number(row.current_score) : undefined,
         currentGrade: row.current_grade || undefined,
-        generalFeedback: row.general_feedback || '',
-        performanceTier: (row.performance_tier || 'Unassessed') as PerformanceTier,
-        behavioralNotes: row.behavioral_notes || '',
-        
+        generalFeedback: row.general_feedback || "",
+        performanceTier: (row.performance_tier ||
+          "Unassessed") as PerformanceTier,
+        behavioralNotes: row.behavioral_notes || "",
+
         attendance: calculatedAttendance,
         attendanceRecords: studentAttendance,
-        statusIndicator: 'active',
+        statusIndicator: "active",
         submissions: studentSubs.map((sub: any) => ({
           id: sub.id,
           classId: sub.class_id,
@@ -104,26 +115,34 @@ export const studentService = {
     });
   },
 
-  async addStudentToClass(classId: string, payload: Partial<Student>): Promise<string> {
-    const { data: { user } } = await supabase.auth.getUser();
+  async addStudentToClass(
+    classId: string,
+    payload: Partial<Student>,
+  ): Promise<string> {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthenticated user");
 
-    const { data, error: invokeError } = await supabase.functions.invoke('invite-student', {
-      body: {
-        email: payload.email,
-        name: payload.name,
-        class_id: classId,
-        user_id: user.id,
-        learning_style: payload.learningStyle ?? null,
-        strengths: payload.strengths ?? [],
-        weaknesses: payload.weaknesses ?? [],
-        performance_tier: payload.performanceTier ?? null,
-        current_score: payload.currentScore ?? null,
-        current_grade: payload.currentGrade ?? null,
-        general_feedback: payload.generalFeedback ?? '',
-        behavioral_notes: payload.behavioralNotes ?? '',
-      }
-    });
+    const { data, error: invokeError } = await supabase.functions.invoke(
+      "invite-student",
+      {
+        body: {
+          email: payload.email,
+          name: payload.name,
+          class_id: classId,
+          user_id: user.id,
+          learning_style: payload.learningStyle ?? null,
+          strengths: payload.strengths ?? [],
+          weaknesses: payload.weaknesses ?? [],
+          performance_tier: payload.performanceTier ?? null,
+          current_score: payload.currentScore ?? null,
+          current_grade: payload.currentGrade ?? null,
+          general_feedback: payload.generalFeedback ?? "",
+          behavioral_notes: payload.behavioralNotes ?? "",
+        },
+      },
+    );
 
     if (invokeError) throw invokeError;
     if (data?.error) throw new Error(data.error);
@@ -132,30 +151,39 @@ export const studentService = {
     return studentId;
   },
 
-  async updateAttendance(classId: string, studentId: string, date: string, status: AttendanceStatus, notes?: string): Promise<void> {
-    const { error } = await supabase
-      .from('attendance_records')
-      .upsert(
-        {
-          class_id: classId,
-          student_id: studentId,
-          date: date,
-          status: status,
-          notes: notes || null,
-        },
-        { onConflict: 'class_id,student_id,date' }
-      );
+  async updateAttendance(
+    classId: string,
+    studentId: string,
+    date: string,
+    status: AttendanceStatus,
+    notes?: string,
+  ): Promise<void> {
+    const { error } = await supabase.from("attendance_records").upsert(
+      {
+        class_id: classId,
+        student_id: studentId,
+        date: date,
+        status: status,
+        notes: notes || null,
+      },
+      { onConflict: "class_id,student_id,date" },
+    );
 
     if (error) throw error;
   },
 
   async bulkLogAttendance(
     classId: string,
-    records: { studentId: string; date: string; status: AttendanceStatus; notes?: string }[]
+    records: {
+      studentId: string;
+      date: string;
+      status: AttendanceStatus;
+      notes?: string;
+    }[],
   ): Promise<void> {
     if (records.length === 0) return;
 
-    const rows = records.map(r => ({
+    const rows = records.map((r) => ({
       class_id: classId,
       student_id: r.studentId,
       date: r.date,
@@ -164,20 +192,23 @@ export const studentService = {
     }));
 
     const { error } = await supabase
-      .from('attendance_records')
-      .upsert(rows, { onConflict: 'class_id,student_id,date' });
+      .from("attendance_records")
+      .upsert(rows, { onConflict: "class_id,student_id,date" });
 
     if (error) throw error;
   },
 
-  async fetchAttendanceRecords(classId: string, date?: string): Promise<AttendanceRecord[]> {
+  async fetchAttendanceRecords(
+    classId: string,
+    date?: string,
+  ): Promise<AttendanceRecord[]> {
     let query = supabase
-      .from('attendance_records')
-      .select('*')
-      .eq('class_id', classId);
+      .from("attendance_records")
+      .select("*")
+      .eq("class_id", classId);
 
     if (date) {
-      query = query.eq('date', date);
+      query = query.eq("date", date);
     }
 
     const { data, error } = await query;
@@ -193,17 +224,22 @@ export const studentService = {
     }));
   },
 
-  async updateGrade(studentSubmissionId: string, score: number, feedback: string, grade: string): Promise<void> {
+  async updateGrade(
+    studentSubmissionId: string,
+    score: number,
+    feedback: string,
+    grade: string,
+  ): Promise<void> {
     const { error } = await supabase
-      .from('student_submissions')
+      .from("student_submissions")
       .update({
         score,
         grade,
         feedback,
-        status: 'Graded',
+        status: "Graded",
         reviewed_at: new Date().toISOString(),
       })
-      .eq('id', studentSubmissionId);
+      .eq("id", studentSubmissionId);
 
     if (error) throw error;
   },
@@ -221,7 +257,7 @@ export const studentService = {
       rubricBreakdown?: any[];
       status?: string;
       content?: ContentItem[];
-    }
+    },
   ): Promise<StudentSubmission> {
     const payload: any = {
       score: review.score,
@@ -229,22 +265,22 @@ export const studentService = {
       feedback: review.feedback || null,
       private_teacher_notes: review.privateTeacherNotes || null,
       rubric_breakdown: review.rubricBreakdown || [],
-      status: review.status || 'Graded',
+      status: review.status || "Graded",
       reviewed_at: new Date().toISOString(),
     };
 
     // Check if record exists
     const { data: existing } = await supabase
-      .from('student_submissions')
-      .select('id')
-      .eq('id', studentSubmissionId)
+      .from("student_submissions")
+      .select("id")
+      .eq("id", studentSubmissionId)
       .maybeSingle();
 
     if (existing) {
       const { data, error } = await supabase
-        .from('student_submissions')
+        .from("student_submissions")
         .update(payload)
-        .eq('id', studentSubmissionId)
+        .eq("id", studentSubmissionId)
         .select()
         .single();
 
@@ -276,7 +312,7 @@ export const studentService = {
       };
 
       const { data, error } = await supabase
-        .from('student_submissions')
+        .from("student_submissions")
         .insert(insertPayload)
         .select()
         .single();
@@ -312,17 +348,17 @@ export const studentService = {
       score?: number;
       grade?: string;
       feedback?: string;
-    }
+    },
   ): Promise<StudentSubmission> {
     const newId = submission.id || crypto.randomUUID();
 
     // Ensure content matches Postgres valid_content_shape constraint while preserving value, size_bytes, and mime_type
     const normalizedContent = (submission.content || []).map((item) => ({
       id: item.id || crypto.randomUUID(),
-      name: item.name || 'Untitled Attachment',
-      type: item.type || 'File',
-      path: item.path || '',
-      description: item.description || '',
+      name: item.name || "Untitled Attachment",
+      type: item.type || "File",
+      path: item.path || "",
+      description: item.description || "",
       ...(item.value !== undefined ? { value: item.value } : {}),
       ...(item.size_bytes !== undefined ? { size_bytes: item.size_bytes } : {}),
       ...(item.mime_type !== undefined ? { mime_type: item.mime_type } : {}),
@@ -334,7 +370,7 @@ export const studentService = {
       student_id: studentId,
       material_id: submission.materialId || null,
       content: normalizedContent,
-      status: submission.status || 'Submitted',
+      status: submission.status || "Submitted",
       due_at: submission.dueAt || null,
       submitted_at: new Date().toISOString(),
       score: submission.score ?? null,
@@ -343,7 +379,7 @@ export const studentService = {
     };
 
     const { data, error } = await supabase
-      .from('student_submissions')
+      .from("student_submissions")
       .insert(insertPayload)
       .select()
       .single();
@@ -367,16 +403,19 @@ export const studentService = {
 
   async deleteStudentSubmission(studentSubmissionId: string): Promise<void> {
     // 1. Call RPC delete_submission_atomic to delete DB record and get storage paths
-    const { data: deletedPaths, error: rpcError } = await supabase.rpc('delete_submission_atomic', {
-      p_submission_id: studentSubmissionId,
-    });
+    const { data: deletedPaths, error: rpcError } = await supabase.rpc(
+      "delete_submission_atomic",
+      {
+        p_submission_id: studentSubmissionId,
+      },
+    );
 
     if (rpcError) {
       // Fallback: direct delete from table if RPC is not available
       const { error: directError } = await supabase
-        .from('student_submissions')
+        .from("student_submissions")
         .delete()
-        .eq('id', studentSubmissionId);
+        .eq("id", studentSubmissionId);
 
       if (directError) throw directError;
     }
@@ -384,65 +423,94 @@ export const studentService = {
     // 2. Remove physical storage files if any were returned
     if (Array.isArray(deletedPaths) && deletedPaths.length > 0) {
       const { error: storageError } = await supabase.storage
-        .from('student-submissions')
+        .from("student-submissions")
         .remove(deletedPaths);
 
       if (storageError) {
-        logger.warn('STUDENT_SERVICE', 'Storage submission cleanup warning', storageError);
+        logger.warn(
+          "STUDENT_SERVICE",
+          "Storage submission cleanup warning",
+          storageError,
+        );
       }
     }
   },
 
-  async updateStudentClassData(classId: string, studentId: string, updates: Partial<Student>): Promise<void> {
+  async updateStudentClassData(
+    classId: string,
+    studentId: string,
+    updates: Partial<Student>,
+  ): Promise<void> {
     const studentUpdates: Record<string, unknown> = {};
     if (updates.phone !== undefined) studentUpdates.phone = updates.phone;
     if (updates.address !== undefined) studentUpdates.address = updates.address;
-    if (updates.parentName !== undefined) studentUpdates.parent_name = updates.parentName;
-    if (updates.parentContact !== undefined) studentUpdates.parent_contact = updates.parentContact;
+    if (updates.parentName !== undefined)
+      studentUpdates.parent_name = updates.parentName;
+    if (updates.parentContact !== undefined)
+      studentUpdates.parent_contact = updates.parentContact;
 
     const classStudentUpdates: Record<string, unknown> = {};
-    if (updates.rollNumber !== undefined) classStudentUpdates.roll_number = updates.rollNumber;
-    if (updates.parentNotes !== undefined) classStudentUpdates.parent_notes = updates.parentNotes;
-    if (updates.customFields !== undefined) classStudentUpdates.custom_fields = updates.customFields;
-    if (updates.performanceTier !== undefined) classStudentUpdates.performance_tier = updates.performanceTier;
-    if (updates.currentScore !== undefined) classStudentUpdates.current_score = updates.currentScore;
-    if (updates.currentGrade !== undefined) classStudentUpdates.current_grade = updates.currentGrade;
-    if (updates.generalFeedback !== undefined) classStudentUpdates.general_feedback = updates.generalFeedback;
-    if (updates.behavioralNotes !== undefined) classStudentUpdates.behavioral_notes = updates.behavioralNotes;
-    if (updates.learningStyle !== undefined) classStudentUpdates.learning_style = updates.learningStyle;
-    if (updates.strengths !== undefined) classStudentUpdates.strengths = updates.strengths;
-    if (updates.weaknesses !== undefined) classStudentUpdates.weaknesses = updates.weaknesses;
+    if (updates.rollNumber !== undefined)
+      classStudentUpdates.roll_number = updates.rollNumber;
+    if (updates.parentNotes !== undefined)
+      classStudentUpdates.parent_notes = updates.parentNotes;
+    if (updates.customFields !== undefined)
+      classStudentUpdates.custom_fields = updates.customFields;
+    if (updates.performanceTier !== undefined)
+      classStudentUpdates.performance_tier = updates.performanceTier;
+    if (updates.currentScore !== undefined)
+      classStudentUpdates.current_score = updates.currentScore;
+    if (updates.currentGrade !== undefined)
+      classStudentUpdates.current_grade = updates.currentGrade;
+    if (updates.generalFeedback !== undefined)
+      classStudentUpdates.general_feedback = updates.generalFeedback;
+    if (updates.behavioralNotes !== undefined)
+      classStudentUpdates.behavioral_notes = updates.behavioralNotes;
+    if (updates.learningStyle !== undefined)
+      classStudentUpdates.learning_style = updates.learningStyle;
+    if (updates.strengths !== undefined)
+      classStudentUpdates.strengths = updates.strengths;
+    if (updates.weaknesses !== undefined)
+      classStudentUpdates.weaknesses = updates.weaknesses;
 
     const tasks: PromiseLike<unknown>[] = [];
 
     if (Object.keys(studentUpdates).length > 0) {
       tasks.push(
         supabase
-          .from('students')
+          .from("students")
           .update(studentUpdates)
-          .eq('id', studentId)
+          .eq("id", studentId)
           .then(({ error }) => {
             if (error) {
-              logger.error('STUDENT_SERVICE', `Failed to update student identity data for ${studentId}`, error);
+              logger.error(
+                "STUDENT_SERVICE",
+                `Failed to update student identity data for ${studentId}`,
+                error,
+              );
               throw error;
             }
-          })
+          }),
       );
     }
 
     if (Object.keys(classStudentUpdates).length > 0) {
       tasks.push(
         supabase
-          .from('class_students')
+          .from("class_students")
           .update(classStudentUpdates)
-          .eq('class_id', classId)
-          .eq('student_id', studentId)
+          .eq("class_id", classId)
+          .eq("student_id", studentId)
           .then(({ error }) => {
             if (error) {
-              logger.error('STUDENT_SERVICE', `Failed to update student class data for ${studentId}`, error);
+              logger.error(
+                "STUDENT_SERVICE",
+                `Failed to update student class data for ${studentId}`,
+                error,
+              );
               throw error;
             }
-          })
+          }),
       );
     }
 
@@ -453,15 +521,22 @@ export const studentService = {
     await Promise.all(tasks);
   },
 
-  async removeStudentFromClass(classId: string, studentId: string): Promise<void> {
+  async removeStudentFromClass(
+    classId: string,
+    studentId: string,
+  ): Promise<void> {
     const { error } = await supabase
-      .from('class_students')
+      .from("class_students")
       .delete()
-      .eq('class_id', classId)
-      .eq('student_id', studentId);
-      
+      .eq("class_id", classId)
+      .eq("student_id", studentId);
+
     if (error) {
-      logger.error('STUDENT_SERVICE', `Failed to remove student ${studentId} from class ${classId}`, error);
+      logger.error(
+        "STUDENT_SERVICE",
+        `Failed to remove student ${studentId} from class ${classId}`,
+        error,
+      );
       throw error;
     }
   },
@@ -472,20 +547,31 @@ export const studentService = {
    */
   async uploadSubmissionFile(
     materialId: string,
-    file: File
-  ): Promise<{ itemId: string; storagePath: string; sizeBytes: number; mimeType: string }> {
-    const { data: { user } } = await supabase.auth.getUser();
+    file: File,
+  ): Promise<{
+    itemId: string;
+    storagePath: string;
+    sizeBytes: number;
+    mimeType: string;
+  }> {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthenticated user");
 
     const itemId = crypto.randomUUID();
     const storagePath = `${materialId}/${itemId}`;
 
     const { error: uploadError } = await supabase.storage
-      .from('student-submissions')
+      .from("student-submissions")
       .upload(storagePath, file);
 
     if (uploadError) {
-      logger.error('SUBMISSION', 'Student submission file upload failed', uploadError);
+      logger.error(
+        "SUBMISSION",
+        "Student submission file upload failed",
+        uploadError,
+      );
       throw new Error(`Upload error: ${uploadError.message}`);
     }
 
@@ -493,7 +579,7 @@ export const studentService = {
       itemId,
       storagePath,
       sizeBytes: file.size,
-      mimeType: file.type || 'application/octet-stream',
+      mimeType: file.type || "application/octet-stream",
     };
   },
 
@@ -503,23 +589,25 @@ export const studentService = {
   async getSubmissionDownloadUrl(storagePath: string): Promise<string> {
     if (
       !storagePath ||
-      storagePath.startsWith('http://') ||
-      storagePath.startsWith('https://') ||
-      storagePath.startsWith('blob:') ||
-      storagePath.startsWith('grade://') ||
-      storagePath.startsWith('text://')
+      storagePath.startsWith("http://") ||
+      storagePath.startsWith("https://") ||
+      storagePath.startsWith("blob:") ||
+      storagePath.startsWith("grade://") ||
+      storagePath.startsWith("text://")
     ) {
       return storagePath;
     }
 
     const { data, error } = await supabase.storage
-      .from('student-submissions')
+      .from("student-submissions")
       .createSignedUrl(storagePath, 3600);
 
     if (error || !data?.signedUrl) {
-      throw new Error(`Failed to generate signed URL: ${error?.message || 'Unknown error'}`);
+      throw new Error(
+        `Failed to generate signed URL: ${error?.message || "Unknown error"}`,
+      );
     }
 
     return data.signedUrl;
-  }
+  },
 };

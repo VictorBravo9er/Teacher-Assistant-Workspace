@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/hooks/useTheme';
-import { supabase } from '@/lib/supabase';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/hooks/useTheme";
+import { supabase } from "@/lib/supabase";
 
 // Lazy-loaded top-level view shells for performance and code splitting
-const LandingPage = lazy(() => import('@/views/LandingPage'));
-const AuthPage = lazy(() => import('@/views/AuthPage'));
-const ClassApp = lazy(() => import('@/views/ClassApp'));
-const StudentApp = lazy(() => import('@/views/StudentApp'));
+const LandingPage = lazy(() => import("@/views/LandingPage"));
+const AuthPage = lazy(() => import("@/views/AuthPage"));
+const ClassApp = lazy(() => import("@/views/ClassApp"));
+const StudentApp = lazy(() => import("@/views/StudentApp"));
 
 function ViewFallback() {
   return (
@@ -17,40 +17,47 @@ function ViewFallback() {
   );
 }
 
-type ViewMode = 'landing' | 'auth' | 'app';
+type ViewMode = "landing" | "auth" | "app";
 
 export const isSetPasswordMode = (): boolean => {
   const search = window.location.search;
   const hash = window.location.hash;
   return (
-    search.includes('mode=set-password') ||
-    hash.includes('type=invite') ||
-    hash.includes('type=recovery')
+    search.includes("mode=set-password") ||
+    hash.includes("type=invite") ||
+    hash.includes("type=recovery")
   );
 };
 
 const getInitialView = (): ViewMode => {
-  if (isSetPasswordMode()) return 'auth';
+  if (isSetPasswordMode()) return "auth";
   const path = window.location.pathname;
-  if (path.startsWith('/dashboard') || path.startsWith('/app')) return 'app';
-  if (path.startsWith('/auth') || path.startsWith('/login') || path.startsWith('/signin')) return 'auth';
-  return 'landing';
+  if (path.startsWith("/dashboard") || path.startsWith("/app")) return "app";
+  if (
+    path.startsWith("/auth") ||
+    path.startsWith("/login") ||
+    path.startsWith("/signin")
+  )
+    return "auth";
+  return "landing";
 };
 
 export default function App() {
   const [currentView, setCurrentView] = useState<ViewMode>(getInitialView);
-  const [passwordSetRequired, setPasswordSetRequired] = useState<boolean>(() => isSetPasswordMode());
+  const [passwordSetRequired, setPasswordSetRequired] = useState<boolean>(() =>
+    isSetPasswordMode(),
+  );
   const { session, role, isInitializing } = useAuth();
   // Initializes global theme listener and synchronization
   useTheme();
 
   const navigateTo = useCallback((view: ViewMode) => {
-    let targetPath = '/';
-    if (view === 'auth') targetPath = '/auth';
-    if (view === 'app') targetPath = '/dashboard';
+    let targetPath = "/";
+    if (view === "auth") targetPath = "/auth";
+    if (view === "app") targetPath = "/dashboard";
 
     if (window.location.pathname !== targetPath) {
-      window.history.pushState({}, '', targetPath);
+      window.history.pushState({}, "", targetPath);
     }
     setCurrentView(view);
   }, []);
@@ -58,8 +65,8 @@ export default function App() {
   // Handle successful password setting from AuthPage
   const handlePasswordSet = useCallback(() => {
     setPasswordSetRequired(false);
-    window.history.replaceState({}, '', '/dashboard');
-    setCurrentView('app');
+    window.history.replaceState({}, "", "/dashboard");
+    setCurrentView("app");
   }, []);
 
   // Listen to Supabase password recovery events
@@ -67,9 +74,9 @@ export default function App() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
+      if (event === "PASSWORD_RECOVERY") {
         setPasswordSetRequired(true);
-        setCurrentView('auth');
+        setCurrentView("auth");
       }
     });
 
@@ -91,11 +98,11 @@ export default function App() {
       }
     };
 
-    window.addEventListener('popstate', handlePopState);
-    window.addEventListener('agy-navigate', handleCustomNav);
+    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("agy-navigate", handleCustomNav);
     return () => {
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('agy-navigate', handleCustomNav);
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("agy-navigate", handleCustomNav);
     };
   }, [navigateTo]);
 
@@ -105,23 +112,23 @@ export default function App() {
     if (isInitializing) return;
 
     if (session) {
-      if (currentView === 'auth') {
+      if (currentView === "auth") {
         if (!passwordSetRequired && !isSetPasswordMode()) {
-          navigateTo('app');
+          navigateTo("app");
         }
       }
     } else {
-      if (currentView === 'app') {
-        navigateTo('auth');
+      if (currentView === "app") {
+        navigateTo("auth");
       }
     }
   }, [session, isInitializing, currentView, navigateTo, passwordSetRequired]);
 
   // Prefetch secondary views on idle to make subsequent navigation instantaneous
   useEffect(() => {
-    if (currentView === 'landing') {
+    if (currentView === "landing") {
       const timer = setTimeout(() => {
-        import('@/views/AuthPage');
+        import("@/views/AuthPage");
       }, 2000);
       return () => clearTimeout(timer);
     }
@@ -129,33 +136,36 @@ export default function App() {
 
   useEffect(() => {
     if (session) {
-      if (role === 'student') {
-        import('@/views/StudentApp');
+      if (role === "student") {
+        import("@/views/StudentApp");
       } else {
-        import('@/views/ClassApp');
+        import("@/views/ClassApp");
       }
     }
   }, [session, role]);
 
   if (isInitializing) {
-    return <div className="h-screen w-screen bg-background flex items-center justify-center"></div>;
+    return (
+      <div className="h-screen w-screen bg-background flex items-center justify-center"></div>
+    );
   }
 
   return (
     <Suspense fallback={<ViewFallback />}>
-      {currentView === 'landing' && (
+      {currentView === "landing" && (
         <LandingPage
           onNavigate={(view) => navigateTo(view)}
           isLoggedIn={!!session}
         />
       )}
-      {currentView === 'auth' && (
+      {currentView === "auth" && (
         <AuthPage
-          onBack={() => navigateTo('landing')}
+          onBack={() => navigateTo("landing")}
           onPasswordSet={handlePasswordSet}
         />
       )}
-      {currentView === 'app' && (role === 'student' ? <StudentApp /> : <ClassApp />)}
+      {currentView === "app" &&
+        (role === "student" ? <StudentApp /> : <ClassApp />)}
     </Suspense>
   );
 }

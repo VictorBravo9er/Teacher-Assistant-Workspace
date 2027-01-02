@@ -1,16 +1,16 @@
-import React, { useState, useMemo } from 'react';
-import { Material, AttendanceRecord, Announcement } from '@/types/main';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import {
+  Bell,
+  Calendar as CalendarIcon,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Calendar as CalendarIcon,
   Clock,
-  CheckCircle2,
-  Bell,
   X,
-} from 'lucide-react';
+} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import type { Announcement, AttendanceRecord, Material } from "@/types/main";
 
 export interface CalendarViewProps {
   materials: Material[];
@@ -22,7 +22,7 @@ export interface CalendarViewProps {
 
 interface CalendarDayEvent {
   id: string;
-  type: 'deadline' | 'attendance' | 'announcement';
+  type: "deadline" | "attendance" | "announcement";
   title: string;
   date: Date;
   details?: string;
@@ -33,7 +33,7 @@ export function CalendarView({
   materials,
   attendanceRecords = [],
   announcements = [],
-  className = '',
+  className = "",
   onSelectMaterial,
 }: CalendarViewProps) {
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
@@ -52,10 +52,10 @@ export function CalendarView({
         const d = new Date(m.dueAt);
         list.push({
           id: `mat-${m.id}`,
-          type: 'deadline',
+          type: "deadline",
           title: m.name,
           date: d,
-          details: `Due: ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • Category: ${m.category}`,
+          details: `Due: ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} • Category: ${m.category}`,
           rawItem: m,
         });
       }
@@ -66,11 +66,11 @@ export function CalendarView({
     attendanceRecords.forEach((att) => {
       if (att.date && !attendanceDates.has(att.date)) {
         attendanceDates.add(att.date);
-        const [y, m, d] = att.date.split('-').map(Number);
+        const [y, m, d] = att.date.split("-").map(Number);
         list.push({
           id: `att-${att.date}`,
-          type: 'attendance',
-          title: 'Class Session',
+          type: "attendance",
+          title: "Class Session",
           date: new Date(y, m - 1, d),
           details: `Attendance session recorded`,
         });
@@ -83,7 +83,7 @@ export function CalendarView({
         const d = new Date(a.createdAt);
         list.push({
           id: `ann-${a.id}`,
-          type: 'announcement',
+          type: "announcement",
           title: a.title,
           date: d,
           details: a.content.slice(0, 100),
@@ -99,7 +99,7 @@ export function CalendarView({
   const eventsByDate = useMemo(() => {
     const map = new Map<string, CalendarDayEvent[]>();
     events.forEach((ev) => {
-      const key = `${ev.date.getFullYear()}-${String(ev.date.getMonth() + 1).padStart(2, '0')}-${String(ev.date.getDate()).padStart(2, '0')}`;
+      const key = `${ev.date.getFullYear()}-${String(ev.date.getMonth() + 1).padStart(2, "0")}-${String(ev.date.getDate()).padStart(2, "0")}`;
       const existing = map.get(key) || [];
       existing.push(ev);
       map.set(key, existing);
@@ -117,15 +117,27 @@ export function CalendarView({
   const goToToday = () => setCurrentDate(new Date());
 
   const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
   ];
 
   // Selected day events
   const selectedDayKey = selectedDay
-    ? `${selectedDay.getFullYear()}-${String(selectedDay.getMonth() + 1).padStart(2, '0')}-${String(selectedDay.getDate()).padStart(2, '0')}`
+    ? `${selectedDay.getFullYear()}-${String(selectedDay.getMonth() + 1).padStart(2, "0")}-${String(selectedDay.getDate()).padStart(2, "0")}`
     : null;
-  const selectedEvents = selectedDayKey ? eventsByDate.get(selectedDayKey) || [] : [];
+  const selectedEvents = selectedDayKey
+    ? eventsByDate.get(selectedDayKey) || []
+    : [];
 
   return (
     <div className={`space-y-4 ${className}`}>
@@ -146,13 +158,28 @@ export function CalendarView({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={goToToday} className="text-xs">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={goToToday}
+            className="text-xs"
+          >
             Today
           </Button>
-          <Button variant="ghost" size="sm" onClick={prevMonth} className="p-1.5 rounded-lg">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={prevMonth}
+            className="p-1.5 rounded-lg"
+          >
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={nextMonth} className="p-1.5 rounded-lg">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={nextMonth}
+            className="p-1.5 rounded-lg"
+          >
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>
@@ -162,7 +189,9 @@ export function CalendarView({
       <div className="flex items-center gap-4 text-xs px-2 flex-wrap">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-error" />
-          <span className="text-muted-text text-[11px]">Assignment Due Date</span>
+          <span className="text-muted-text text-[11px]">
+            Assignment Due Date
+          </span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-success" />
@@ -206,7 +235,7 @@ export function CalendarView({
           {Array.from({ length: daysInMonth }).map((_, i) => {
             const dayNum = i + 1;
             const dateObj = new Date(year, month, dayNum);
-            const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+            const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
             const dayEvents = eventsByDate.get(dateKey) || [];
 
             const isToday =
@@ -222,18 +251,18 @@ export function CalendarView({
                 onClick={() => setSelectedDay(dateObj)}
                 className={`min-h-[85px] p-2 transition-all cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? 'bg-primary/10 ring-2 ring-primary/40'
+                    ? "bg-primary/10 ring-2 ring-primary/40"
                     : isToday
-                    ? 'bg-elevated/70'
-                    : 'hover:bg-elevated/40'
+                      ? "bg-elevated/70"
+                      : "hover:bg-elevated/40"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`text-xs font-mono font-semibold ${
                       isToday
-                        ? 'w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center -ml-1 -mt-1'
-                        : 'text-primary-text'
+                        ? "w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center -ml-1 -mt-1"
+                        : "text-primary-text"
                     }`}
                   >
                     {dayNum}
@@ -251,21 +280,21 @@ export function CalendarView({
                     <div
                       key={ev.id}
                       className={`text-[9px] truncate px-1.5 py-0.5 rounded-md font-medium flex items-center gap-1 ${
-                        ev.type === 'deadline'
-                          ? 'bg-error/15 text-error border border-error/20'
-                          : ev.type === 'attendance'
-                          ? 'bg-success/15 text-success border border-success/20'
-                          : 'bg-warning/15 text-warning border border-warning/20'
+                        ev.type === "deadline"
+                          ? "bg-error/15 text-error border border-error/20"
+                          : ev.type === "attendance"
+                            ? "bg-success/15 text-success border border-success/20"
+                            : "bg-warning/15 text-warning border border-warning/20"
                       }`}
                       title={ev.title}
                     >
                       <span
                         className={`w-1 h-1 rounded-full flex-shrink-0 ${
-                          ev.type === 'deadline'
-                            ? 'bg-error'
-                            : ev.type === 'attendance'
-                            ? 'bg-success'
-                            : 'bg-warning'
+                          ev.type === "deadline"
+                            ? "bg-error"
+                            : ev.type === "attendance"
+                              ? "bg-success"
+                              : "bg-warning"
                         }`}
                       />
                       <span className="truncate">{ev.title}</span>
@@ -290,7 +319,13 @@ export function CalendarView({
             <div className="flex items-center gap-2">
               <CalendarIcon className="w-4 h-4 text-primary" />
               <h4 className="text-xs font-bold text-primary-text font-display">
-                Schedule for {selectedDay.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
+                Schedule for{" "}
+                {selectedDay.toLocaleDateString(undefined, {
+                  weekday: "long",
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
               </h4>
             </div>
             <Button
@@ -304,7 +339,9 @@ export function CalendarView({
           </div>
 
           {selectedEvents.length === 0 ? (
-            <p className="text-xs text-muted-text py-2">No scheduled events or deadlines on this day.</p>
+            <p className="text-xs text-muted-text py-2">
+              No scheduled events or deadlines on this day.
+            </p>
           ) : (
             <div className="space-y-2">
               {selectedEvents.map((ev) => (
@@ -316,25 +353,31 @@ export function CalendarView({
                     <div className="flex items-center gap-2">
                       <Badge
                         variant={
-                          ev.type === 'deadline'
-                            ? 'error'
-                            : ev.type === 'attendance'
-                            ? 'success'
-                            : 'warning'
+                          ev.type === "deadline"
+                            ? "error"
+                            : ev.type === "attendance"
+                              ? "success"
+                              : "warning"
                         }
                       >
-                        {ev.type === 'deadline'
-                          ? 'Assignment Deadline'
-                          : ev.type === 'attendance'
-                          ? 'Class Session'
-                          : 'Announcement'}
+                        {ev.type === "deadline"
+                          ? "Assignment Deadline"
+                          : ev.type === "attendance"
+                            ? "Class Session"
+                            : "Announcement"}
                       </Badge>
-                      <span className="font-bold text-primary-text">{ev.title}</span>
+                      <span className="font-bold text-primary-text">
+                        {ev.title}
+                      </span>
                     </div>
-                    {ev.details && <p className="text-muted-text text-[11px]">{ev.details}</p>}
+                    {ev.details && (
+                      <p className="text-muted-text text-[11px]">
+                        {ev.details}
+                      </p>
+                    )}
                   </div>
 
-                  {ev.type === 'deadline' && ev.rawItem && onSelectMaterial && (
+                  {ev.type === "deadline" && ev.rawItem && onSelectMaterial && (
                     <Button
                       variant="secondary"
                       size="sm"
