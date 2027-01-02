@@ -1,5 +1,3 @@
-import React from "react";
-
 interface VisualizationData {
   type: "charts" | "heatmap" | "ranking" | "timeline" | "radar" | "stats";
   title: string;
@@ -60,7 +58,9 @@ export default function Visualizer({
       <svg
         className="w-full h-36 bg-elevated/40 rounded-xl border border-border-color p-2"
         viewBox="0 0 400 150"
+        role="img"
       >
+        <title>Score timeline chart</title>
         <line
           x1="40"
           y1="30"

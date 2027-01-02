@@ -12,7 +12,7 @@ import { useWorkspaceData } from "@/hooks/useWorkspaceData";
 import { secureStorage } from "@/lib/storage";
 import { classService } from "@/services/classService";
 import { templateService } from "@/services/templateService";
-import { type Student, Template } from "@/types/main";
+import type { Student } from "@/types/main";
 
 // Lazy-loaded heavy components for on-demand bundle splitting
 const AccountModals = React.lazy(
@@ -283,6 +283,7 @@ export default function ClassApp() {
             {toastMessage}
           </span>
           <button
+            type="button"
             id="toast-dismiss-button"
             onClick={() => setToastMessage(null)}
             className="p-1 hover:bg-elevated rounded-lg text-muted-text hover:text-primary-text transition-colors"
@@ -350,6 +351,7 @@ export default function ClassApp() {
               {viewMode === "class" && (
                 <div className="flex items-center bg-elevated/60 border border-border-color rounded-xl p-0.5 shadow-sm">
                   <button
+                    type="button"
                     onClick={() => setMainViewTab("classroom")}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                       mainViewTab === "classroom"
@@ -362,6 +364,7 @@ export default function ClassApp() {
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => setMainViewTab("gradebook")}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                       mainViewTab === "gradebook"
@@ -379,6 +382,7 @@ export default function ClassApp() {
             <div className="flex items-center gap-2">
               {viewMode === "class" && (
                 <button
+                  type="button"
                   onClick={() => setIsReportModalOpen(true)}
                   className="px-3 py-1 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/25 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                   title="Generate Student Report Cards and Parent Briefings"
@@ -431,6 +435,7 @@ export default function ClassApp() {
                 >
                   {viewMode === "template" && !isEditMode && activeTemplate && (
                     <button
+                      type="button"
                       id="top-nav-preset-template-button"
                       onClick={() =>
                         handleCreateClass(
@@ -450,6 +455,7 @@ export default function ClassApp() {
                       className={`flex items-center bg-elevated/40 border border-border-color rounded-lg p-0.5 ${isEditMode ? "opacity-50 pointer-events-none" : ""}`}
                     >
                       <button
+                        type="button"
                         id="view-mode-chat-only-button"
                         onClick={() => setLayoutMode("chat-only")}
                         className={`flex items-center justify-center w-8 h-7 rounded-md transition-colors cursor-pointer ${
@@ -462,6 +468,7 @@ export default function ClassApp() {
                         <PanelTop className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         id="view-mode-split-button"
                         onClick={() => setLayoutMode("split")}
                         className={`flex items-center justify-center w-8 h-7 rounded-md transition-colors cursor-pointer ${
@@ -474,6 +481,7 @@ export default function ClassApp() {
                         <SquareSplitVertical className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         id="view-mode-details-only-button"
                         onClick={() => setLayoutMode("details-only")}
                         className={`flex items-center justify-center w-8 h-7 rounded-md transition-colors cursor-pointer ${
@@ -600,6 +608,7 @@ export default function ClassApp() {
             Register or select a Class to initialize system dashboards
           </span>
           <button
+            type="button"
             onClick={() => handleCreateClass("Grade 10 Mathematics Standard")}
             className="px-4 py-2 bg-primary rounded-xl text-white font-semibold text-xs cursor-pointer"
           >

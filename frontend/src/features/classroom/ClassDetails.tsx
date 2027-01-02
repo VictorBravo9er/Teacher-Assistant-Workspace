@@ -1,9 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  ConfirmModal,
-  LoadingOverlay,
-  PromptModal,
-} from "@/components/shared/CustomDialogs";
+import { LoadingOverlay, PromptModal } from "@/components/shared/CustomDialogs";
 import { MultiSelect } from "@/components/shared/MultiSelect";
 import { announcementService } from "@/services/announcementService";
 import { materialService } from "@/services/materialService";
@@ -43,12 +39,9 @@ import {
   BookOpen,
   Building2,
   Calendar,
-  ChevronRight,
   Download,
   Edit3,
-  ExternalLink,
   Eye,
-  FileCheck2,
   FileText,
   Globe,
   History,
@@ -61,22 +54,11 @@ import {
   PlusCircle,
   Save,
   Send,
-  Settings,
   Sliders,
-  Sparkles,
-  Tag,
   Trash2,
-  UploadCloud,
   X,
 } from "lucide-react";
-import {
-  Badge,
-  Button,
-  FormField,
-  Input,
-  Modal,
-  Textarea,
-} from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 
 interface ClassDetailsProps {
   classItem: ClassModel;
@@ -431,6 +413,7 @@ export default function ClassDetails({
         className="flex border-b border-border-color/80 p-1 bg-elevated/50 shrink-0"
       >
         <button
+          type="button"
           id="class-details-tab-profile"
           onClick={() => setActiveSubTab("profile")}
           className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -443,6 +426,7 @@ export default function ClassDetails({
           Class Profile
         </button>
         <button
+          type="button"
           id="class-details-tab-materials"
           onClick={() => setActiveSubTab("materials")}
           className={`relative flex-1 px-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -461,6 +445,7 @@ export default function ClassDetails({
           )}
         </button>
         <button
+          type="button"
           id="class-details-tab-instructions"
           onClick={() => setActiveSubTab("prompts")}
           className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -478,6 +463,7 @@ export default function ClassDetails({
           )}
         </button>
         <button
+          type="button"
           onClick={() => setActiveSubTab("announcements")}
           className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             activeSubTab === "announcements"
@@ -494,6 +480,7 @@ export default function ClassDetails({
           )}
         </button>
         <button
+          type="button"
           onClick={() => setActiveSubTab("calendar")}
           className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             activeSubTab === "calendar"
@@ -519,6 +506,7 @@ export default function ClassDetails({
                 {isEditMode ? (
                   <>
                     <button
+                      type="button"
                       id="class-profile-save-button"
                       data-element-id="top-nav-save-button"
                       onClick={onSaveEdit}
@@ -528,6 +516,7 @@ export default function ClassDetails({
                       <Save className="w-4 h-4" />
                     </button>
                     <button
+                      type="button"
                       id="class-profile-cancel-button"
                       data-element-id="top-nav-cancel-button"
                       onClick={onCancelEdit}
@@ -539,6 +528,7 @@ export default function ClassDetails({
                   </>
                 ) : (
                   <button
+                    type="button"
                     id="class-profile-edit-button"
                     data-element-id="top-nav-edit-button"
                     onClick={onStartEdit}
@@ -659,9 +649,9 @@ export default function ClassDetails({
 
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
+                <span className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
                   Instructor style
-                </label>
+                </span>
                 {isEditMode ? (
                   <MultiSelect
                     id="class-profile-teaching-style-input"
@@ -696,10 +686,14 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
+                <label
+                  htmlFor="class-profile-experience-level-select"
+                  className="text-[10px] uppercase font-mono text-muted-text mb-1 block"
+                >
                   Experience scale
                 </label>
                 <select
+                  id="class-profile-experience-level-select"
                   value={classItem.experienceLevel}
                   disabled={!isEditMode}
                   onChange={(e) =>
@@ -727,9 +721,9 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
+                <span className="text-[10px] uppercase font-mono text-muted-text mb-1 block">
                   Assessment Preferences
-                </label>
+                </span>
                 {isEditMode ? (
                   <MultiSelect
                     id="class-profile-assessment-preferences-input"
@@ -764,7 +758,10 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-mono text-muted-text">
+                <label
+                  htmlFor="class-profile-special-notes-input"
+                  className="text-[10px] uppercase font-mono text-muted-text"
+                >
                   Class Reminders / Notes
                 </label>
                 <textarea
@@ -828,9 +825,9 @@ export default function ClassDetails({
             >
               {/* Content Type Selector */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-mono text-muted-text uppercase font-bold block">
+                <span className="text-[10px] font-mono text-muted-text uppercase font-bold block">
                   RESOURCE FORMAT
-                </label>
+                </span>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -872,10 +869,14 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono text-muted-text block mb-1">
+                <label
+                  htmlFor="class-material-title-input"
+                  className="text-[10px] font-mono text-muted-text block mb-1"
+                >
                   RESOURCE TITLE
                 </label>
                 <input
+                  id="class-material-title-input"
                   type="text"
                   placeholder={
                     materialMode === "file"
@@ -894,10 +895,14 @@ export default function ClassDetails({
               {/* Mode-specific input */}
               {materialMode === "file" && (
                 <div>
-                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                  <label
+                    htmlFor="class-material-file-input"
+                    className="text-[10px] font-mono text-muted-text block mb-1"
+                  >
                     CHOOSE ATTACHMENT FILE
                   </label>
                   <input
+                    id="class-material-file-input"
                     type="file"
                     onChange={(e) =>
                       setNewFileObj(e.target.files ? e.target.files[0] : null)
@@ -910,10 +915,14 @@ export default function ClassDetails({
 
               {materialMode === "url" && (
                 <div>
-                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                  <label
+                    htmlFor="class-material-url-input"
+                    className="text-[10px] font-mono text-muted-text block mb-1"
+                  >
                     RESOURCE URL
                   </label>
                   <input
+                    id="class-material-url-input"
                     type="url"
                     placeholder="https://example.com/syllabus.pdf"
                     value={newUrlString}
@@ -926,10 +935,14 @@ export default function ClassDetails({
 
               {materialMode === "text" && (
                 <div>
-                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                  <label
+                    htmlFor="class-material-text-body-input"
+                    className="text-[10px] font-mono text-muted-text block mb-1"
+                  >
                     TEXT / NOTE BODY
                   </label>
                   <textarea
+                    id="class-material-text-body-input"
                     placeholder="Type or paste study guide, lesson notes, or reading excerpt..."
                     value={newTextContent}
                     onChange={(e) => setNewTextContent(e.target.value)}
@@ -942,10 +955,14 @@ export default function ClassDetails({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                  <label
+                    htmlFor="class-material-category-select"
+                    className="text-[10px] font-mono text-muted-text block mb-1"
+                  >
                     RESOURCE CATEGORY
                   </label>
                   <select
+                    id="class-material-category-select"
                     value={newCategory}
                     onChange={(e) => {
                       const cat = e.target.value as ContentCategory;
@@ -968,10 +985,14 @@ export default function ClassDetails({
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono text-muted-text block mb-1">
+                  <label
+                    htmlFor="class-material-tags-input"
+                    className="text-[10px] font-mono text-muted-text block mb-1"
+                  >
                     TAGS (COMMA SEPARATED)
                   </label>
                   <input
+                    id="class-material-tags-input"
                     type="text"
                     placeholder="Geometry, Exam"
                     value={newFileTags}
@@ -982,10 +1003,14 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono text-muted-text block mb-1">
+                <label
+                  htmlFor="class-material-description-input"
+                  className="text-[10px] font-mono text-muted-text block mb-1"
+                >
                   BRIEF DESCRIPTION / PEDAGOGICAL CONTEXT (OPTIONAL)
                 </label>
                 <input
+                  id="class-material-description-input"
                   type="text"
                   placeholder="Reference chapter formulas and prerequisite concepts..."
                   value={newDescription}
@@ -1013,10 +1038,14 @@ export default function ClassDetails({
                 {newToBeScored && (
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                      <label className="text-[10px] font-mono text-muted-text block mb-1">
+                      <label
+                        htmlFor="class-material-due-date-input"
+                        className="text-[10px] font-mono text-muted-text block mb-1"
+                      >
                         DUE DATE
                       </label>
                       <input
+                        id="class-material-due-date-input"
                         type="date"
                         value={newDueDate}
                         onChange={(e) => setNewDueDate(e.target.value)}
@@ -1025,10 +1054,14 @@ export default function ClassDetails({
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-mono text-muted-text block mb-1">
+                      <label
+                        htmlFor="class-material-max-score-input"
+                        className="text-[10px] font-mono text-muted-text block mb-1"
+                      >
                         MAX SCORE
                       </label>
                       <input
+                        id="class-material-max-score-input"
                         type="number"
                         min="1"
                         value={newMaxScore}
@@ -1091,9 +1124,18 @@ export default function ClassDetails({
                     key={mat.id}
                     className="group bg-surface border border-border-color hover:bg-elevated rounded-xl p-3 flex items-center justify-between transition-colors cursor-pointer"
                   >
+                    {/* biome-ignore lint/a11y/useSemanticElements: styled flex material summary row */}
                     <div
+                      role="button"
+                      tabIndex={0}
                       className="flex items-center gap-3 truncate flex-1 min-w-0"
                       onClick={() => setSelectedMaterialHistory(mat)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedMaterialHistory(mat);
+                        }
+                      }}
                     >
                       <div className="p-2.5 bg-background rounded-lg text-muted-text group-hover:text-primary group-hover:bg-primary/10 transition-all border border-border-color shrink-0">
                         {itemType === "URL" ? (
@@ -1164,6 +1206,7 @@ export default function ClassDetails({
 
                     <div className="flex items-center gap-1.5 transition-opacity">
                       <button
+                        type="button"
                         onClick={() => setPreviewMaterial(mat)}
                         title="Quick In-App Document Preview"
                         className="p-1 hover:bg-primary/10 border border-transparent hover:border-primary/20 text-muted-text hover:text-primary rounded cursor-pointer transition-colors"
@@ -1175,6 +1218,7 @@ export default function ClassDetails({
                         mat.category,
                       ) && (
                         <button
+                          type="button"
                           onClick={() => setRubricModalMaterial(mat)}
                           title="Design / Edit Grading Criteria"
                           className="p-1 hover:bg-primary/10 border border-transparent hover:border-primary/20 text-muted-text hover:text-primary rounded cursor-pointer transition-colors"
@@ -1184,6 +1228,7 @@ export default function ClassDetails({
                       )}
 
                       <button
+                        type="button"
                         onClick={() => handleDownloadFile(mat)}
                         title="Download / Open Material"
                         className="p-1 hover:bg-background border border-transparent hover:border-border-color text-muted-text hover:text-primary rounded cursor-pointer transition-colors"
@@ -1191,6 +1236,7 @@ export default function ClassDetails({
                         <Download className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => setSelectedMaterialHistory(mat)}
                         title="View File Version History"
                         className="p-1 hover:bg-background border border-transparent hover:border-border-color text-muted-text hover:text-primary rounded cursor-pointer transition-colors"
@@ -1198,6 +1244,7 @@ export default function ClassDetails({
                         <History className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => onDeleteMaterial(classItem.id, mat.id)}
                         title="Remove Material from Class"
                         className="p-1 hover:bg-red-500/10 text-muted-text hover:text-red-500 rounded cursor-pointer transition-colors"
@@ -1242,10 +1289,14 @@ export default function ClassDetails({
               className="bg-surface border border-border-color rounded-xl p-3.5 space-y-3 shadow-sm"
             >
               <div>
-                <label className="text-[10px] font-mono text-muted-text block">
+                <label
+                  htmlFor="class-instruction-title-input"
+                  className="text-[10px] font-mono text-muted-text block"
+                >
                   INSTRUCTION TITLE
                 </label>
                 <input
+                  id="class-instruction-title-input"
                   type="text"
                   placeholder="Socratic Equation Prompts"
                   value={newPromptTitle}
@@ -1256,10 +1307,14 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono text-muted-text block">
+                <label
+                  htmlFor="class-instruction-type-select"
+                  className="text-[10px] font-mono text-muted-text block"
+                >
                   GUIDELINE TYPE
                 </label>
                 <select
+                  id="class-instruction-type-select"
                   value={newPromptType}
                   onChange={(e) =>
                     setNewPromptType(e.target.value as InstructionType)
@@ -1280,10 +1335,14 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono text-muted-text block">
+                <label
+                  htmlFor="class-instruction-content-input"
+                  className="text-[10px] font-mono text-muted-text block"
+                >
                   GUIDELINE CONTENT
                 </label>
                 <textarea
+                  id="class-instruction-content-input"
                   placeholder="Specify instructional guidelines, rubric criteria, or classroom marking preferences..."
                   value={newPromptContent}
                   onChange={(e) => setNewPromptContent(e.target.value)}
@@ -1321,6 +1380,7 @@ export default function ClassDetails({
                       {formatEnumLabel(inst.type)}
                     </span>
                     <button
+                      type="button"
                       onClick={() => onDeleteInstruction(classItem.id, inst.id)}
                       className="text-muted-text hover:text-red-500 p-1 rounded hover:bg-background transition-colors cursor-pointer"
                       title="Delete Guideline"
@@ -1355,10 +1415,14 @@ export default function ClassDetails({
 
             <form onSubmit={handlePostAnnouncement} className="space-y-3">
               <div>
-                <label className="text-[10px] font-mono text-muted-text block mb-1">
+                <label
+                  htmlFor="class-announcement-title-input"
+                  className="text-[10px] font-mono text-muted-text block mb-1"
+                >
                   ANNOUNCEMENT TITLE
                 </label>
                 <input
+                  id="class-announcement-title-input"
                   type="text"
                   placeholder="e.g. Midterm Exam Schedule & Room Change"
                   value={newAnnTitle}
@@ -1369,10 +1433,14 @@ export default function ClassDetails({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono text-muted-text block mb-1">
+                <label
+                  htmlFor="class-announcement-content-input"
+                  className="text-[10px] font-mono text-muted-text block mb-1"
+                >
                   CONTENT / DETAILS
                 </label>
                 <textarea
+                  id="class-announcement-content-input"
                   placeholder="Broadcast instructions, exam locations, homework reminders, or syllabus updates..."
                   value={newAnnContent}
                   onChange={(e) => setNewAnnContent(e.target.value)}
@@ -1529,6 +1597,7 @@ export default function ClassDetails({
         <div className="fixed inset-0 bg-primary-text/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-surface border border-border-color rounded-2xl max-w-md w-full p-6 space-y-4 shadow-sm relative">
             <button
+              type="button"
               onClick={() => setSelectedMaterialHistory(null)}
               className="absolute right-4 top-4 hover:bg-elevated p-1.5 rounded-lg text-muted-text hover:text-primary-text transition-colors cursor-pointer"
             >
@@ -1584,6 +1653,7 @@ export default function ClassDetails({
               )}
 
               <button
+                type="button"
                 onClick={() => setIsVersionPromptOpen(true)}
                 className="w-full bg-background hover:bg-elevated text-secondary-text hover:text-primary-text font-mono text-[11px] py-1.5 border border-border-color rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer mt-2"
               >

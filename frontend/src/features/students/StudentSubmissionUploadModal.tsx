@@ -282,9 +282,9 @@ export default function StudentSubmissionUploadModal({
           )}
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-mono text-muted-text uppercase font-bold block">
+            <span className="text-[10px] font-mono text-muted-text uppercase font-bold block">
               Submission Format
-            </label>
+            </span>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"

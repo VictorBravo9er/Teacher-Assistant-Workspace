@@ -1,28 +1,19 @@
 import {
-  ArrowLeft,
-  BookOpen,
   Bot,
   Brain,
   Check,
   Copy,
-  Download,
   FileDown,
-  GraduationCap,
   History,
-  Maximize2,
   Plus,
-  Printer,
   Send,
-  Sliders,
   Sparkles,
   Trash2,
   User,
-  X,
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import {
-  Badge,
   Button,
   FormField,
   Modal,
@@ -33,7 +24,7 @@ import {
 } from "@/components/ui";
 import Visualizer from "@/features/ai-assistant/Visualizer";
 import { chatService } from "@/services/chatService";
-import { type ClassModel, Message, type RAGSession } from "@/types/main";
+import type { ClassModel, RAGSession } from "@/types/main";
 
 interface RAGClassProps {
   classItem: ClassModel;
@@ -80,6 +71,7 @@ export default function RAGClass({
     sessions.find((s) => s.id === activeSessionId) || sessions[0];
 
   // Auto-scroll chat history
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll when message count or generation state changes
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeSession?.messages?.length, isGeneratingAI]);
@@ -266,6 +258,7 @@ export default function RAGClass({
           className="p-4 border-b border-border-color space-y-3 shrink-0"
         >
           <button
+            type="button"
             id="rag-new-analysis-button"
             onClick={() => setShowNewSessionModal(true)}
             className="w-full bg-primary hover:bg-primary/90 text-white font-semibold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
@@ -298,10 +291,22 @@ export default function RAGClass({
             filteredSessions.map((sec) => {
               const isActive = sec.id === activeSession?.id;
               return (
+                // biome-ignore lint/a11y/useSemanticElements: contains nested duplicate/delete buttons
                 <div
                   key={sec.id}
                   id={`rag-session-item-${sec.id}`}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleSelectSession(sec.id)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.target === e.currentTarget &&
+                      (e.key === "Enter" || e.key === " ")
+                    ) {
+                      e.preventDefault();
+                      handleSelectSession(sec.id);
+                    }
+                  }}
                   className={`group relative flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs transition-all cursor-pointer ${
                     isActive
                       ? "bg-primary/10 border-primary text-primary"
@@ -317,11 +322,15 @@ export default function RAGClass({
                     </span>
                   </div>
 
+                  {/* biome-ignore lint/a11y/noStaticElementInteractions: stops click propagation to parent row */}
                   <div
+                    role="presentation"
                     className="opacity-0 group-hover:opacity-100 flex items-center gap-1 shrink-0 bg-transparent"
                     onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                   >
                     <button
+                      type="button"
                       id={`rag-duplicate-session-button-${sec.id}`}
                       onClick={(e) => handleDuplicateSession(sec.id, e)}
                       className="p-0.8 hover:bg-surface text-muted-text hover:text-primary rounded transition-all cursor-pointer"
@@ -330,6 +339,7 @@ export default function RAGClass({
                       <Copy className="w-3 h-3" />
                     </button>
                     <button
+                      type="button"
                       id={`rag-delete-session-button-${sec.id}`}
                       onClick={(e) => handleDeleteSession(sec.id, e)}
                       className="p-0.8 hover:bg-red-500/10 text-muted-text hover:text-red-500 rounded transition-all cursor-pointer"
@@ -362,6 +372,7 @@ export default function RAGClass({
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={handleExportSessionMarkdown}
                 className="px-3 py-1 bg-elevated hover:bg-primary/10 text-secondary-text hover:text-primary border border-border-color hover:border-primary/30 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                 title="Download Markdown Chat Transcript"
@@ -496,6 +507,7 @@ export default function RAGClass({
 
                       {isAssistant && (
                         <button
+                          type="button"
                           onClick={() => handleCopyMessage(msg.id, msg.text)}
                           className="text-[10px] text-muted-text hover:text-primary flex items-center gap-1 transition-colors cursor-pointer"
                           title="Copy Message Text"
@@ -566,6 +578,7 @@ export default function RAGClass({
             </span>
             {suggestedChips.map((chip, idx) => (
               <button
+                type="button"
                 key={idx}
                 onClick={() => handleSuggestedPrompt(chip.prompt)}
                 className="px-2.5 py-1 bg-primary/5 hover:bg-primary/15 border border-primary/10 hover:border-primary/30 text-primary rounded-lg text-[10px] font-medium transition-colors cursor-pointer shrink-0"
@@ -639,9 +652,18 @@ export default function RAGClass({
                     "Parent Report Generation",
                     "Custom",
                   ].map((type) => (
+                    // biome-ignore lint/a11y/useSemanticElements: styled analysis type pill
                     <div
                       key={type}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => setAnalysisType(type)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setAnalysisType(type);
+                        }
+                      }}
                       className={`px-3 py-2 border rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                         analysisType === type
                           ? "border-primary/80 bg-primary/5 text-primary shadow-sm"

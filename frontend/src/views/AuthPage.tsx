@@ -226,6 +226,7 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
 
       <div className="w-full max-w-md z-10 my-8">
         <button
+          type="button"
           id="auth-back-to-home-button"
           onClick={onBack}
           className="text-sm font-medium text-muted-text hover:text-primary-text mb-6 flex items-center gap-1 transition-colors cursor-pointer"
@@ -563,9 +564,9 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
                         </FormField>
 
                         <div>
-                          <label className="block text-xs font-semibold text-muted-text mb-1.5 uppercase tracking-wider">
+                          <span className="block text-xs font-semibold text-muted-text mb-1.5 uppercase tracking-wider">
                             Role <span className="text-red-500">*</span>
-                          </label>
+                          </span>
                           <div className="flex gap-4 p-2">
                             <label className="flex items-center gap-2 cursor-pointer">
                               <input
@@ -612,7 +613,10 @@ export default function AuthPage({ onBack, onPasswordSet }: AuthPageProps) {
 
                     <div>
                       <div className="flex justify-between items-center mb-1.5">
-                        <label className="block text-xs font-semibold text-muted-text uppercase tracking-wider">
+                        <label
+                          htmlFor="auth-password-input"
+                          className="block text-xs font-semibold text-muted-text uppercase tracking-wider"
+                        >
                           Password <span className="text-red-500">*</span>
                         </label>
                         {authMode === "signin" && (

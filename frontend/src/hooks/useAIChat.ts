@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { logger } from "@/lib/logger";
-import { type ClassModel, type Message, RAGSession } from "@/types/main";
+import type { ClassModel, Message } from "@/types/main";
 
 interface UseAIChatProps {
   classes: ClassModel[];

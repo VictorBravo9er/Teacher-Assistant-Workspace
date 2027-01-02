@@ -1,5 +1,3 @@
-import React from "react";
-
 interface BrandLogoProps {
   id?: string;
   size?: "sm" | "md" | "lg";
@@ -35,12 +33,8 @@ export default function BrandLogo({
     },
   }[size];
 
-  return (
-    <div
-      id={id}
-      onClick={onClick}
-      className={`flex items-center gap-2.5 select-none ${onClick ? "cursor-pointer hover:opacity-90 transition-opacity" : ""} ${className}`}
-    >
+  const content = (
+    <>
       <img
         src="/logo.svg"
         alt="Didactiq Logo"
@@ -62,6 +56,28 @@ export default function BrandLogo({
           )}
         </div>
       )}
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        id={id}
+        onClick={onClick}
+        className={`flex items-center gap-2.5 select-none cursor-pointer hover:opacity-90 transition-opacity text-left bg-transparent border-0 p-0 ${className}`}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      id={id}
+      className={`flex items-center gap-2.5 select-none ${className}`}
+    >
+      {content}
     </div>
   );
 }

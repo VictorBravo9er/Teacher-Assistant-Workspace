@@ -7,7 +7,7 @@ import {
   Save,
   User,
 } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { Button, Modal, ModalHeader } from "@/components/ui";
 import {
   calculateAverageScore,
@@ -33,8 +33,6 @@ export default function ReportCardModal({
   onTriggerToast,
   onUpdateStudent,
 }: ReportCardModalProps) {
-  if (!isOpen) return null;
-
   const students = classItem.students || [];
   const [selectedStudentId, setSelectedStudentId] = useState<string>(
     initialStudentId || students[0]?.id || "",
@@ -48,6 +46,8 @@ export default function ReportCardModal({
     if (!student) return "";
     return student.parentNotes || student.behavioralNotes || "";
   });
+
+  if (!isOpen) return null;
 
   const handleStudentSwitch = (id: string) => {
     setSelectedStudentId(id);

@@ -50,9 +50,21 @@ export function MultiSelect({
 
   return (
     <div id={id} className={`relative ${className}`} ref={containerRef}>
+      {/* biome-ignore lint/a11y/useSemanticElements: contains nested chip remove buttons */}
       <div
+        role="button"
+        tabIndex={0}
         className="min-h-[38px] w-full bg-primary/5 border border-primary/30 rounded-md px-3 py-1.5 flex items-center justify-between cursor-pointer focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/50 transition-colors"
         onClick={() => setIsOpen(!isOpen)}
+        onKeyDown={(e) => {
+          if (
+            e.target === e.currentTarget &&
+            (e.key === "Enter" || e.key === " ")
+          ) {
+            e.preventDefault();
+            setIsOpen(!isOpen);
+          }
+        }}
       >
         <div className="flex flex-wrap gap-1.5 flex-1">
           {selectedValues.length === 0 ? (
@@ -65,6 +77,7 @@ export function MultiSelect({
               >
                 {val}
                 <button
+                  type="button"
                   onClick={(e) => removeOption(e, val)}
                   className="hover:bg-primary/20 rounded-full p-0.5 transition-colors cursor-pointer"
                 >
@@ -87,9 +100,18 @@ export function MultiSelect({
             options.map((option) => {
               const isSelected = selectedValues.includes(option);
               return (
+                // biome-ignore lint/a11y/useSemanticElements: dropdown option item
                 <div
                   key={option}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => toggleOption(option)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleOption(option);
+                    }
+                  }}
                   className="px-3 py-2 text-xs text-primary-text hover:bg-elevated cursor-pointer flex items-center justify-between transition-colors"
                 >
                   <span

@@ -7,7 +7,7 @@ import {
   GraduationCap,
   Search,
 } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Badge, Button } from "@/components/ui";
 import SubmissionGradingModal from "@/features/students/SubmissionGradingModal";
 import {
@@ -57,19 +57,19 @@ export default function GradebookMatrix({
     );
   }, [classItem.materials]);
 
-  const getSubmissionForMaterial = (
-    student: Student,
-    material: Material,
-  ): StudentSubmission | undefined => {
-    return (student.submissions || []).find(
-      (s) =>
-        s.materialId === material.id ||
-        s.material_id === material.id ||
-        (s.content &&
-          (s.content[0]?.name?.includes(material.name) ||
-            s.content[0]?.value?.includes(material.name))),
-    );
-  };
+  const getSubmissionForMaterial = useCallback(
+    (student: Student, material: Material): StudentSubmission | undefined => {
+      return (student.submissions || []).find(
+        (s) =>
+          s.materialId === material.id ||
+          s.material_id === material.id ||
+          (s.content &&
+            (s.content[0]?.name?.includes(material.name) ||
+              s.content[0]?.value?.includes(material.name))),
+      );
+    },
+    [],
+  );
 
   // Filtered & Sorted Student List
   const filteredStudents = useMemo(() => {
@@ -127,7 +127,15 @@ export default function GradebookMatrix({
         }
         return sortAsc ? diff : -diff;
       });
-  }, [students, searchTerm, tierFilter, sortField, sortAsc, scoredMaterials]);
+  }, [
+    students,
+    searchTerm,
+    tierFilter,
+    sortField,
+    sortAsc,
+    scoredMaterials,
+    getSubmissionForMaterial,
+  ]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -509,6 +517,12 @@ export default function GradebookMatrix({
                         <td
                           key={mat.id}
                           onClick={() => handleCellClick(stud, mat)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleCellClick(stud, mat);
+                            }
+                          }}
                           className="p-3 text-center cursor-pointer hover:bg-primary/10 transition-colors"
                           title="Click to Review & Grade"
                         >

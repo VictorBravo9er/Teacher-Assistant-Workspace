@@ -1,6 +1,6 @@
 import { logger } from "@/lib/logger";
 import { supabase } from "@/lib/supabase";
-import { Instruction, Material, type Template } from "@/types/main";
+import type { Template } from "@/types/main";
 
 export const templateService = {
   async fetchTemplates(): Promise<Template[]> {

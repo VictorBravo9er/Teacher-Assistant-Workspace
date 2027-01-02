@@ -380,10 +380,14 @@ export function StudentTurnInModal({
         {submissionMode === "url" && (
           <div className="space-y-3">
             <div>
-              <label className="text-[10px] font-mono text-muted-text block mb-1">
+              <label
+                htmlFor="student-turn-in-url-input"
+                className="text-[10px] font-mono text-muted-text block mb-1"
+              >
                 ONLINE DOCUMENT / PROJECT URL
               </label>
               <input
+                id="student-turn-in-url-input"
                 type="url"
                 placeholder="https://docs.google.com/document/d/... or https://github.com/..."
                 value={urlInput}

@@ -376,7 +376,7 @@ export function useWorkspaceData() {
       window.removeEventListener("online", handleOnline);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [session?.user, revalidateOrFetch]);
+  }, [revalidateOrFetch]);
 
   const mutateClasses = (
     newClasses: ClassModel[] | ((prev: ClassModel[]) => ClassModel[]),

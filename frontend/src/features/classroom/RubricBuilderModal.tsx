@@ -1,7 +1,6 @@
 import { Globe, Layers, Lock, Plus, Save, Sliders, Trash2 } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  Badge,
   Button,
   FormField,
   Input,
@@ -161,8 +160,6 @@ export default function RubricBuilderModal({
   onSaveRubric,
   onTriggerToast,
 }: RubricBuilderModalProps) {
-  if (!isOpen) return null;
-
   const [criteria, setCriteria] = useState<RubricCriterion[]>(() => {
     if (material.rubricCriteria && material.rubricCriteria.length > 0) {
       return JSON.parse(JSON.stringify(material.rubricCriteria));
@@ -171,6 +168,8 @@ export default function RubricBuilderModal({
   });
 
   const [isSaving, setIsSaving] = useState(false);
+
+  if (!isOpen) return null;
 
   const totalMaxScore = criteria.reduce(
     (acc, c) => acc + (Number(c.maxScore) || 0),

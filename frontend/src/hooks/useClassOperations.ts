@@ -5,13 +5,7 @@ import { instructionService } from "@/services/instructionService";
 import { materialService } from "@/services/materialService";
 import { notificationService } from "@/services/notificationService";
 import { templateService } from "@/services/templateService";
-import {
-  type ClassModel,
-  ExperienceLevel,
-  type Instruction,
-  type Material,
-  type Template,
-} from "@/types/main";
+import type { ClassModel, Instruction, Material, Template } from "@/types/main";
 
 interface UseClassOperationsProps {
   classes: ClassModel[];

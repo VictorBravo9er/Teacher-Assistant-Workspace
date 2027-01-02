@@ -1,6 +1,12 @@
 import type { Session, User } from "@supabase/supabase-js";
 import type React from "react";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { logger } from "@/lib/logger";
 import { secureStorage } from "@/lib/storage";
 import { supabase } from "@/lib/supabase";
@@ -59,12 +65,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     logger.info("AUTH", "User sign out initiated");
     // Clear cached items from storage
     secureStorage.clearCache();
     await supabase.auth.signOut();
-  };
+  }, []);
 
   const updateUserMetadata = async (data: Record<string, any>) => {
     return logger.measure("AUTH", "updateUserMetadata", async () => {
@@ -90,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const handleLogoutEvent = () => signOut();
     window.addEventListener("logout", handleLogoutEvent);
     return () => window.removeEventListener("logout", handleLogoutEvent);
-  }, []);
+  }, [signOut]);
 
   return (
     <AuthContext.Provider

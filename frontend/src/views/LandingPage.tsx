@@ -12,7 +12,6 @@ import {
   Target,
   Zap,
 } from "lucide-react";
-import React from "react";
 import BrandLogo from "@/components/shared/BrandLogo";
 import InteractiveGradingSimulator from "@/components/shared/InteractiveGradingSimulator";
 import { Badge, Button } from "@/components/ui";
@@ -54,6 +53,7 @@ export default function LandingPage({
 
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-text">
               <button
+                type="button"
                 id="landing-nav-features-link"
                 onClick={() => scrollToSection("features")}
                 className="hover:text-primary transition-colors cursor-pointer"
@@ -61,6 +61,7 @@ export default function LandingPage({
                 Features
               </button>
               <button
+                type="button"
                 id="landing-nav-workflow-link"
                 onClick={() => scrollToSection("workflow")}
                 className="hover:text-primary transition-colors cursor-pointer"
@@ -68,6 +69,7 @@ export default function LandingPage({
                 Workflow
               </button>
               <button
+                type="button"
                 id="landing-nav-architecture-link"
                 onClick={() => scrollToSection("architecture")}
                 className="hover:text-primary transition-colors cursor-pointer"
@@ -545,18 +547,21 @@ export default function LandingPage({
               <ExternalLink className="w-3 h-3 opacity-60" />
             </a>
             <button
+              type="button"
               onClick={() => scrollToSection("features")}
               className="hover:text-primary transition-colors cursor-pointer"
             >
               Features
             </button>
             <button
+              type="button"
               onClick={() => scrollToSection("workflow")}
               className="hover:text-primary transition-colors cursor-pointer"
             >
               Workflow
             </button>
             <button
+              type="button"
               onClick={() => scrollToSection("architecture")}
               className="hover:text-primary transition-colors cursor-pointer"
             >

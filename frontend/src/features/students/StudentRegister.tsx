@@ -32,7 +32,6 @@ const StudentDetailModal = React.lazy(
 
 import { Contact2, Loader2, Plus, UploadCloud, UserCheck } from "lucide-react";
 import {
-  Badge,
   Button,
   FormField,
   Input,
@@ -334,10 +333,20 @@ export default function StudentRegister({
             const isSelected = stud.id === selectedStudentId;
 
             return (
+              // biome-ignore lint/a11y/useSemanticElements: complex student card container
               <div
                 key={stud.id}
                 id={`student-card-${stud.id}`}
+                role="button"
+                tabIndex={stud.isPending ? -1 : 0}
+                aria-disabled={stud.isPending || undefined}
                 onClick={() => !stud.isPending && setSelectedStudentId(stud.id)}
+                onKeyDown={(e) => {
+                  if (!stud.isPending && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    setSelectedStudentId(stud.id);
+                  }
+                }}
                 className={`group min-w-52.5 max-w-55 shrink-0 border rounded-xl p-3 flex flex-col gap-2.5 transition-all relative overflow-hidden backdrop-blur ${
                   stud.isPending
                     ? "border-primary/40 bg-surface/60 cursor-not-allowed select-none opacity-90"

@@ -28,16 +28,16 @@
     <script>
       (() => {
         try {
-          var saved = localStorage.getItem('didactiq_theme') || localStorage.getItem('teach_and_learn_theme') || localStorage.getItem('edu_rag_theme') || 'system';
+          const saved = localStorage.getItem('didactiq_theme') || localStorage.getItem('teach_and_learn_theme') || localStorage.getItem('edu_rag_theme') || 'system';
 
-          var isDark = saved === 'dark' ||
+          const isDark = saved === 'dark' ||
             (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (isDark) {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');
           }
-        } catch (e) { }
+        } catch { }
       })();
     </script>
   </head>

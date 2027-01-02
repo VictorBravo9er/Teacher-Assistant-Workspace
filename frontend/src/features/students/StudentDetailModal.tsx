@@ -88,6 +88,7 @@ export default function StudentDetailModal({
     parentNotes: student.parentNotes || "",
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset edit state whenever switching students
   useEffect(() => {
     setIsEditingDossier(false);
     setDossierDraft({
@@ -276,6 +277,7 @@ export default function StudentDetailModal({
       className="max-w-4xl h-[90vh]"
     >
       <button
+        type="button"
         id="student-detail-close-button"
         onClick={onClose}
         className="absolute right-5 top-5 hover:bg-elevated p-2 rounded-xl text-muted-text hover:text-primary-text transition-colors cursor-pointer z-10"
@@ -288,6 +290,7 @@ export default function StudentDetailModal({
         <div className="flex items-center gap-4">
           <div className="flex flex-col gap-1 pr-3 border-r border-border-color/50">
             <button
+              type="button"
               onClick={() =>
                 previousStudent && onSelectStudent(previousStudent.id)
               }
@@ -298,6 +301,7 @@ export default function StudentDetailModal({
               <ChevronLeft className="w-4 h-4 text-primary-text" />
             </button>
             <button
+              type="button"
               onClick={() => nextStudent && onSelectStudent(nextStudent.id)}
               disabled={!nextStudent}
               className="p-1 rounded bg-surface border border-border-color hover:bg-elevated disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
@@ -501,7 +505,10 @@ export default function StudentDetailModal({
             </h4>
             <div className="space-y-3">
               <div>
-                <label className="text-[9px] text-muted-text font-mono block">
+                <label
+                  htmlFor="student-detail-parent-name-input"
+                  className="text-[9px] text-muted-text font-mono block"
+                >
                   PARENT GUARDIAN NAMES
                 </label>
                 <input
@@ -525,7 +532,10 @@ export default function StudentDetailModal({
                 />
               </div>
               <div>
-                <label className="text-[9px] text-muted-text font-mono block">
+                <label
+                  htmlFor="student-detail-parent-contact-input"
+                  className="text-[9px] text-muted-text font-mono block"
+                >
                   URGENT CONTACT PREFERENCES
                 </label>
                 <input
@@ -549,7 +559,10 @@ export default function StudentDetailModal({
                 />
               </div>
               <div>
-                <label className="text-[9px] text-muted-text font-mono block">
+                <label
+                  htmlFor="student-detail-parent-notes-input"
+                  className="text-[9px] text-muted-text font-mono block"
+                >
                   PARENT PORTAL FEEDBACK NOTES
                 </label>
                 <textarea
@@ -581,6 +594,7 @@ export default function StudentDetailModal({
                 Custom Fields
               </h4>
               <button
+                type="button"
                 onClick={() =>
                   setCustomFieldForm((f) => ({ ...f, show: !f.show }))
                 }
@@ -652,6 +666,7 @@ export default function StudentDetailModal({
                     </span>
                   </div>
                   <button
+                    type="button"
                     onClick={() => handleDeleteCustomField(field.id)}
                     className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 rounded text-muted-text hover:text-red-500 cursor-pointer"
                   >
@@ -673,6 +688,7 @@ export default function StudentDetailModal({
                 Academic Scorecard ({gradedSubmissions.length} Grades)
               </h4>
               <button
+                type="button"
                 onClick={() => setGradeForm((f) => ({ ...f, show: !f.show }))}
                 className="text-xs font-bold text-primary hover:text-primary-text cursor-pointer"
               >
@@ -687,10 +703,14 @@ export default function StudentDetailModal({
               >
                 <div className="grid grid-cols-3 gap-3">
                   <div className="col-span-2">
-                    <label className="text-[10px] text-muted-text font-mono">
+                    <label
+                      htmlFor="student-grade-title-input"
+                      className="text-[10px] text-muted-text font-mono"
+                    >
                       ASSESSMENT TITLE
                     </label>
                     <input
+                      id="student-grade-title-input"
                       type="text"
                       placeholder="Algebra Chapter 2 Quiz"
                       value={gradeForm.name}
@@ -702,11 +722,15 @@ export default function StudentDetailModal({
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-text font-mono">
+                    <label
+                      htmlFor="student-grade-score-input"
+                      className="text-[10px] text-muted-text font-mono"
+                    >
                       RAW SCORE
                     </label>
                     <div className="flex items-center gap-1">
                       <input
+                        id="student-grade-score-input"
                         type="number"
                         value={gradeForm.score}
                         onChange={(e) =>
@@ -738,10 +762,14 @@ export default function StudentDetailModal({
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-muted-text font-mono block">
+                  <label
+                    htmlFor="student-grade-feedback-input"
+                    className="text-[10px] text-muted-text font-mono block"
+                  >
                     PORTFOLIO COMMENT
                   </label>
                   <textarea
+                    id="student-grade-feedback-input"
                     placeholder="Provide encouraging assessment on concept development..."
                     value={gradeForm.feedback}
                     onChange={(e) =>
@@ -806,6 +834,7 @@ export default function StudentDetailModal({
                               {score} / {maxScore} ({gradePercent.toFixed(0)}%)
                             </span>
                             <button
+                              type="button"
                               onClick={() =>
                                 onOpenGradingModal(grade, matchedMaterial)
                               }
@@ -816,6 +845,7 @@ export default function StudentDetailModal({
                               Rubric
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleDeleteGrade(grade.id)}
                               className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 text-muted-text hover:text-red-500 rounded cursor-pointer"
                             >
@@ -845,6 +875,7 @@ export default function StudentDetailModal({
                 files)
               </h4>
               <button
+                type="button"
                 onClick={onOpenUploadModal}
                 className="text-xs font-bold text-success hover:text-success/80 cursor-pointer flex items-center gap-1"
               >
@@ -901,6 +932,7 @@ export default function StudentDetailModal({
 
                       <div className="flex items-center gap-2">
                         <button
+                          type="button"
                           onClick={() =>
                             onOpenGradingModal(up, matchedMaterial)
                           }
@@ -920,6 +952,7 @@ export default function StudentDetailModal({
                           {up.status}
                         </span>
                         <button
+                          type="button"
                           onClick={() => handleDeleteSubmission(up.id)}
                           className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 text-muted-text hover:text-red-500 rounded transition-opacity cursor-pointer"
                         >

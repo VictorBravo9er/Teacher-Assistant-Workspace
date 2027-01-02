@@ -1,13 +1,10 @@
 import {
-  Bell,
   Calendar as CalendarIcon,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   X,
 } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import type { Announcement, AttendanceRecord, Material } from "@/types/main";
@@ -246,9 +243,18 @@ export function CalendarView({
             const isSelected = selectedDayKey === dateKey;
 
             return (
+              // biome-ignore lint/a11y/useSemanticElements: calendar grid day cell
               <div
                 key={`cur-${dayNum}`}
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedDay(dateObj)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedDay(dateObj);
+                  }
+                }}
                 className={`min-h-[85px] p-2 transition-all cursor-pointer flex flex-col justify-between ${
                   isSelected
                     ? "bg-primary/10 ring-2 ring-primary/40"

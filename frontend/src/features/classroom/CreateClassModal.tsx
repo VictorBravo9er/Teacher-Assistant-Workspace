@@ -5,7 +5,7 @@ import {
   Globe,
   Layers,
   Link2,
-  Map,
+  Map as MapIcon,
   MapPin,
   Shield,
   Sparkles,
@@ -248,7 +248,6 @@ export default function CreateClassModal({
                   </span>
                   <div className="grid grid-cols-1 gap-2">
                     <label
-                      onClick={() => setForkMaterials(true)}
                       className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                         forkMaterials
                           ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
@@ -276,7 +275,6 @@ export default function CreateClassModal({
                     </label>
 
                     <label
-                      onClick={() => setForkMaterials(false)}
                       className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                         !forkMaterials
                           ? "bg-primary/5 border-primary/40 ring-1 ring-primary/20"
@@ -310,9 +308,9 @@ export default function CreateClassModal({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider">
+              <span className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider">
                 Institute Details
-              </label>
+              </span>
               <div className="flex bg-elevated rounded-lg p-0.5 border border-border-color/45">
                 <button
                   id="create-class-mode-existing-button"
@@ -393,7 +391,7 @@ export default function CreateClassModal({
 
                   <FormField label="State / Province">
                     <div className="relative">
-                      <Map className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-text" />
+                      <MapIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-text" />
                       <select
                         id="create-class-state-select"
                         value={newInstState}

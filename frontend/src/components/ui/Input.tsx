@@ -72,16 +72,26 @@ export function FormField({
   label,
   sublabel,
   error,
+  htmlFor,
   className = "",
   children,
-}: FormFieldProps) {
+}: FormFieldProps & { htmlFor?: string }) {
   return (
     <div className={`space-y-1 ${className}`}>
       {label && (
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase text-muted-text tracking-wider block">
-            {label}
-          </label>
+          {htmlFor ? (
+            <label
+              htmlFor={htmlFor}
+              className="text-xs font-semibold uppercase text-muted-text tracking-wider block"
+            >
+              {label}
+            </label>
+          ) : (
+            <span className="text-xs font-semibold uppercase text-muted-text tracking-wider block">
+              {label}
+            </span>
+          )}
           {sublabel && (
             <span className="text-xs text-muted-text font-mono">
               {sublabel}

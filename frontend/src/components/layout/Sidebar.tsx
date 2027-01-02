@@ -8,28 +8,23 @@ const CreateClassModal = React.lazy(
 
 import {
   BookOpen,
-  Check,
   ChevronDown,
   ChevronRight,
   Copy,
   Edit3,
   FileCheck2,
   FolderArchive,
-  FolderLock,
   FolderSync,
-  HelpCircle,
   Layers,
   LogOut,
   Monitor,
   Moon,
   MoreHorizontal,
   PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Search,
   Settings,
   Settings2,
-  Sparkles,
   Sun,
   Trash2,
   UserCircle2,
@@ -163,10 +158,23 @@ export default function Sidebar({
       className={`${isCollapsed ? "w-16" : "w-72"} bg-surface border-r border-border-color flex flex-col h-screen select-none shrink-0 transition-all duration-300 relative z-20`}
     >
       {/* Brand Header */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: clickable only when collapsed */}
       <div
         id="sidebar-brand-header"
+        role={isCollapsed ? "button" : undefined}
+        tabIndex={isCollapsed ? 0 : undefined}
         className={`p-4 border-b border-border-color flex items-center ${isCollapsed ? "justify-center cursor-pointer hover:bg-elevated/50" : "justify-between"}`}
         onClick={() => isCollapsed && expandSidebar()}
+        onKeyDown={(e) => {
+          if (
+            e.target === e.currentTarget &&
+            isCollapsed &&
+            (e.key === "Enter" || e.key === " ")
+          ) {
+            e.preventDefault();
+            expandSidebar();
+          }
+        }}
         title={isCollapsed ? "Expand Sidebar" : ""}
       >
         {isCollapsed ? (
@@ -185,6 +193,7 @@ export default function Sidebar({
               }
             />
             <button
+              type="button"
               id="sidebar-collapse-button"
               onClick={() => setIsCollapsed(true)}
               className="text-muted-text hover:text-primary-text transition-colors p-1 hover:bg-elevated rounded cursor-pointer"
@@ -200,6 +209,7 @@ export default function Sidebar({
         // Collapsed View Content
         <div className="flex-1 flex flex-col items-center py-6 space-y-6 overflow-y-auto">
           <button
+            type="button"
             onClick={expandSidebar}
             title="Templates"
             className="p-2.5 hover:bg-elevated rounded-xl text-primary transition-colors cursor-pointer border border-transparent hover:border-border-color"
@@ -207,6 +217,7 @@ export default function Sidebar({
             <Layers className="w-5 h-5" />
           </button>
           <button
+            type="button"
             onClick={expandSidebar}
             title="Active Classes"
             className="p-2.5 hover:bg-elevated rounded-xl text-secondary transition-colors cursor-pointer border border-transparent hover:border-border-color"
@@ -236,10 +247,22 @@ export default function Sidebar({
           <div className="flex-1 overflow-y-auto p-3.5 space-y-6">
             {/* Reusable Templates section */}
             <div>
+              {/* biome-ignore lint/a11y/useSemanticElements: contains nested add-template button */}
               <div
                 id="sidebar-templates-header"
+                role="button"
+                tabIndex={0}
                 className="flex items-center justify-between text-[11px] font-semibold text-muted-text uppercase tracking-wider mb-2.5 px-1 cursor-pointer select-none group"
                 onClick={() => setIsTemplatesCollapsed(!isTemplatesCollapsed)}
+                onKeyDown={(e) => {
+                  if (
+                    e.target === e.currentTarget &&
+                    (e.key === "Enter" || e.key === " ")
+                  ) {
+                    e.preventDefault();
+                    setIsTemplatesCollapsed(!isTemplatesCollapsed);
+                  }
+                }}
                 title={
                   isTemplatesCollapsed
                     ? "Expand Templates"
@@ -256,6 +279,7 @@ export default function Sidebar({
                   Teacher Templates
                 </span>
                 <button
+                  type="button"
                   id="sidebar-create-template-button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -275,12 +299,24 @@ export default function Sidebar({
                       viewMode === "template" && tpl.id === activeTemplateId;
 
                     return (
+                      // biome-ignore lint/a11y/useSemanticElements: contains nested delete button
                       <div
                         key={tpl.id}
                         id={`sidebar-template-item-${tpl.id}`}
+                        role="button"
+                        tabIndex={0}
                         onClick={() =>
                           checkEditMode(() => onSelectTemplate(tpl.id))
                         }
+                        onKeyDown={(e) => {
+                          if (
+                            e.target === e.currentTarget &&
+                            (e.key === "Enter" || e.key === " ")
+                          ) {
+                            e.preventDefault();
+                            checkEditMode(() => onSelectTemplate(tpl.id));
+                          }
+                        }}
                         className={`group flex items-center justify-between text-xs px-2.5 py-2 rounded-lg border transition-all cursor-pointer ${
                           isTemplateActive
                             ? "bg-primary/10 border-primary/30 text-primary font-semibold shadow-sm"
@@ -294,6 +330,7 @@ export default function Sidebar({
                           <span className="truncate py-0.5">{tpl.name}</span>
                         </div>
                         <button
+                          type="button"
                           id={`sidebar-delete-template-button-${tpl.id}`}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -309,6 +346,7 @@ export default function Sidebar({
                   })}
 
                   <button
+                    type="button"
                     id="sidebar-save-active-as-template-button"
                     onClick={onSaveCurrentAsTemplate}
                     className="w-full text-left text-[11px] font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-dashed border-primary/25 rounded-lg py-2 px-3 mt-2 flex items-center justify-center gap-1.5 transition-colors cursor-pointer font-semibold"
@@ -322,10 +360,22 @@ export default function Sidebar({
 
             {/* Active Classes section */}
             <div>
+              {/* biome-ignore lint/a11y/useSemanticElements: contains nested archive/add buttons */}
               <div
                 id="sidebar-classes-header"
+                role="button"
+                tabIndex={0}
                 className="flex items-center justify-between text-[11px] font-semibold text-muted-text uppercase tracking-wider mb-2.5 px-1 cursor-pointer select-none group"
                 onClick={() => setIsClassesCollapsed(!isClassesCollapsed)}
+                onKeyDown={(e) => {
+                  if (
+                    e.target === e.currentTarget &&
+                    (e.key === "Enter" || e.key === " ")
+                  ) {
+                    e.preventDefault();
+                    setIsClassesCollapsed(!isClassesCollapsed);
+                  }
+                }}
                 title={
                   isClassesCollapsed ? "Expand Classes" : "Collapse Classes"
                 }
@@ -341,6 +391,7 @@ export default function Sidebar({
                 </span>
                 <div className="flex items-center gap-1">
                   <button
+                    type="button"
                     id="sidebar-toggle-archived-button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -354,6 +405,7 @@ export default function Sidebar({
                     <FolderArchive className="w-3.5 h-3.5" />
                   </button>
                   <button
+                    type="button"
                     id="sidebar-create-class-button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -380,13 +432,26 @@ export default function Sidebar({
                       const isEditing = editingClassId === ws.id;
 
                       return (
+                        // biome-ignore lint/a11y/useSemanticElements: contains nested input and menu button
                         <div
                           key={ws.id}
                           id={`sidebar-class-item-${ws.id}`}
+                          role="button"
+                          tabIndex={0}
                           onClick={() =>
                             !isEditing &&
                             checkEditMode(() => onSelectClass(ws.id))
                           }
+                          onKeyDown={(e) => {
+                            if (
+                              e.target === e.currentTarget &&
+                              !isEditing &&
+                              (e.key === "Enter" || e.key === " ")
+                            ) {
+                              e.preventDefault();
+                              checkEditMode(() => onSelectClass(ws.id));
+                            }
+                          }}
                           className={`group relative flex items-center justify-between px-3 py-2.5 rounded-lg border transition-all cursor-pointer ${
                             isActive
                               ? "bg-primary/10 border-primary/30 text-primary font-semibold shadow-sm"
@@ -430,11 +495,15 @@ export default function Sidebar({
                           </div>
 
                           {!isEditing && (
+                            // biome-ignore lint/a11y/noStaticElementInteractions: stops click propagation to parent row
                             <div
+                              role="presentation"
                               className="relative shrink-0 flex items-center"
                               onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
                             >
                               <button
+                                type="button"
                                 id={`sidebar-class-menu-button-${ws.id}`}
                                 onClick={() =>
                                   setActiveMenuId(
@@ -450,6 +519,7 @@ export default function Sidebar({
                               {activeMenuId === ws.id && (
                                 <div className="absolute right-0 top-6 w-44 bg-surface border border-border-color shadow-2xl rounded-xl p-1 z-40 text-xs text-secondary-text font-medium">
                                   <button
+                                    type="button"
                                     onClick={(e) => handleStartRename(ws, e)}
                                     className="w-full text-left px-2.5 py-1.5 hover:bg-elevated rounded-lg flex items-center gap-2 hover:text-primary-text cursor-pointer"
                                   >
@@ -457,6 +527,7 @@ export default function Sidebar({
                                     Rename Class
                                   </button>
                                   <button
+                                    type="button"
                                     onClick={() => {
                                       onDuplicateClass(ws.id);
                                       setActiveMenuId(null);
@@ -467,6 +538,7 @@ export default function Sidebar({
                                     Duplicate Class
                                   </button>
                                   <button
+                                    type="button"
                                     onClick={() => {
                                       onArchiveClass(ws.id);
                                       setActiveMenuId(null);
@@ -480,6 +552,7 @@ export default function Sidebar({
                                   </button>
                                   <div className="h-[1px] bg-border-color/40 my-1"></div>
                                   <button
+                                    type="button"
                                     onClick={() => {
                                       setClassToDelete(ws.id);
                                       setActiveMenuId(null);
@@ -508,20 +581,31 @@ export default function Sidebar({
       {isCollapsed ? (
         <div className="p-3 border-t border-border-color flex flex-col items-center gap-4 bg-elevated/40">
           <button
+            type="button"
             onClick={() => onOpenAccountModal("settings")}
             className="p-2 hover:bg-elevated rounded-xl text-muted-text hover:text-primary-text transition-colors cursor-pointer"
             title="Settings"
           >
             <Settings className="w-5 h-5" />
           </button>
+          {/* biome-ignore lint/a11y/useSemanticElements: avatar trigger */}
           <div
+            role="button"
+            tabIndex={0}
             onClick={() => onOpenAccountModal("profile")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenAccountModal("profile");
+              }
+            }}
             className="p-0.5 bg-primary/10 border border-primary/20 rounded-full cursor-pointer hover:bg-primary/20 transition-colors"
             title="Profile"
           >
             <UserCircle2 className="w-8 h-8 text-primary" />
           </div>
           <button
+            type="button"
             onClick={() => window.dispatchEvent(new Event("logout"))}
             className="p-2 hover:bg-error/10 rounded-xl text-muted-text hover:text-error transition-colors cursor-pointer"
             title="Log Out"
@@ -535,6 +619,7 @@ export default function Sidebar({
           <div className="mb-3 px-1">
             <div className="flex bg-elevated rounded-lg p-0.5 border border-border-color/45">
               <button
+                type="button"
                 id="sidebar-theme-light-button"
                 onClick={() => onChangeTheme("light")}
                 className={`flex-1 py-1 px-1.5 rounded-md text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
@@ -548,6 +633,7 @@ export default function Sidebar({
                 <span>Light</span>
               </button>
               <button
+                type="button"
                 id="sidebar-theme-dark-button"
                 onClick={() => onChangeTheme("dark")}
                 className={`flex-1 py-1 px-1.5 rounded-md text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
@@ -561,6 +647,7 @@ export default function Sidebar({
                 <span>Dark</span>
               </button>
               <button
+                type="button"
                 id="sidebar-theme-system-button"
                 onClick={() => onChangeTheme("system")}
                 className={`flex-1 py-1 px-1.5 rounded-md text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
@@ -578,6 +665,7 @@ export default function Sidebar({
 
           <div className="grid grid-cols-2 gap-1 mb-2.5">
             <button
+              type="button"
               id="sidebar-settings-button"
               onClick={() => onOpenAccountModal("settings")}
               className="flex items-center justify-center gap-1.5 py-1.5 hover:bg-elevated rounded-lg text-secondary-text hover:text-primary-text text-xs transition-colors font-mono cursor-pointer"
@@ -587,6 +675,7 @@ export default function Sidebar({
               Settings
             </button>
             <button
+              type="button"
               id="sidebar-preferences-button"
               onClick={() => onOpenAccountModal("preferences")}
               className="flex items-center justify-center gap-1.5 py-1.5 hover:bg-elevated rounded-lg text-secondary-text hover:text-primary-text text-xs transition-colors font-mono cursor-pointer"
@@ -597,9 +686,21 @@ export default function Sidebar({
             </button>
           </div>
 
+          {/* biome-ignore lint/a11y/useSemanticElements: contains nested PRO and logout buttons */}
           <div
             id="sidebar-user-profile-card"
+            role="button"
+            tabIndex={0}
             onClick={() => onOpenAccountModal("profile")}
+            onKeyDown={(e) => {
+              if (
+                e.target === e.currentTarget &&
+                (e.key === "Enter" || e.key === " ")
+              ) {
+                e.preventDefault();
+                onOpenAccountModal("profile");
+              }
+            }}
             className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-elevated/60 transition-all cursor-pointer group"
           >
             <div className="p-0.5 bg-primary/10 border border-primary/20 rounded-full">
@@ -615,6 +716,7 @@ export default function Sidebar({
             </div>
             <div className="flex flex-col items-center gap-1">
               <button
+                type="button"
                 id="sidebar-subscription-button"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -625,6 +727,7 @@ export default function Sidebar({
                 PRO
               </button>
               <button
+                type="button"
                 id="sidebar-logout-button"
                 onClick={(e) => {
                   e.stopPropagation();

@@ -104,10 +104,14 @@ function ProfileModalContent({
       <ModalBody className="space-y-4 text-xs">
         <div className="space-y-3 bg-elevated/50 p-4 rounded-2xl border border-border-color shadow-sm">
           <div>
-            <label className="text-[10px] text-muted-text font-mono block mb-1">
+            <label
+              htmlFor="account-full-name-input"
+              className="text-[10px] text-muted-text font-mono block mb-1"
+            >
               FULL NAME
             </label>
             <input
+              id="account-full-name-input"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -117,10 +121,14 @@ function ProfileModalContent({
             />
           </div>
           <div>
-            <label className="text-[10px] text-muted-text font-mono block mb-1">
+            <label
+              htmlFor="account-role-title-input"
+              className="text-[10px] text-muted-text font-mono block mb-1"
+            >
               ROLE / TITLE
             </label>
             <input
+              id="account-role-title-input"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -130,10 +138,14 @@ function ProfileModalContent({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] text-muted-text font-mono block mb-1">
+              <label
+                htmlFor="account-affiliation-input"
+                className="text-[10px] text-muted-text font-mono block mb-1"
+              >
                 AFFILIATION
               </label>
               <input
+                id="account-affiliation-input"
                 type="text"
                 value={affiliation}
                 onChange={(e) => setAffiliation(e.target.value)}
@@ -142,10 +154,14 @@ function ProfileModalContent({
               />
             </div>
             <div>
-              <label className="text-[10px] text-muted-text font-mono block mb-1">
+              <label
+                htmlFor="account-phone-input"
+                className="text-[10px] text-muted-text font-mono block mb-1"
+              >
                 PHONE NUMBER
               </label>
               <input
+                id="account-phone-input"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -155,10 +171,14 @@ function ProfileModalContent({
             </div>
           </div>
           <div>
-            <label className="text-[10px] text-muted-text font-mono block mb-1">
+            <label
+              htmlFor="account-registered-email-input"
+              className="text-[10px] text-muted-text font-mono block mb-1"
+            >
               REGISTERED EMAIL
             </label>
             <input
+              id="account-registered-email-input"
               type="text"
               value={user?.email || ""}
               disabled
@@ -196,10 +216,14 @@ function ProfileModalContent({
                   </div>
                 )}
                 <div>
-                  <label className="text-[10px] text-muted-text font-mono block mb-1">
+                  <label
+                    htmlFor="account-new-password-input"
+                    className="text-[10px] text-muted-text font-mono block mb-1"
+                  >
                     NEW PASSWORD
                   </label>
                   <input
+                    id="account-new-password-input"
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -210,10 +234,14 @@ function ProfileModalContent({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-text font-mono block mb-1">
+                  <label
+                    htmlFor="account-confirm-password-input"
+                    className="text-[10px] text-muted-text font-mono block mb-1"
+                  >
                     CONFIRM NEW PASSWORD
                   </label>
                   <input
+                    id="account-confirm-password-input"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -319,10 +347,14 @@ function PreferencesModalContent({
       />
       <ModalBody className="space-y-4 text-xs font-mono">
         <div>
-          <label className="text-[10px] text-muted-text block mb-1">
+          <label
+            htmlFor="prefs-remedial-threshold-select"
+            className="text-[10px] text-muted-text block mb-1"
+          >
             DEFAULT REMEDIAL CLINIC TRIGGER THRESHOLD
           </label>
           <select
+            id="prefs-remedial-threshold-select"
             value={remedialThreshold}
             onChange={(e) => setRemedialThreshold(Number(e.target.value))}
             className="w-full bg-elevated/50 border border-border-color rounded-xl p-2.5 text-primary-text outline-none focus:border-primary text-xs"
@@ -341,10 +373,14 @@ function PreferencesModalContent({
           </select>
         </div>
         <div>
-          <label className="text-[10px] text-muted-text block mb-1">
+          <label
+            htmlFor="prefs-socratic-verbosity-select"
+            className="text-[10px] text-muted-text block mb-1"
+          >
             SOCRATIC DIALOGUE VERBOSITY LENGTH
           </label>
           <select
+            id="prefs-socratic-verbosity-select"
             value={socraticVerbosity}
             onChange={(e) => setSocraticVerbosity(e.target.value)}
             className="w-full bg-elevated/50 border border-border-color rounded-xl p-2.5 text-primary-text outline-none focus:border-primary text-xs"
@@ -361,10 +397,14 @@ function PreferencesModalContent({
           </select>
         </div>
         <div>
-          <label className="text-[10px] text-muted-text block mb-1">
+          <label
+            htmlFor="prefs-feedback-tone-select"
+            className="text-[10px] text-muted-text block mb-1"
+          >
             DEFAULT FEEDBACK TONE
           </label>
           <select
+            id="prefs-feedback-tone-select"
             value={feedbackTone}
             onChange={(e) => setFeedbackTone(e.target.value)}
             className="w-full bg-elevated/50 border border-border-color rounded-xl p-2.5 text-primary-text outline-none focus:border-primary text-xs"
@@ -381,10 +421,14 @@ function PreferencesModalContent({
           </select>
         </div>
         <div>
-          <label className="text-[10px] text-muted-text block mb-1">
+          <label
+            htmlFor="prefs-late-attendance-weight-select"
+            className="text-[10px] text-muted-text block mb-1"
+          >
             LATE ATTENDANCE WEIGHT
           </label>
           <select
+            id="prefs-late-attendance-weight-select"
             value={lateAttendanceWeight}
             onChange={(e) => setLateAttendanceWeight(Number(e.target.value))}
             className="w-full bg-elevated/50 border border-border-color rounded-xl p-2.5 text-primary-text outline-none focus:border-primary text-xs"

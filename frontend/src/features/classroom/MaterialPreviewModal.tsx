@@ -9,7 +9,7 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge, Button, Modal, ModalBody, ModalHeader } from "@/components/ui";
 import { materialService } from "@/services/materialService";
 import type { ContentItem, Material } from "@/types/main";
@@ -29,8 +29,6 @@ export default function MaterialPreviewModal({
   classId,
   onTriggerToast,
 }: MaterialPreviewModalProps) {
-  if (!isOpen) return null;
-
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [loadingUrl, setLoadingUrl] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -76,6 +74,7 @@ export default function MaterialPreviewModal({
   );
 
   useEffect(() => {
+    if (!isOpen) return;
     let active = true;
 
     async function loadUrl() {
@@ -119,6 +118,7 @@ export default function MaterialPreviewModal({
       active = false;
     };
   }, [
+    isOpen,
     material,
     classId,
     isUrl,
@@ -128,6 +128,8 @@ export default function MaterialPreviewModal({
     rawPath,
     firstItem,
   ]);
+
+  if (!isOpen) return null;
 
   const handleCopyLink = () => {
     const targetUrl = signedUrl || rawPath;
@@ -219,6 +221,7 @@ export default function MaterialPreviewModal({
         onClose={onClose}
       >
         <button
+          type="button"
           onClick={handleCopyLink}
           className="p-2 hover:bg-elevated text-muted-text hover:text-primary rounded-xl transition-colors cursor-pointer"
           title="Copy Link"
@@ -232,6 +235,7 @@ export default function MaterialPreviewModal({
 
         {(signedUrl || rawPath) && (
           <button
+            type="button"
             onClick={handleDownload}
             className="p-2 hover:bg-elevated text-muted-text hover:text-primary rounded-xl transition-colors cursor-pointer"
             title="Download / Open in New Tab"
@@ -241,6 +245,7 @@ export default function MaterialPreviewModal({
         )}
 
         <button
+          type="button"
           onClick={() => setIsFullscreen(!isFullscreen)}
           className="p-2 hover:bg-elevated text-muted-text hover:text-primary rounded-xl transition-colors cursor-pointer"
           title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Preview"}

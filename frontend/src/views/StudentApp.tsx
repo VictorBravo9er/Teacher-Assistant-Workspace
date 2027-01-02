@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Input, Modal, ModalBody, ModalHeader } from "@/components/ui";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/hooks/useTheme";
 import { supabase } from "@/lib/supabase";
@@ -36,11 +35,9 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  Download,
   Eye,
   FileText,
   GraduationCap,
-  HelpCircle,
   KeyRound,
   Loader2,
   Lock,
@@ -141,10 +138,14 @@ function StudentPasswordModal({
         )}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="student-new-password-input"
+              className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider mb-1.5"
+            >
               New Password *
             </label>
             <Input
+              id="student-new-password-input"
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -156,10 +157,14 @@ function StudentPasswordModal({
             />
           </div>
           <div>
-            <label className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="student-confirm-password-input"
+              className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider mb-1.5"
+            >
               Confirm New Password *
             </label>
             <Input
+              id="student-confirm-password-input"
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -200,7 +205,7 @@ function StudentPasswordModal({
 
 export default function StudentApp() {
   const { user, signOut } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { setTheme } = useTheme();
   const isDark =
     typeof document !== "undefined" &&
     document.documentElement.classList.contains("dark");
@@ -247,7 +252,7 @@ export default function StudentApp() {
       if (enrolled.length > 0 && !activeClassId) {
         setActiveClassId(enrolled[0].id);
       }
-    } catch (err) {
+    } catch {
       showToast("Failed to load your enrolled courses.");
     } finally {
       setIsLoading(false);
@@ -273,7 +278,7 @@ export default function StudentApp() {
       setInstructions(insts);
       setSubmissions(subs);
       setAnnouncements(anns);
-    } catch (err) {
+    } catch {
       showToast("Failed to load course details.");
     } finally {
       setIsLoadingClassData(false);

@@ -1,6 +1,6 @@
 import { Building2, Loader2, Search } from "lucide-react";
 import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   type InstituteSummary,
   instituteService,
@@ -122,10 +122,15 @@ export function InstituteAutocompleteField({
     }
   };
 
+  const inputId = useId();
+
   return (
     <div className="relative" ref={dropdownRef}>
       <div className="flex items-center justify-between mb-1">
-        <label className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider">
+        <label
+          htmlFor={inputId}
+          className="block text-[10px] font-semibold text-muted-text uppercase tracking-wider"
+        >
           {label}
         </label>
         {isLoading && (
@@ -141,6 +146,7 @@ export function InstituteAutocompleteField({
           {icon || <Search className="w-3.5 h-3.5" />}
         </div>
         <input
+          id={inputId}
           ref={inputRef}
           type="text"
           value={value}

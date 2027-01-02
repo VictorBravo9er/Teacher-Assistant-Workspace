@@ -107,7 +107,9 @@ export const secureStorage = {
     } catch (e) {
       logger.warn("STORAGE", "Startup TTL purge failed", e);
     } finally {
-      keysToRemove.forEach((key) => removeItem(key, store));
+      for (const key of keysToRemove) {
+        removeItem(key, store);
+      }
     }
   },
 
@@ -130,7 +132,9 @@ export const secureStorage = {
     } catch (e) {
       logger.error("STORAGE", "Failed to clear cache", e);
     } finally {
-      keysToRemove.forEach((key) => removeItem(key, store));
+      for (const key of keysToRemove) {
+        removeItem(key, store);
+      }
     }
   },
 

@@ -40,17 +40,24 @@ export function Modal({
   if (!isOpen) return null;
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: modal backdrop click closes dialog
     <div
       id={id ? `${id}-overlay` : undefined}
+      role="presentation"
       className="fixed inset-0 bg-primary-text/40 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fade-in print:p-0 print:bg-white print:static"
       onClick={onClose}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
+      }}
     >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: stops click propagation inside modal content */}
       <div
         id={id}
         className={`bg-surface border border-border-color rounded-3xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 print:border-none print:shadow-none print:max-w-none print:h-auto print:max-h-none print:w-full ${
           sizeMap[size]
         } ${className}`}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
       >
         {children}
       </div>
@@ -108,6 +115,7 @@ export function ModalHeader({
         {children}
         {onClose && (
           <button
+            type="button"
             id={closeId}
             onClick={onClose}
             className="p-1.5 hover:bg-elevated text-muted-text hover:text-primary-text rounded-xl transition-colors cursor-pointer"

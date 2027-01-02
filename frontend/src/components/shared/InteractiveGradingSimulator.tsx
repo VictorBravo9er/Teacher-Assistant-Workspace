@@ -1,11 +1,9 @@
 import {
   AlertTriangle,
-  BrainCircuit,
   Check,
   CheckCircle2,
   FileCheck,
   FileText,
-  GraduationCap,
   MousePointer2,
   Pause,
   Play,
@@ -13,7 +11,7 @@ import {
   Sliders,
   Sparkles,
 } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui";
 
 export interface InteractiveGradingSimulatorProps {
@@ -71,8 +69,9 @@ export default function InteractiveGradingSimulator({
   }, [activeStep, isPlaying, isHovered, isInView]);
 
   return (
-    <div
+    <section
       ref={containerRef}
+      aria-label="Interactive grading simulator"
       id="grading-simulator-container"
       className={`relative w-full max-w-4xl mx-auto perspective-1200 transition-all ${className}`}
       onMouseEnter={() => setIsHovered(true)}
@@ -108,6 +107,7 @@ export default function InteractiveGradingSimulator({
                 const isPassed = activeStep > step.id;
                 return (
                   <button
+                    type="button"
                     key={step.id}
                     id={`grading-simulator-step-btn-${step.id}`}
                     onClick={() => {
@@ -130,6 +130,7 @@ export default function InteractiveGradingSimulator({
 
             <div className="flex items-center gap-1 pl-2 border-l border-border-color/50">
               <button
+                type="button"
                 id="grading-simulator-play-toggle-btn"
                 onClick={() => setIsPlaying(!isPlaying)}
                 className="p-1.5 rounded-md hover:bg-elevated text-muted-text hover:text-primary-text transition-colors cursor-pointer"
@@ -143,6 +144,7 @@ export default function InteractiveGradingSimulator({
                 )}
               </button>
               <button
+                type="button"
                 id="grading-simulator-reset-btn"
                 onClick={() => {
                   setActiveStep(0);
@@ -416,6 +418,7 @@ export default function InteractiveGradingSimulator({
             {/* Human-in-the-Loop Confirmation Action (Step 4 & 5) */}
             <div className="mt-3 pt-3 border-t border-primary/15 relative">
               <button
+                type="button"
                 id="grading-simulator-accept-action-btn"
                 onClick={() => setActiveStep(5)}
                 className={`w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm ${
@@ -462,6 +465,6 @@ export default function InteractiveGradingSimulator({
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

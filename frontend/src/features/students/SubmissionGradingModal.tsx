@@ -8,7 +8,7 @@ import {
   Sliders,
   Sparkles,
 } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Badge,
   Button,
@@ -52,8 +52,6 @@ export default function SubmissionGradingModal({
   onSave,
   onTriggerToast,
 }: SubmissionGradingModalProps) {
-  if (!isOpen) return null;
-
   const defaultCriteria: RubricCriterion[] =
     material?.rubricCriteria && material.rubricCriteria.length > 0
       ? material.rubricCriteria
@@ -140,6 +138,8 @@ export default function SubmissionGradingModal({
     null,
   );
 
+  if (!isOpen) return null;
+
   const totalScore = rubricItems.reduce(
     (acc, item) => acc + (item.score || 0),
     0,
@@ -166,7 +166,6 @@ export default function SubmissionGradingModal({
 
       const assignmentTitle =
         material?.name || submission.materialName || "Student Assignment";
-      const studentName = student.name;
 
       const suggestedRubric: RubricBreakdownItem[] = defaultCriteria.map(
         (c) => {
@@ -620,11 +619,15 @@ export default function SubmissionGradingModal({
 
             {/* Public Student Feedback */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-primary-text font-display flex items-center gap-2">
+              <label
+                htmlFor="submission-grading-feedback-textarea"
+                className="text-xs font-bold text-primary-text font-display flex items-center gap-2"
+              >
                 <FileText className="w-4 h-4 text-primary" />
                 Student Feedback (Visible on Student Portfolio)
               </label>
               <Textarea
+                id="submission-grading-feedback-textarea"
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
                 placeholder="Provide constructive feedback encouraging concept mastery and identifying next steps..."
@@ -634,11 +637,15 @@ export default function SubmissionGradingModal({
 
             {/* Private Teacher Notes */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-primary-text font-display flex items-center gap-2">
+              <label
+                htmlFor="submission-grading-private-notes-textarea"
+                className="text-xs font-bold text-primary-text font-display flex items-center gap-2"
+              >
                 <ShieldCheck className="w-4 h-4 text-warning" />
                 Private Teacher Notes (Internal Only)
               </label>
               <Textarea
+                id="submission-grading-private-notes-textarea"
                 value={privateNotes}
                 onChange={(e) => setPrivateNotes(e.target.value)}
                 placeholder="Notes for parent teacher conference, accommodation history, or lesson tracking..."
@@ -680,7 +687,7 @@ export default function SubmissionGradingModal({
         </ModalFooter>
       </Modal>
 
-      {aiSuggestion && (
+      {isAIDiffOpen && aiSuggestion && (
         <AIDiagnosticDiffModal
           isOpen={isAIDiffOpen}
           onClose={() => setIsAIDiffOpen(false)}

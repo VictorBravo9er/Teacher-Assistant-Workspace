@@ -7,7 +7,7 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Button,
   Modal,
@@ -39,16 +39,20 @@ export default function AttendanceManagerModal({
   onAttendanceUpdated,
   onTriggerToast,
 }: AttendanceManagerModalProps) {
-  if (!isOpen) return null;
-
+  const { user } = useAuth();
+  const defaultLateWeight =
+    user?.user_metadata?.preferences?.lateAttendanceWeight ?? 0.5;
   const todayStr = new Date().toISOString().split("T")[0];
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [attendanceMap, setAttendanceMap] = useState<
     Record<string, { status: AttendanceStatus; notes: string }>
   >({});
   const [isSaving, setIsSaving] = useState(false);
+  const [lateAttendanceWeight, setLateAttendanceWeight] =
+    useState<number>(defaultLateWeight);
 
   useEffect(() => {
+    if (!isOpen) return;
     const map: Record<string, { status: AttendanceStatus; notes: string }> = {};
     students.forEach((stud) => {
       const record = (stud.attendanceRecords || []).find(
@@ -61,7 +65,13 @@ export default function AttendanceManagerModal({
       }
     });
     setAttendanceMap(map);
-  }, [selectedDate, students]);
+  }, [isOpen, selectedDate, students]);
+
+  useEffect(() => {
+    setLateAttendanceWeight(defaultLateWeight);
+  }, [defaultLateWeight]);
+
+  if (!isOpen) return null;
 
   const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
     setAttendanceMap((prev) => ({
@@ -85,16 +95,6 @@ export default function AttendanceManagerModal({
     });
     setAttendanceMap(updated);
   };
-
-  const { user } = useAuth();
-  const defaultLateWeight =
-    user?.user_metadata?.preferences?.lateAttendanceWeight ?? 0.5;
-  const [lateAttendanceWeight, setLateAttendanceWeight] =
-    useState<number>(defaultLateWeight);
-
-  useEffect(() => {
-    setLateAttendanceWeight(defaultLateWeight);
-  }, [defaultLateWeight]);
 
   const values = Object.values(attendanceMap);
   const totalCount = students.length;
@@ -249,18 +249,21 @@ export default function AttendanceManagerModal({
             Bulk Set:
           </span>
           <button
+            type="button"
             onClick={() => handleMarkAll("Present")}
             className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-success/10 hover:bg-success/20 text-success border border-success/30 transition-colors cursor-pointer"
           >
             Mark All Present
           </button>
           <button
+            type="button"
             onClick={() => handleMarkAll("Absent")}
             className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-error/10 hover:bg-error/20 text-error border border-error/30 transition-colors cursor-pointer"
           >
             Mark All Absent
           </button>
           <button
+            type="button"
             onClick={() => handleMarkAll("Excused")}
             className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 transition-colors cursor-pointer"
           >
@@ -316,6 +319,7 @@ export default function AttendanceManagerModal({
 
                     return (
                       <button
+                        type="button"
                         key={opt.label}
                         onClick={() =>
                           handleStatusChange(student.id, opt.label)

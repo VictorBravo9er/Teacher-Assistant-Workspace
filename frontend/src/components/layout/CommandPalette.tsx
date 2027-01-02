@@ -1,15 +1,6 @@
-import {
-  BookOpen,
-  FolderClosed,
-  Minimize,
-  Search,
-  Settings,
-  Sparkles,
-  Terminal,
-  User,
-} from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
-import { type ClassModel, Student } from "@/types/main";
+import { BookOpen, Minimize, Search, User } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { ClassModel } from "@/types/main";
 
 interface CommandPaletteProps {
   classes: ClassModel[];
@@ -90,15 +81,23 @@ export default function CommandPalette({
   if (!isOpen) return null;
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: modal backdrop click closes dialog
     <div
       id="command-palette-overlay"
+      role="presentation"
       className="fixed inset-0 bg-primary-text/40 backdrop-blur-md flex items-start justify-center pt-[15vh] px-4 z-50 animate-fade-in"
       onClick={() => setIsOpen(false)}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setIsOpen(false);
+      }}
     >
       <div
         id="command-palette-modal"
         ref={commandPaletteRef}
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
         className="bg-surface border border-border-color rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl"
       >
         {/* Input Bar */}
@@ -126,8 +125,17 @@ export default function CommandPalette({
               Quick System Controls
             </span>
 
+            {/* biome-ignore lint/a11y/useSemanticElements: styled command palette row */}
             <div
+              role="button"
+              tabIndex={0}
               onClick={handleToggleFocus}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleToggleFocus();
+                }
+              }}
               className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-elevated text-xs text-secondary-text hover:text-primary-text transition-all cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
@@ -147,9 +155,18 @@ export default function CommandPalette({
                 Switch Class
               </span>
               {filteredClasses.map((ws) => (
+                // biome-ignore lint/a11y/useSemanticElements: styled command palette row
                 <div
                   key={ws.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleSelectClass(ws.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleSelectClass(ws.id);
+                    }
+                  }}
                   className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-elevated text-xs text-secondary-text hover:text-primary-text transition-all cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4 text-primary" />
@@ -168,9 +185,18 @@ export default function CommandPalette({
                 Active Class Students Roster
               </span>
               {filteredStudents.map((stud) => (
+                // biome-ignore lint/a11y/useSemanticElements: styled command palette row
                 <div
                   key={stud.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleSelectStudent(stud.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleSelectStudent(stud.id);
+                    }
+                  }}
                   className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-elevated text-xs text-secondary-text hover:text-primary-text transition-all cursor-pointer animate-fade-in"
                 >
                   <User className="w-4 h-4 text-primary/80" />

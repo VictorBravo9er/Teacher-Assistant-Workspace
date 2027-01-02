@@ -6,7 +6,7 @@ import {
   Sliders,
   Sparkles,
 } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Badge,
   Button,
@@ -60,8 +60,6 @@ export default function AIDiagnosticDiffModal({
   aiSuggestion,
   onApply,
 }: AIDiagnosticDiffModalProps) {
-  if (!isOpen) return null;
-
   const [selectedItems, setSelectedItems] = useState<{
     scores: boolean;
     feedback: boolean;
@@ -81,6 +79,8 @@ export default function AIDiagnosticDiffModal({
       ? JSON.parse(JSON.stringify(aiSuggestion.rubricBreakdown))
       : [],
   );
+
+  if (!isOpen) return null;
 
   const calculatedScore =
     customBreakdown.length > 0
@@ -325,6 +325,7 @@ export default function AIDiagnosticDiffModal({
       <ModalFooter className="p-4 justify-between">
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() =>
               setSelectedItems({ scores: true, feedback: true, notes: true })
             }
@@ -334,6 +335,7 @@ export default function AIDiagnosticDiffModal({
           </button>
           <span className="text-muted-text">•</span>
           <button
+            type="button"
             onClick={() =>
               setSelectedItems({ scores: false, feedback: false, notes: false })
             }
