@@ -2,7 +2,7 @@
 # Didactiq Workspace — Task Automation Makefile
 # ==============================================================================
 
-.PHONY: help check lint-backend lint-frontend build-frontend setup-hooks \
+.PHONY: help check fix lint-backend fix-backend lint-frontend fix-frontend build-frontend setup-hooks \
         db-dump types deploy-functions deploy-functions-status \
         dev dev-backend dev-frontend
 
@@ -11,8 +11,11 @@
 help:
 	@echo "Didactiq Development Commands:"
 	@echo "  make check                    Run full workspace linter (backend, frontend)"
+	@echo "  make fix                      Auto-fix and format lint issues across workspace (backend, frontend)"
 	@echo "  make lint-backend             Run backend Ruff and BasedPyright checks"
+	@echo "  make fix-backend              Auto-fix backend Ruff lint issues and format code"
 	@echo "  make lint-frontend            Run frontend TypeScript check"
+	@echo "  make fix-frontend             Auto-fix frontend Biome lint issues, imports, and formatting"
 	@echo "  make build-frontend           Build frontend production Vite bundle"
 	@echo "  make setup-hooks              Enable local .githooks/pre-commit checks"
 	@echo ""
@@ -32,11 +35,19 @@ help:
 # ------------------------------------------------------------------------------
 check: lint-backend lint-frontend
 
+fix: fix-backend fix-frontend
+
 lint-backend:
 	cd backend && uv run poe lint
 
+fix-backend:
+	cd backend && uv run ruff check --fix . && uv run ruff format .
+
 lint-frontend:
 	cd frontend && pnpm run lint
+
+fix-frontend:
+	cd frontend && pnpm run fix
 
 build-frontend:
 	cd frontend && pnpm run build
