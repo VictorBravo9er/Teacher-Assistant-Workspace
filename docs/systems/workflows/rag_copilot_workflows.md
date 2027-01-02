@@ -18,7 +18,7 @@ sequenceDiagram
     participant BE as Backend FastAPI (/api/chat)
     participant Gate as ai.check_answerable Gate
     participant DualRAG as Dual-Engine Retriever (Tree + Graph)
-    participant LLM as OpenRouter LLM
+    participant LLM as LLM Gateway
     participant Vis as Visualizer.tsx
     participant DB as PostgreSQL (public & ai)
 
@@ -46,7 +46,7 @@ sequenceDiagram
 
     Note over BE,LLM: 4. Prompt Templating & LLM Execution
     BE->>BE: Formats context strings & trims chat history to last 10 turns
-    BE->>LLM: ChatOpenAI.ainvoke() → OpenRouter API
+    BE->>LLM: ChatOpenAI.ainvoke() → Configured LLM API
     LLM-->>BE: Returns JSON with "text" and optional "visualization" widget
 
     BE-->>Hook: Returns parsed { text: "...", visualization: { type, title, data } }
@@ -78,7 +78,7 @@ sequenceDiagram
    - **Engine 2 (Relational Ontological Graph)**: Queries top 5 matching `ai.ontology_concepts`, executes a PostgreSQL recursive `WITH RECURSIVE` prerequisite CTE over `ai.ontology_relationships` (`LIMIT 6`), and pulls top 5 student mastery gap records (`ai.student_concept_mastery`).
    - **Context Ceiling**: Bounded deterministically via SQL/slice limits and last-10-turn history slicing toward a ~4,300-token prompt target (without a runtime tokenizer loop).
 5. **Backend Service Processing**:
-   - [`ChatService.process_chat_message()`](../../../backend/src/service/chat.py) formats the prompt using [`formatter.py`](../../../backend/src/lib/formatter.py) and executes the call via OpenRouter.
+   - [`ChatService.process_chat_message()`](../../../backend/src/service/chat.py) formats the prompt using [`formatter.py`](../../../backend/src/lib/formatter.py) and executes the call via the configured OpenAI-compatible LLM gateway (`LLM_*`, OpenRouter default).
 6. **Structured Visualization Rendering**:
    - When the LLM includes a `"visualization"` object, [`Visualizer.tsx`](../../../frontend/src/features/ai-assistant/Visualizer.tsx) mounts the matching widget:
      - `heatmap`: Subject topic mastery bars (`{ topic, mastery }`).

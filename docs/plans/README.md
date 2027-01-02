@@ -183,7 +183,7 @@ flowchart TD
 - 🔴 **INCOMPLETE / PLANNED**: Design drafted or approved, awaiting execution.
 - 🟡 **IN PROGRESS**: Code changes actively being implemented or verified.
 - ⚫ **DEFERRED**: Left off intentionally to be returned to after other tasks are completed.
-- 🟢 **COMPLETED**: Implemented, verified, and documented with updated module `code.md` files.
+- 🟢 **COMPLETED**: Implemented, verified, and documented in `docs/systems/` where cross-cutting architecture or schemas changed.
 
 ---
 
@@ -191,8 +191,8 @@ flowchart TD
 
 1. Each plan can be inspected, debated, and revised individually.
 2. Once a plan is marked `Approved`, its code modifications can be executed and verified with zero side-effects on adjacent plans.
-3. Every step adheres strictly to the repository's universal rules:
-   - Zero modifications to generated `db.ts` or `db.py` (Rule 2.5).
-   - Simplification and elimination of redundant tables or states (Rule 3).
-   - Build verification (`pnpm run build`, `uv run poe lint`) before marking any step complete (Rule 2.7).
-   - Directory-level documentation maintenance (`code.md`) on file additions/edits (Rule 5).
+3. Every step adheres strictly to the repository's universal rules in [`../../AGENTS.md`](../../AGENTS.md):
+   - Zero modifications to generated `db.ts` or `db.py`.
+   - Simplification and elimination of redundant tables or states.
+   - Build and lint verification (`make lint-frontend && make build-frontend`, `make lint-backend`) before marking any step complete.
+   - Macro-documentation maintenance (`docs/systems/`) only when altering cross-cutting architecture, schemas, or end-to-end workflows.

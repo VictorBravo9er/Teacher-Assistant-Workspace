@@ -33,7 +33,7 @@ flowchart TD
 ### 1.1 Environment Single Source of Truth (`.env`)
 - All runtime variables live in a single repository-root `.env` file (template: [`.env.example`](../../.env.example)).
 - **Frontend**: [`frontend/vite.config.ts`](../../frontend/vite.config.ts) sets `envDir: '..'` and calls `loadEnv(mode, rootEnvDir, '')` so both `VITE_*` client vars and dev-server settings (`FRONTEND_PORT`, `BACKEND_HOST`, `BACKEND_PORT`, `DISABLE_HMR`, `VITE_LOGS_DIR`, `VITE_LOG_MAX_ENTRIES`) are read from root `.env`.
-- **Backend**: [`backend/src/lib/config.py`](../../backend/src/lib/config.py) uses `pydantic-settings` to load root `.env` once and expose typed runtime settings (`backend_port`, `environment`, `cors_origins_list`, `postgres_uri`, `openrouter_*`, and logging flags).
+- **Backend**: [`backend/src/lib/config.py`](../../backend/src/lib/config.py) uses `pydantic-settings` to load root `.env` once and expose typed runtime settings (`backend_port`, `environment`, `cors_origins_list`, `postgres_uri`, `llm_*` with legacy `openrouter_*` fallbacks, and logging flags).
 - **Scripts**: [`scripts/_env_helper.py`](../../scripts/_env_helper.py) loads exclusively from `<repo-root>/.env` and resolves Supabase CLI remote target flags.
 
 ### 1.2 Standard Ports

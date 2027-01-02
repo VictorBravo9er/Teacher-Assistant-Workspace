@@ -43,7 +43,7 @@ flowchart TB
     end
 
     subgraph LLMProviders["External Model Inference"]
-        OpenRouter["OpenRouter Gateway (Gemini 2.5 Flash / Claude 3.5 Sonnet)"]
+        LLMGateway["LLM Gateway (OpenAI-Compatible; OpenRouter default)"]
     end
 
     ChatUI -->|POST /api/chat ChatPayload| ChatEndpoint
@@ -52,10 +52,10 @@ flowchart TB
     Gradebook -.->|"Planned: Misconception Review API"| OntologySvc
 
     ChatEndpoint --> AnswerableGate
-    ChatEndpoint --> OpenRouter
-    GradeEndpoint --> OpenRouter
-    AnalyzeEndpoint --> OpenRouter
-    ConsolidateEndpoint --> OpenRouter
+    ChatEndpoint --> LLMGateway
+    GradeEndpoint --> LLMGateway
+    AnalyzeEndpoint --> LLMGateway
+    ConsolidateEndpoint --> LLMGateway
 
     GradeEndpoint --> InsightsTable
     GradeEndpoint --> MisconceptionsTable
@@ -142,7 +142,7 @@ Evaluates student work against multiple rubric criteria, calculates weighted sco
 ```mermaid
 sequenceDiagram
     participant Svc as EvaluatorService
-    participant LLM as OpenRouter Model
+    participant LLM as LLM Gateway
     participant Post as JSON Normalizer
 
     Svc->>LLM: Sends System Prompt + Rubric Criteria + Submission Work

@@ -27,7 +27,7 @@ pie title Test Execution Status
 | **Coursework & Content** | ✅ 100% | Graded assignments, guidelines, announcements, calendar | `public.materials`, `public.instructions`, `public.announcements` |
 | **Grading & Turn-In** | ✅ 100% | Student written submission, rubric review drawer, attendance, CSV export | `public.student_submissions`, `public.attendance_records` |
 | **Notification Pipeline** | ✅ Verified | Asynchronous notification queueing for materials & notices | `public.notification_logs`, Supabase Edge Runtime |
-| **Backend AI & Knowledge Store** | ⏳ Pending | Binary/OCR extraction, PageIndex trees & concept ontology, automated grading, Dual-Engine RAG copilot | FastAPI (`:3001`), LangChain, OpenRouter LLMs, `ai.*` schema |
+| **Backend AI & Knowledge Store** | ⏳ Pending | Binary/OCR extraction, PageIndex trees & concept ontology, automated grading, Dual-Engine RAG copilot | FastAPI (`:3001`), LangChain, OpenAI-compatible LLM Gateway, `ai.*` schema |
 | **External Email Delivery** | ⏳ Pending | Live Resend dispatch and MTA bounce tracking webhooks | Resend API, `resend-webhook` Edge Function |
 
 ---
@@ -75,7 +75,7 @@ The remaining test suites require external API credentials or the backend AI ser
 flowchart LR
     subgraph Prerequisites["Prerequisites"]
         FastAPI["FastAPI Backend (:3001)"]
-        OpenRouter["OpenRouter / LLM Key"]
+        LLMKey["LLM API Key"]
         Storage["Supabase S3 Bucket"]
         Resend["Resend API Key & Webhook"]
     end
@@ -92,17 +92,17 @@ flowchart LR
     FastAPI --> P1
     Storage --> P1
     FastAPI --> P2
-    OpenRouter --> P2
+    LLMKey --> P2
     FastAPI --> P3
-    OpenRouter --> P3
+    LLMKey --> P3
     P3 --> P4
     FastAPI --> P5
-    OpenRouter --> P5
+    LLMKey --> P5
     Resend --> P6
 ```
 
 ### Requirements Checklist for Pending Tests
 - [ ] **Backend Service Activation**: Start the FastAPI server (`make dev-backend`, or `make dev` for both frontend `:3000` and backend `:3001`).
-- [ ] **LLM & DB Credentials**: Set `OPENROUTER_API_KEY` and `POSTGRES_URI` in the root `.env` (supports `google/gemini-2.5-flash` or OpenAI models via OpenRouter).
+- [ ] **LLM & DB Credentials**: Set `LLM_API_KEY` (or legacy `OPENROUTER_API_KEY`) and `POSTGRES_URI` in the root `.env` (optional `LLM_BASE_URL` / `LLM_MODEL` overrides; defaults to OpenRouter `google/gemini-2.5-flash`).
 - [ ] **Document Storage Ingestion**: Validate upload policies for private buckets `class-materials` and `student-submissions` via `supabase/storage`.
 - [ ] **Email Delivery Wireup**: Set `RESEND_API_KEY` in Supabase Edge Functions environment and configure an inbound webhook tunnel for `resend-webhook`.

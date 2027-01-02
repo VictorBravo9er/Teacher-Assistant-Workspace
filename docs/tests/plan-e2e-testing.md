@@ -34,7 +34,7 @@ flowchart TD
     subgraph BackendAI["Backend AI Engine (:3001) - Currently Stopped"]
         FastAPI["FastAPI App"]
         LangChain["LangChain / LangGraph Engine"]
-        LLM["OpenRouter / Gemini Models"]
+        LLM["LLM Gateway (OpenAI-Compatible)"]
     end
 
     T -->|JWT Login & Role Routing| Auth
@@ -123,13 +123,13 @@ SELECT notification_type, recipient_type, recipient_email, status FROM public.no
 
 ## 4. Pending Tests & Technical Requirements
 
-The following tests require the live backend AI service (`FastAPI` + OpenRouter + `DATABASE_URL`), frontend AI wiring completion, or external Resend API keys:
+The following tests require the live backend AI service (`FastAPI` + LLM Gateway + `POSTGRES_URI`), frontend AI wiring completion, or external Resend API keys:
 
 ```mermaid
 flowchart LR
     subgraph Prerequisites["Technical Prerequisites"]
         FastAPI["FastAPI Backend (:3001)"]
-        OpenRouter["OpenRouter / LLM Key"]
+        LLMKey["LLM API Key"]
         Storage["Supabase S3 Bucket"]
         Resend["Resend API Key & Webhook"]
     end
@@ -146,12 +146,12 @@ flowchart LR
     FastAPI --> P1
     Storage --> P1
     FastAPI --> P2
-    OpenRouter --> P2
+    LLMKey --> P2
     FastAPI --> P3
-    OpenRouter --> P3
+    LLMKey --> P3
     P3 --> P4
     FastAPI --> P5
-    OpenRouter --> P5
+    LLMKey --> P5
     Resend --> P6
 ```
 
@@ -162,21 +162,21 @@ flowchart LR
 * **Why Deferred**: Shared Deno parsers (`_shared/documentExtractor.ts`, `_shared/assetPersistence.ts`) and migration `20261111160000` are validated in CI (`scripts/verify_supabase.mjs`) and awaiting automated CD deployment via `.github/workflows/cd.yml` on `main` plus live runtime verification.
 * **Requirements of Completion**:
   1. Merge to `main` (or dispatch `.github/workflows/cd.yml`) so GitHub Actions automatically applies `20261111160000_document_assets_and_knowledge_links.sql` and deploys updated Edge Functions.
-  2. Configure `OPENROUTER_API_KEY` in Supabase Edge Functions secrets to test scanned PDF / image Vision OCR fallback and visual captioning.
+  2. Configure `LLM_API_KEY` (or legacy `OPENROUTER_API_KEY`) in Supabase Edge Functions secrets to test scanned PDF / image Vision OCR fallback and visual captioning.
 
 #### 2. Hierarchical Material Trees, Concept Ontology & Consolidation
 * **Description**: Indexing long materials into hierarchical PageIndex section trees, extracting OKF v0.2 pedagogical concepts/prerequisites, and running nightly integrity audits / Misconception Dreaming.
 * **Why Deferred**: Populates `ai.material_trees`, `ai.ontology_concepts`, `ai.ontology_relationships`, `ai.material_concept_mappings`, `ai.consolidation_runs`, and `ai.knowledge_lint_reports` via `EvaluatorService.analyze_material()`, `POST /api/materials/tree`, and `POST /api/consolidation/run`.
 * **Requirements of Completion**:
   1. Backend running (`make dev-backend`, or `uvicorn` on port `3001` to match Vite's default `/api` proxy).
-  2. `OPENROUTER_API_KEY` and `POSTGRES_URI` configured in the root `.env`.
+  2. `LLM_API_KEY` (or legacy `OPENROUTER_API_KEY`) and `POSTGRES_URI` configured in the root `.env`.
   3. `POST /api/materials/analyze`, `POST /api/materials/tree`, and `POST /api/consolidation/run` verified end-to-end (plus DB webhook trigger `trg_material_ai_analysis` re-enabled).
 
 #### 3. Automated AI Rubric Evaluation & Misconception Diagnosis
 * **Description**: When a student turns in an assignment, `EvaluatorService.grade_submission()` runs an automated rubric evaluation, scoring each criterion, diagnosing student misconceptions, and syncing `ai.student_concept_mastery` before teacher review.
 * **Why Deferred**: Writes to `ai.submission_evaluations`, `ai.student_concept_mastery`, and `ai.ontology_misconceptions` via `POST /api/grade` (DB webhook trigger `trg_submission_ai_eval` is also currently commented out).
 * **Requirements of Completion**:
-  1. Backend FastAPI running with `DATABASE_URL` and `OPENROUTER_API_KEY`.
+  1. Backend FastAPI running with `POSTGRES_URI` and `LLM_API_KEY` (or legacy `OPENROUTER_API_KEY`).
   2. Valid rubric criteria JSON attached to the target material (and DB webhook trigger `trg_submission_ai_eval` re-enabled or direct `POST /api/grade` invoked).
 
 #### 4. Live AI Diagnostic Diff Modal & Proposed Misconception Badges
@@ -188,9 +188,9 @@ flowchart LR
 
 #### 5. Dual-Engine RAG Conversational AI Copilot (`RAGClass.tsx`)
 * **Description**: In-app conversational assistant querying `ai.check_answerable()`, PageIndex trees (`ai.material_trees`), and recursive CTE prerequisite graphs (`ai.ontology_relationships`), returning prose + `Visualizer.tsx` widgets.
-* **Why Deferred**: Live verification against `POST /api/chat` requires an active `OPENROUTER_API_KEY`, `DATABASE_URL`, and interactive soft-warning confirmation / `class_id` passing in `useAIChat.ts`.
+* **Why Deferred**: Live verification against `POST /api/chat` requires an active `LLM_API_KEY` (or legacy `OPENROUTER_API_KEY`), `POSTGRES_URI`, and interactive soft-warning confirmation / `class_id` passing in `useAIChat.ts`.
 * **Requirements of Completion**:
-  1. Backend running with working `psycopg_pool` connection to local PostgreSQL (`DATABASE_URL`).
+  1. Backend running with working `psycopg_pool` connection to PostgreSQL (`POSTGRES_URI`).
   2. Indexed `ai.material_trees` / `ai.ontology_concepts` rows in `ai` schema.
 
 #### 6. Live Email Delivery & MTA Webhooks (`notify-*` & `resend-webhook`)
@@ -206,4 +206,4 @@ flowchart LR
 
 1. **Foundational Platform Health**: All core LMS features (Phase 0 through Phase 8) are **100% verified and operational**.
 2. **Persistence**: All test changes are persisted in the remote Supabase PostgreSQL database (`supabase/`).
-3. **Pending AI Test Execution**: Implementation work for AI evaluation, Knowledge Store, and copilot wiring is tracked in [`13.5-knowledge-store-implementation.md`](../plans/13.5-knowledge-store-implementation.md) (⚫ Deferred). Once unblocked, configure the root `.env` with `OPENROUTER_API_KEY` and `POSTGRES_URI`, start the backend service (`make dev-backend`), and re-run the deferred suites above.
+3. **Pending AI Test Execution**: Implementation work for AI evaluation, Knowledge Store, and copilot wiring is tracked in [`13.5-knowledge-store-implementation.md`](../plans/13.5-knowledge-store-implementation.md) (⚫ Deferred). Once unblocked, configure the root `.env` with `LLM_API_KEY` (or legacy `OPENROUTER_API_KEY`) and `POSTGRES_URI`, start the backend service (`make dev-backend`), and re-run the deferred suites above.

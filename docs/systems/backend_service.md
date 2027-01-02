@@ -1,6 +1,6 @@
 # Backend Service Architecture (FastAPI & LangChain)
 
-The **Backend Service Subsystem** is an asynchronous Python 3.13 application powered by **FastAPI**, **LangChain Core**, **Pydantic v2**, and **Uvicorn**. It handles RESTful API endpoints, prompt serialization, model invocation through OpenRouter, structured LLM JSON extraction, and LangGraph persistent state management.
+The **Backend Service Subsystem** is an asynchronous Python 3.13 application powered by **FastAPI**, **LangChain Core**, **Pydantic v2**, and **Uvicorn**. It handles RESTful API endpoints, prompt serialization, model invocation through any OpenAI-compatible LLM gateway (`LLM_*`, OpenRouter default), structured LLM JSON extraction, and LangGraph persistent state management.
 
 ---
 

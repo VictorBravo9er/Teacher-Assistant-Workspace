@@ -1,19 +1,8 @@
 # Backend Rules — Python 3.13 / FastAPI / uv
 
-Inherits from root `/AGENTS.md`.
+Inherits `/AGENTS.md`.
 
-## 1. Tooling & Verification
-- Manage dependencies via `uv` (`uv add <pkg>`).
-- Verify backend: `make lint-backend` (from repo root) or `uv run poe lint` (inside `backend/`) (enforces Ruff and BasedPyright). Do not run frontend checks.
-- Start dev server: `make dev-backend` or `uv run poe run-dev`.
-- NEVER edit `src/types/db.py` (read-only). Put API models in `schemas.py` or `ai.py`.
-
-## 2. Layer Boundaries
-```
-backend/src/
-├── server/   # FastAPI routers & HTTP exceptions only (no business logic)
-├── service/  # Business logic & LLM workflows (no FastAPI Request objects)
-├── types/    # Pydantic v2 models: db.py (read-only), schemas.py, ai.py
-└── lib/      # DB pools, LLM client helpers (get_llm), logger, config
-```
-- Handlers use `async def`, FastAPI `Depends(...)`, and `src.lib.logger` (`backend-*.jsonl` with `X-Request-ID`).
+- **Deps / Dev / Verify**: `uv add <pkg>` · `make dev-backend` (`uv run poe run-dev`) · `make lint-backend` (`uv run poe lint`: Ruff + BasedPyright). Do not run frontend checks.
+- **Types**: Never edit `src/types/db.py`; put API models in `schemas.py` / `ai.py`.
+- **Layers (`backend/src/`)**: `server/` (routers & HTTP exceptions only) · `service/` (business logic & LLM workflows; no FastAPI `Request`) · `types/` (Pydantic v2: `db.py`, `schemas.py`, `ai.py`) · `lib/` (DB pools, `get_llm`, logger, config).
+- **Handlers**: `async def`, `Depends(...)`, `src.lib.logger` (`backend-*.jsonl` with `X-Request-ID`).

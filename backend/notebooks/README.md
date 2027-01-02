@@ -15,16 +15,16 @@ Interactive `.ipynb` notebooks and a runnable `# %%` / CLI demo illustrating the
 
 ### Interactive Notebooks (`00`–`03`)
 1. Open any `.ipynb` file in VS Code / Jupyter and select the `backend/.venv` Python kernel.
-2. Run cells top-to-bottom (`USE_REAL_LLM = False` / `DEMO_MODE = "in_memory"` by default, or enable live OpenRouter / PostgreSQL).
+2. Run cells top-to-bottom (`USE_REAL_LLM = False` / `DEMO_MODE = "in_memory"` by default, or enable live LLM / PostgreSQL).
 
 ### CLI Demo (`knowledge_base_demo.py`, from `backend/`)
 ```bash
 # Pure in-memory (default, zero DB or API keys required)
 uv run python notebooks/knowledge_base_demo.py
 
-# Pure in-memory objects + live OpenRouter LLM
+# Pure in-memory objects + live LLM (OpenRouter / LLM_API_KEY; notebook helper currently reads OPENROUTER_API_KEY)
 uv run python notebooks/knowledge_base_demo.py --mode in_memory_real_llm
 
-# Live PostgreSQL (ai + langgraph schemas) + live OpenRouter
+# Live PostgreSQL (ai + langgraph schemas) + live LLM
 uv run python notebooks/knowledge_base_demo.py --mode live
 ```

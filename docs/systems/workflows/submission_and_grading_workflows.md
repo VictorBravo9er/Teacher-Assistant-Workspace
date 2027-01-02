@@ -62,7 +62,7 @@ sequenceDiagram
     participant Edge as Edge Function (trigger-submission-evaluation)
     participant Storage as Supabase Storage
     participant BE as Backend FastAPI (/api/grade)
-    participant LLM as OpenRouter LLM
+    participant LLM as LLM Gateway
 
     DB-.->Edge: Planned pg_net webhook (`trg_submission_ai_eval` commented out in SQL)
     Edge->>Storage: Downloads submission document & UTF-8 decodes text
@@ -84,7 +84,7 @@ sequenceDiagram
    - When invoked, the Edge Function retrieves `"File"` blobs from `student-submissions` (UTF-8 `TextDecoder`) or legacy `"text://"` paths (native `"Text"` `item.value` extraction is not yet implemented here), and records `status = 'processing'` in `ai.submission_evaluations`.
 3. **Backend Evaluator Invocation**:
    - The Edge Function invokes Backend `POST /api/grade`.
-   - The Backend's [`EvaluatorService`](../../../backend/src/service/evaluator.py) constructs a rubric-aligned prompt for OpenRouter (e.g. Gemini 2.5 Flash).
+   - The Backend's [`EvaluatorService`](../../../backend/src/service/evaluator.py) constructs a rubric-aligned prompt for the configured LLM gateway (`LLM_*`, OpenRouter default).
 4. **Evaluation Ingestion**:
    - The LLM produces criterion-level scores, student feedback, private teacher notes, and detected misconceptions.
    - `EvaluatorService` persists the completed record into `ai.submission_evaluations` (`status = 'completed'`); `public.student_submissions` awaits teacher review/publishing rather than being overwritten automatically.

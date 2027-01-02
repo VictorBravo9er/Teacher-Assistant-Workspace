@@ -105,7 +105,7 @@ The `_shared/` directory provides common reusable utilities across all edge endp
    - Instantiates a high-privilege `SupabaseClient` using `SUPABASE_SERVICE_ROLE_KEY`.
    - Used for administrative updates (such as updating `ai.submission_evaluations`, `ai.document_assets`, or generating signed storage download URLs for enrolled students).
 6. **`documentExtractor.ts`**:
-   - Pure-Deno multi-format extraction and Markdown normalizer (`extractContentItems`, `parseDocumentBytes`) supporting native `Text` (`item.value` and legacy `text://`), `.txt`, `.md`, `.csv`, `.html`, `.svg`, binary `.pdf` (`npm:unpdf@2.1.0` per-page text + PNG image extraction + scan detection), OOXML `.docx`/`.pptx`/`.xlsx` (`npm:fflate@0.8.3`), legacy OLE2 fallback, external URL fetches, and optional OpenRouter Vision classification/OCR (`OPENROUTER_API_KEY`) that discerns whether raw pixels must be preserved (`diagram`, `chart`, `illustration`, `equation`, `photo`) or omitted (`table_image`, `text_scan` captured as Markdown).
+   - Pure-Deno multi-format extraction and Markdown normalizer (`extractContentItems`, `parseDocumentBytes`) supporting native `Text` (`item.value` and legacy `text://`), `.txt`, `.md`, `.csv`, `.html`, `.svg`, binary `.pdf` (`npm:unpdf@2.1.0` per-page text + PNG image extraction + scan detection), OOXML `.docx`/`.pptx`/`.xlsx` (`npm:fflate@0.8.3`), legacy OLE2 fallback, external URL fetches, and optional Vision classification/OCR (`LLM_API_KEY`, legacy `OPENROUTER_API_KEY` fallback) that discerns whether raw pixels must be preserved (`diagram`, `chart`, `illustration`, `equation`, `photo`) or omitted (`table_image`, `text_scan` captured as Markdown).
 7. **`assetPersistence.ts`**:
    - Persists extracted illustrations/scans directly into self-contained `ai.document_assets` (with SHA-256 deduplication, descriptive text, discernment fields `retain_image_data` / `retention_reason`, and bounded inline `image_base64` up to 3 MB with zero Storage bucket dependencies), and links assets back to `ai.material_trees`, `ai.material_insights`, `ai.ontology_concepts`, and `ai.asset_concept_mappings` via `syncAssetsToMaterialKnowledge()`.
 
@@ -226,7 +226,7 @@ The `_shared/` directory provides common reusable utilities across all edge endp
   - `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEYS`): Client-facing anonymous/publishable key.
   - `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEYS`): Secret admin key kept strictly server-side.
   - `BACKEND_API_URL`: Address of the FastAPI service (defaults to `http://127.0.0.1:3001` in the Edge Functions when unset).
-  - `OPENROUTER_API_KEY`: Optional OpenRouter key in Edge secrets enabling Vision OCR/captioning for scanned PDFs and image uploads (`OPENROUTER_VISION_MODEL` / `OPENROUTER_MODEL`, default `google/gemini-2.5-flash`).
+  - `LLM_API_KEY` (legacy `OPENROUTER_API_KEY` fallback): Optional API key in Edge secrets enabling Vision OCR/captioning for scanned PDFs and image uploads (`LLM_BASE_URL` / `OPENROUTER_BASE_URL`; `LLM_VISION_MODEL` / `LLM_MODEL` / `OPENROUTER_VISION_MODEL` / `OPENROUTER_MODEL`, default `google/gemini-2.5-flash`).
   - `APP_URL` / `SITE_URL`: Frontend base URL used for `invite-student` `redirectTo` links (defaults to `https://teach.glipse.tech`).
   - `RESEND_API_KEY`: API token for dispatching emails through the Resend gateway.
   - `RESEND_FROM_EMAIL`: Authorized sender address for outbound emails (defaults to `updates@teachandlearn.edu` in `notify-*` functions and `alerts@teachandlearn.edu` in `resend-webhook`).

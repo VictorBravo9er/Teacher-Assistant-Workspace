@@ -18,7 +18,7 @@ sequenceDiagram
     participant DB as PostgreSQL (public & ai)
     participant Edge as Edge Function (trigger-material-analysis)
     participant BE as Backend FastAPI (/api/materials/analyze)
-    participant LLM as OpenRouter LLM
+    participant LLM as LLM Gateway
 
     Teacher->>UI: Selects file (PDF/Doc) or enters URL/Text & sets Category + Due Date
     Teacher->>UI: Clicks "Upload Material"
@@ -154,7 +154,7 @@ sequenceDiagram
     actor Client as Educator / Edge Worker
     participant BE as Backend FastAPI (/api/materials/tree)
     participant Svc as TreeIndexerService
-    participant LLM as OpenRouter Model
+    participant LLM as LLM Model
     participant DB as PostgreSQL (public & ai.material_trees)
 
     Client->>BE: POST /api/materials/tree (material_id, force_rebuild=false)

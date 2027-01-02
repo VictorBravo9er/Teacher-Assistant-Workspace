@@ -2,24 +2,17 @@
 
 Stack: React 19 / Vite / TS / Tailwind (`frontend/`) · Python 3.13 / FastAPI / LangChain / uv (`backend/`) · PostgreSQL / Supabase / RLS (`supabase/`).
 
-## 1. Subsystem Boundaries & Verification
-Use root `Makefile` automation to execute standard quality gates across subsystems:
-- **Full-Suite Check**: Run `make check` (runs backend lint and frontend lint).
-- **Frontend changes**: Run `make lint-frontend` / `make build-frontend` (or `pnpm run lint` / `pnpm run build` in `frontend/`). Do not run backend checks. Subsystem rules: `frontend/AGENTS.md`.
-- **Backend changes**: Run `make lint-backend` (or `uv run poe lint` in `backend/`). Do not run frontend checks. Subsystem rules: `backend/AGENTS.md`.
-- **Database / Edge Functions**: Push migrations with `pnpx supabase db push --remote` (check status with `pnpx supabase migration list --remote`), dump schemas/data via `make db-dump`, regenerate contracts with `make types`, and deploy functions via `make deploy-functions` (`--use-api`, no Docker) / `make deploy-functions-status`. Subsystem rules: `supabase/AGENTS.md`.
-- **Generated Types Are Read-Only**: Never edit `frontend/src/types/db.ts` or `backend/src/types/db.py`. Update SQL in `supabase/migrations/` and run `make types` (or `python scripts/_generate_types.py`).
+## 1. Subsystem Rules & Verification
+- Check only changed subsystems (full suite: `make check`). Details live in `frontend/AGENTS.md`, `backend/AGENTS.md`, `supabase/AGENTS.md`.
+- Generated types are read-only: never edit `frontend/src/types/db.ts` or `backend/src/types/db.py`; update `supabase/migrations/` and run `make types`.
 
-## 2. Documentation Guidelines
-- **Doc-First Discovery**: Before analyzing code or wandering through files to figure out the structure or purpose of an unfamiliar subsystem/file, search documentation first (`docs/`). They contain curated architectural context, schema summaries, and integration topologies.
-- **Macro Dossier (`docs/systems/*.md`, `docs/systems/workflows/*.md`)**: Consult as an advisory reference when exploring unfamiliar architecture. Update only when altering cross-cutting system designs, schemas, or end-to-end user workflows. Minor bug fixes, UI styling, and local refactors do not require macro-doc edits.
-- **Developmental Plans (`docs/plans/`)**: Keep serial numbering (`NN-<slug>.md` / `NN.x-<slug>.md`; no timestamp prefix). Every plan must declare `> **Status:**` using one of `🔴 **INCOMPLETE / PLANNED**`, `🟡 **IN PROGRESS**`, `⚫ **DEFERRED**` (paused to return to later), or `🟢 **COMPLETED**`, maintain an objective checklist (`- [ ]` / `- [x]`), and stay indexed in `docs/plans/README.md`.
-- **Documentation Boundary Invariants & Layer Separation**:
-  - **Strict `docs/` boundary**: All documentation lives strictly under `docs/` (do not scatter `code.md` micro-docs in source directories).
-  - **`docs/systems/` ⟷ `docs/knowledge_store/`**: `docs/knowledge_store/` owns domain/ontology/RAG design concepts; `docs/systems/` focuses strictly on service topology and integration routes. Link rather than duplicate definitions.
-  - **`docs/plans/` ⟷ `docs/tests/`**: `docs/plans/` owns milestone implementation checklists and exit criteria; `docs/tests/` owns persistent verification and E2E test matrices. Link pending AI implementation work from `docs/tests/` to the relevant plan in `docs/plans/` instead of maintaining duplicate roadmaps.
+## 2. Documentation
+- **Doc-First**: Check `docs/` before exploring unfamiliar subsystems.
+- **Macro Docs (`docs/systems/`)**: Advisory reference; update only for cross-cutting architecture, schema, or workflow changes (not minor fixes/styling/local refactors).
+- **Plans (`docs/plans/`)**: Serial names (`NN-<slug>.md` / `NN.x-<slug>.md`, no timestamps). Include `> **Status:**` (`🔴 **INCOMPLETE / PLANNED**` | `🟡 **IN PROGRESS**` | `⚫ **DEFERRED**` | `🟢 **COMPLETED**`), checklist (`- [ ]`/`- [x]`), and index in `docs/plans/README.md`.
+- **Boundaries**: All docs live under `docs/` (except root/subsystem `README.md` & `AGENTS.md`). `docs/knowledge_store/` owns domain/ontology/RAG concepts; `docs/systems/` owns topology/routes (link, don't duplicate). `docs/plans/` owns milestone checklists; `docs/tests/` owns persistent test matrices (link pending work to plans).
 
-## 3. Workspace Conventions
+## 3. Conventions
 - **Git**: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
-- **Logs**: Filter `./logs/*.jsonl` by level (`error`, `warn`) or `X-Request-ID`. Use project loggers (`logger.info/warn/error`); never `console.log` or `print()`.
-- **Scratch**: Use `./.scratch/` for temp scripts (gitignored).
+- **Logs**: Use project loggers (no `console.log`/`print()`); filter `./logs/*.jsonl` by level or `X-Request-ID`.
+- **Scratch**: `./.scratch/` (gitignored).

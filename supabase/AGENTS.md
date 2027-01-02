@@ -1,26 +1,9 @@
-# Supabase Rules — PostgreSQL Schemas, Migrations & Edge Functions
+# Supabase Rules — PostgreSQL & Edge Functions
 
-Inherits from root `/AGENTS.md`.
-Subsystem layout:
-- Migrations & Canonical DDL: `supabase/migrations/` (14-digit timestamped `YYYYMMDDHHMMSS_<name>.sql` applied via Supabase CLI)
-- Local DDL Schemas: `supabase/schemas/schema.<name>.sql` (per-schema DDL dumps for `public`, `ai`, and `langgraph`)
-- Reset Tooling: `supabase/schemas/schema-reset.sql` (database teardown routine)
-- Seed Data: `supabase/seed.sql` (local development table data fixtures)
-- Edge Functions: `supabase/functions/<name>/index.ts`; shared utils: `supabase/functions/_shared/`
-- Deployment Manifest: `supabase/functions/deployed.json` (version-controlled content hashes, remote versions & timestamps)
+Inherits `/AGENTS.md`.
 
-## 1. Tooling & Verification
-- **Migrations & Schemas**: Apply incremental SQL migrations via `pnpx supabase db push --remote` (check status via `pnpx supabase migration list --remote`, reset remote via `pnpx supabase db reset --remote`). Dump schema DDL (`schema.<name>.sql` in `supabase/schemas/`) and table fixtures (`supabase/seed.sql`) via `make db-dump` (`scripts/db_dump.py`).
-- **Contract Synchronization**: After modifying database schema or migrations, regenerate TypeScript and Python contracts concurrently via `make types` (or `python scripts/_generate_types.py`). Never edit `frontend/src/types/db.ts` or `backend/src/types/db.py` directly.
-- **Edge Functions**: Deploy functions incrementally with server-side bundling (`--use-api`, no Docker), remote-drift protection, and bounded concurrency via `make deploy-functions` (or `python scripts/deploy_edge_functions.py --use-api`), and audit deployment status via `make deploy-functions-status` (or `python scripts/deploy_edge_functions.py --status`). State is tracked in `supabase/functions/deployed.json`.
-
-## 2. Database & DDL Invariants
-1. **Row Level Security**: Enable RLS on every table with explicit, scoped `SELECT`, `INSERT`, `UPDATE`, and `DELETE` policies.
-2. **Indexing & Timestamps**: Every foreign key column must have an explicit B-tree index (`idx_<table_name>_<column_name>`). Include `created_at` and `updated_at` with `TIMESTAMPTZ` and wire `trg_<table_name>_updated_at` trigger.
-3. **Domain Enums**: PostgreSQL ENUMs are reserved for database domain values only; UI labels, icons, and tooltips belong strictly in frontend contracts.
-4. **Identity & Auth**: `auth.users` is the single source of truth for identity. Scoped data access must evaluate `auth.uid()`.
-
-## 3. Edge Functions Invariants
-1. **CORS & Preflight**: Handle `OPTIONS` preflights cleanly using `corsHeaders` and return responses via `jsonResponse` from `_shared/cors.ts`.
-2. **JWT Authentication**: Validate user JWTs with `supabaseClient.auth.getUser(token)`. Reserve `service_role` client strictly for authorized background/webhook operations.
-3. **Configuration & Secrets**: Access environment secrets via `Deno.env.get(...)`. Keep ESM imports lean to minimize cold-start latency.
+- **Layout**: `migrations/` (`YYYYMMDDHHMMSS_<name>.sql`) · `schemas/schema.<public|ai|langgraph>.sql` · `schemas/schema-reset.sql` · `seed.sql` · `functions/<name>/index.ts` & `_shared/` · `functions/deployed.json`.
+- **Migrations / Schemas / Types**: `pnpx supabase db push --remote` (status: `migration list --remote`, reset: `db reset --remote`) · `make db-dump` (`scripts/db_dump.py`) · `make types` (`scripts/_generate_types.py`).
+- **Edge Functions**: `make deploy-functions` (`--use-api`, no Docker; drift-guarded) · `make deploy-functions-status`. State tracked in `functions/deployed.json`.
+- **DDL Invariants**: Enable RLS with scoped `SELECT`/`INSERT`/`UPDATE`/`DELETE` policies. Index every FK (`idx_<table>_<col>`). Add `created_at`/`updated_at` (`TIMESTAMPTZ`) + `trg_<table>_updated_at`. ENUMs for domain values only (UI labels in frontend). Identity via `auth.users` / `auth.uid()`.
+- **Edge Invariants**: Handle `OPTIONS` via `corsHeaders` & `jsonResponse` (`_shared/cors.ts`). Validate JWTs via `supabaseClient.auth.getUser(token)`; `service_role` for background/webhook tasks only. Secrets via `Deno.env.get(...)`; keep ESM imports lean.

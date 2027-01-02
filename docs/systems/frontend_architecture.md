@@ -269,4 +269,10 @@ For operations where browser cancellation or premature tab closure corrupts stat
   - `handleUpdateStudentDetails` forwards only `updatedFields` to `studentService.updateStudentClassData`, which splits updates into `studentUpdates` (`public.students`: `phone`, `address`, `parent_name`, `parent_contact`) and `classStudentUpdates` (`public.class_students`: `roll_number`, `parent_notes`, `custom_fields`, `performance_tier`, `current_score`, etc.), firing each query only when non-empty. This prevents submission list updates (`{ submissions }`) from firing redundant database writes.
   - Inline class renaming in `Sidebar.tsx` guards `handleSaveRename` with `renameCommittedRef` and a dirty check (`trimmed !== ws.name`) to prevent `Enter` + `onBlur` double-firing and skip unchanged class names.
 
+---
+
+## 6. UI Element ID Reference
+
+For the catalog of interactive DOM `id` attributes used across testing, accessibility auditing, and feature integrations, see [`ui_element_ids.md`](./ui_element_ids.md). For the end-user guide, see [`frontend/README.md`](../../frontend/README.md).
+
 

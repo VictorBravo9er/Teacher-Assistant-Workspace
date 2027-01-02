@@ -34,7 +34,7 @@ flowchart TD
     end
 
     subgraph Tier4["4. External Intelligence & Communication Gateway"]
-        OpenRouterLLM["🤖 OpenRouter LLM Gateway<br/><b>Gemini 2.5 Flash / Claude 3.5 Sonnet</b>"]:::external
+        LLMGateway["🤖 LLM Gateway (OpenAI-Compatible)<br/><b>LLM_* config (OpenRouter default)</b>"]:::external
         ResendAPI["📧 Resend Email API<br/><b>Batch notifications & webhooks</b>"]:::external
     end
 
@@ -55,7 +55,7 @@ flowchart TD
 
     %% Backend & LLM Connections
     FastAPIService -->|"Tree Indexing, Graph Traversal, Evaluations & Checkpoints"| PostgresDB
-    FastAPIService -->|"Inference Prompts & Structured JSON"| OpenRouterLLM
+    FastAPIService -->|"Inference Prompts & Structured JSON"| LLMGateway
 ```
 
 ---
@@ -67,11 +67,12 @@ Explore detailed subsystem specifications, data contracts, and architectural des
 | Subsystem Document | Primary Technologies | Key Responsibilities |
 | :--- | :--- | :--- |
 | [**`database_and_storage.md`**](./database_and_storage.md) | PostgreSQL 15+, Supabase RLS, Storage Buckets, `pg_trgm`, `pgcrypto` | Relational multi-tenancy, Row Level Security (RLS) policies, atomic RPC helper functions (`delete_material`, `unlink_material_from_class`, `delete_submission_atomic`), score recalculation triggers (`trg_sync_student_scores`), announcements and notification logs tracking. |
-| [**`ai_and_ontology_subsystem.md`**](./ai_and_ontology_subsystem.md) | Dual-Engine Knowledge Store (PageIndex Trees & Relational OKF v0.2 Graph), LangChain Core, OpenRouter | Autonomous student submission grading (`/api/grade`), material syllabus analysis & prerequisite gap detection (`/api/materials/analyze`), PageIndex hierarchical tree indexing (`/api/materials/tree`), background integrity consolidation & Misconception Dreaming (`/api/consolidation/run`), proposed misconception review in Gradebook Matrix, and interactive RAG chat with soft-warning pre-query gate (`/api/chat`). |
+| [**`ai_and_ontology_subsystem.md`**](./ai_and_ontology_subsystem.md) | Dual-Engine Knowledge Store (PageIndex Trees & Relational OKF v0.2 Graph), LangChain Core, OpenAI-compatible LLM Gateway | Autonomous student submission grading (`/api/grade`), material syllabus analysis & prerequisite gap detection (`/api/materials/analyze`), PageIndex hierarchical tree indexing (`/api/materials/tree`), background integrity consolidation & Misconception Dreaming (`/api/consolidation/run`), proposed misconception review in Gradebook Matrix, and interactive RAG chat with soft-warning pre-query gate (`/api/chat`). |
 | [**`backend_service.md`**](./backend_service.md) | Python 3.13, FastAPI, Uvicorn, Pydantic v2, LangGraph, uv | REST API routing, structured LLM prompt formatting, JSON response parsing and validation, LangGraph state persistence, and BasedPyright-verified type safety. |
 | [**`edge_functions.md`**](./edge_functions.md) | Deno, TypeScript, Supabase Edge Runtime, Resend Batch API, UTF-8 Decoders | Event-driven webhook processing (`trigger-submission-evaluation`, `trigger-material-analysis`), serverless plaintext extraction (`extract-material-text`), secure short-lived signed URL generation, student invitation tokens, batch email notifications via Resend, and delivery tracking webhooks. |
 | [**`frontend_architecture.md`**](./frontend_architecture.md) | React 19, Vite, TypeScript, Tailwind CSS, Lucide Icons | Single-Page Application (SPA) architecture, custom state hooks (`useClassOperations`, `useWorkspaceData`, `useAIChat`), feature modularity (`classroom`, `students`, `ai-assistant`, `calendar`), and interactive rubric/diagnostic modals. |
-| [**`devops_and_deployment.md`**](./devops_and_deployment.md) | Docker, Docker Compose, Nginx, Vercel, Bash | Non-root container orchestration (`b-usr`/`node` UID 1000), read-only production asset permissions (`0555`/`0444`), multi-service serverless hosting, database provisioning automation, and environment cascading. |
+| [**`ui_element_ids.md`**](./ui_element_ids.md) | DOM Element IDs, Accessibility & Testing | Catalog of explicit component `id` attributes across navigation, classroom tabs, RAG chat, roster/dossier modals, authentication, and landing page sections. |
+| [**`devops_and_deployment.md`**](./devops_and_deployment.md) | `pnpx concurrently`, Vercel, GitHub Actions, Bash | Local host-native orchestration (`make dev` on `:3000`/`:3001`, no Docker), remote Supabase lifecycle management, root `.env` configuration SSOT, Vercel hosting, and CI/CD pipelines. |
 | [**`workflows/`**](./workflows/README.md) | Operational Workflows | End-to-end user journeys, sequence diagrams, and lifecycle specifications for templates, materials, student enrollment & attendance, submission turn-in & AI grading, announcements & notifications, student portal, and RAG copilot interactions. |
 
 ---
@@ -90,7 +91,7 @@ sequenceDiagram
     participant DB as PostgreSQL (public & ai)
     participant Edge as Edge Function (trigger-submission-evaluation)
     participant BE as Backend FastAPI (/api/grade)
-    participant LLM as OpenRouter LLM
+    participant LLM as LLM Gateway
 
     Student->>UI: Uploads submission files & submits assignment
     UI->>SB: Stores blob in `student-submissions` bucket
@@ -117,7 +118,7 @@ sequenceDiagram
     participant DB as PostgreSQL (public & ai)
     participant Edge as Edge Function (trigger-material-analysis)
     participant BE as Backend FastAPI (/api/materials/analyze)
-    participant LLM as OpenRouter LLM
+    participant LLM as LLM Gateway
 
     Teacher->>UI: Uploads lecture slides / syllabus note
     UI->>SB: Stores blob in `class-materials` bucket
@@ -213,9 +214,9 @@ sequenceDiagram
    - Every database query is guarded by PostgreSQL Row Level Security (RLS) using `auth.uid()`.
    - Teachers access only classes and materials they own or manage.
    - Students access only classes where they are actively enrolled.
-2. **Immutable Containers & Principle of Least Privilege**:
-   - Both frontend (Nginx) and backend (FastAPI/Uvicorn) execute as non-root user `1000:1000`.
-   - Production container images enforce read-only source files (`0444`) and directories (`0555`).
+2. **Single-Source Configuration & Secret Isolation**:
+   - Local development runs host-native via `make dev` (`pnpx concurrently`, no Docker) backed by a unified root `.env` SSOT (`backend/src/lib/config.py`).
+   - Edge Function secrets live strictly in Supabase Secrets Manager (`supabase/functions/.env.example`) and are never committed to version control.
 3. **Strict Schema & Type Contracts**:
    - Schema single source of truth in PostgreSQL migrations (`supabase/migrations/`).
    - Automated type synchronization via `scripts/_generate_types.py` producing strict TypeScript definitions (`frontend/src/types/db.ts`) and Pydantic models (`backend/src/types/db.py`).
