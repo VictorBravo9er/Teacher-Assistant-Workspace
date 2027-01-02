@@ -53,22 +53,47 @@ async def log_requests(
     client_ip = request.client.host if request.client else "unknown"
     query_str = f"?{request.query_params}" if request.query_params else ""
 
-    http_logger.info(
-        "--> %s %s%s (client=%s)", request.method, request.url.path, query_str, client_ip
-    )
+    is_health_probe = request.url.path == "/api/health"
+    if is_health_probe:
+        http_logger.debug(
+            "--> %s %s%s (client=%s)", request.method, request.url.path, query_str, client_ip
+        )
+    else:
+        http_logger.info(
+            "--> %s %s%s (client=%s)", request.method, request.url.path, query_str, client_ip
+        )
 
     try:
         response: Response = await call_next(request)
         duration_ms = (time.perf_counter() - start_time) * 1000.0
 
-        http_logger.info(
-            "<-- %s %s | status=%d | duration=%.1fms",
-            request.method,
-            request.url.path,
-            response.status_code,
-            duration_ms,
-            extra={"duration_ms": round(duration_ms, 2)},
-        )
+        if is_health_probe and response.status_code < 400:
+            http_logger.debug(
+                "<-- %s %s | status=%d | duration=%.1fms",
+                request.method,
+                request.url.path,
+                response.status_code,
+                duration_ms,
+                extra={"duration_ms": round(duration_ms, 2)},
+            )
+        elif is_health_probe:
+            http_logger.warning(
+                "<-- %s %s | status=%d | duration=%.1fms",
+                request.method,
+                request.url.path,
+                response.status_code,
+                duration_ms,
+                extra={"duration_ms": round(duration_ms, 2)},
+            )
+        else:
+            http_logger.info(
+                "<-- %s %s | status=%d | duration=%.1fms",
+                request.method,
+                request.url.path,
+                response.status_code,
+                duration_ms,
+                extra={"duration_ms": round(duration_ms, 2)},
+            )
         response.headers["x-request-id"] = req_id
         return response
 

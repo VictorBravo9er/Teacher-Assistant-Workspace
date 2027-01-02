@@ -1,7 +1,14 @@
 from __future__ import annotations
 
+import asyncio
+from datetime import UTC, datetime
+import time
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
 from src.lib.config import settings
+from src.lib.db import fetch_one
 from src.lib.logger import chat_logger, eval_logger, http_logger
 from src.service.chat import ChatService
 from src.service.consolidation import ConsolidationService
@@ -20,18 +27,79 @@ from src.types.ai import (
     MisconceptionReviewRequest,
     OntologyMisconception,
 )
-from src.types.schemas import ChatPayload
+from src.types.schemas import (
+    ChatPayload,
+    DatabaseHealthCheck,
+    HealthChecks,
+    HealthResponse,
+    LLMHealthCheck,
+)
 
 # LLM Gateway Config (provider-agnostic)
 LLM_MODEL = settings.resolved_llm_model
+_SERVICE_START_TIME = time.monotonic()
 
 router = APIRouter(prefix="/api")
 
 
-@router.get("/health")
-async def health_check() -> dict[str, str]:
+@router.get("/health", response_model=HealthResponse)
+async def health_check() -> JSONResponse:
     http_logger.debug("GET /api/health probe received")
-    return {"status": "ok"}
+
+    db_start = time.perf_counter()
+    try:
+        if not settings.postgres_uri:
+            db_check = DatabaseHealthCheck(
+                status="error",
+                error="POSTGRES_URI is not configured",
+            )
+        else:
+            _ = await asyncio.wait_for(fetch_one("SELECT 1 AS ok"), timeout=5.0)
+            db_latency_ms = round((time.perf_counter() - db_start) * 1000.0, 2)
+            db_check = DatabaseHealthCheck(status="ok", latency_ms=db_latency_ms)
+    except TimeoutError:
+        db_latency_ms = round((time.perf_counter() - db_start) * 1000.0, 2)
+        http_logger.warning("Health check database probe timed out after %.1fms", db_latency_ms)
+        db_check = DatabaseHealthCheck(
+            status="error",
+            latency_ms=db_latency_ms,
+            error="Database check timed out",
+        )
+    except Exception as exc:
+        db_latency_ms = round((time.perf_counter() - db_start) * 1000.0, 2)
+        http_logger.warning("Health check database probe failed: %s", type(exc).__name__)
+        db_check = DatabaseHealthCheck(
+            status="error",
+            latency_ms=db_latency_ms,
+            error=type(exc).__name__,
+        )
+
+    llm_configured = bool(settings.resolved_llm_api_key.strip())
+    llm_check = LLMHealthCheck(
+        status="ok" if llm_configured else "not_configured",
+        configured=llm_configured,
+        model=LLM_MODEL,
+    )
+
+    overall_status: Literal["ok", "degraded", "unhealthy"]
+    if db_check.status != "ok":
+        overall_status = "unhealthy"
+        status_code = 503
+    elif llm_check.status != "ok":
+        overall_status = "degraded"
+        status_code = 200
+    else:
+        overall_status = "ok"
+        status_code = 200
+
+    payload = HealthResponse(
+        status=overall_status,
+        environment=settings.environment,
+        timestamp=datetime.now(UTC).isoformat(),
+        uptime_seconds=round(time.monotonic() - _SERVICE_START_TIME, 2),
+        checks=HealthChecks(database=db_check, llm=llm_check),
+    )
+    return JSONResponse(status_code=status_code, content=payload.model_dump())
 
 
 @router.post("/chat")

@@ -59,16 +59,22 @@ CONFIG = print_environment_banner("FastAPI Endpoints Suite")
 
 # %% [2] GET /api/health & Request-ID Middleware
 async def test_health_and_request_id_header() -> None:
-    """Verify GET /api/health liveness response and x-request-id correlation header."""
+    """Verify GET /api/health detailed status response and x-request-id correlation header."""
     async with offline_runtime():
         async with api_client() as client:
             resp = await client.get("/api/health", headers={"x-request-id": "req-test-health-01"})
-            assert resp.status_code == 200
-            assert resp.json() == {"status": "ok"}
+            body = resp.json()
+            assert body["status"] in ("ok", "degraded", "unhealthy")
+            assert resp.status_code == (503 if body["status"] == "unhealthy" else 200)
+            assert "environment" in body
+            assert "timestamp" in body
+            assert isinstance(body["uptime_seconds"], (int, float))
+            assert body["checks"]["database"]["status"] in ("ok", "error")
+            assert body["checks"]["llm"]["status"] in ("ok", "not_configured")
             assert resp.headers.get("x-request-id") == "req-test-health-01"
 
             auto_resp = await client.get("/api/health")
-            assert auto_resp.status_code == 200
+            assert auto_resp.status_code in (200, 503)
             assert str(auto_resp.headers.get("x-request-id", "")).startswith("req-")
 
 
@@ -377,7 +383,9 @@ async def test_live_fastapi_endpoints() -> None:
         async with api_client(base_url=cfg.base_url) as client:
             health = await client.get("/api/health")
             assert health.status_code == 200
-            assert health.json() == {"status": "ok"}
+            health_body = health.json()
+            assert health_body["status"] in ("ok", "degraded")
+            assert health_body["checks"]["database"]["status"] == "ok"
 
             # Stateless chat check against running server (no DB fixture needed when class_id=None)
             chat = await client.post(

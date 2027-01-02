@@ -1,4 +1,31 @@
+from typing import Literal
+
 from pydantic import BaseModel
+
+
+class DatabaseHealthCheck(BaseModel):
+    status: Literal["ok", "error"]
+    latency_ms: float | None = None
+    error: str | None = None
+
+
+class LLMHealthCheck(BaseModel):
+    status: Literal["ok", "not_configured"]
+    configured: bool
+    model: str
+
+
+class HealthChecks(BaseModel):
+    database: DatabaseHealthCheck
+    llm: LLMHealthCheck
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "degraded", "unhealthy"]
+    environment: str
+    timestamp: str
+    uptime_seconds: float
+    checks: HealthChecks
 
 
 class Message(BaseModel):
