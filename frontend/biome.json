@@ -26,7 +26,13 @@
         "useKeyWithClickEvents": "warn"
       },
       "complexity": {
-        "noImportantStyles": "warn"
+        "noImportantStyles": "warn",
+        "noUselessFragments": "off",
+        "useLiteralKeys": "off"
+      },
+      "style": {
+        "useNodejsImportProtocol": "off",
+        "useTemplate": "off"
       },
       "suspicious": {
         "noArrayIndexKey": "warn",
@@ -34,6 +40,18 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/index.css"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
