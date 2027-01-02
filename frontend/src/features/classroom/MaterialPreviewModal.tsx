@@ -22,6 +22,15 @@ interface MaterialPreviewModalProps {
   onTriggerToast?: (msg: string) => void;
 }
 
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export default function MaterialPreviewModal({
   isOpen,
   onClose,
@@ -30,6 +39,7 @@ export default function MaterialPreviewModal({
   onTriggerToast,
 }: MaterialPreviewModalProps) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [urlError, setUrlError] = useState<string | null>(null);
   const [loadingUrl, setLoadingUrl] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -39,6 +49,7 @@ export default function MaterialPreviewModal({
     material.content && material.content[0];
   const isUrl = firstItem?.type === "URL" || material.category === "Link";
   const rawPath = firstItem?.path || firstItem?.value || "";
+  const safeExternalUrl = isUrl && isSafeHttpUrl(rawPath) ? rawPath : null;
 
   const isTextSubmission =
     firstItem?.type === "Text" ||
@@ -66,24 +77,35 @@ export default function MaterialPreviewModal({
   const wordCount = textBody.trim() ? textBody.trim().split(/\s+/).length : 0;
   const charCount = textBody.length;
 
+  const displayName = (firstItem?.name || material.name || "").toLowerCase();
+  const rawMime = (firstItem?.mime_type || "").toLowerCase();
   const isPdf =
+    rawMime === "application/pdf" ||
     rawPath.toLowerCase().endsWith(".pdf") ||
-    (firstItem?.name || material.name).toLowerCase().endsWith(".pdf");
-  const isImage = /\.(jpg|jpeg|png|webp|svg|gif)$/i.test(
-    rawPath || firstItem?.name || material.name,
-  );
+    displayName.endsWith(".pdf");
+  const isImage =
+    rawMime.startsWith("image/") ||
+    /\.(jpg|jpeg|png|webp|svg|gif)$/i.test(rawPath) ||
+    /\.(jpg|jpeg|png|webp|svg|gif)$/i.test(displayName);
 
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
 
     async function loadUrl() {
+      setSignedUrl(null);
+      setUrlError(null);
+
       if (isTextSubmission || isGradeLog) {
         setLoadingUrl(false);
         return;
       }
       if (isUrl) {
-        setSignedUrl(rawPath);
+        setSignedUrl(safeExternalUrl);
+        if (rawPath && !safeExternalUrl) {
+          setUrlError("Invalid or unsupported web link.");
+        }
+        setLoadingUrl(false);
         return;
       }
       if (!isStorageFile) {
@@ -104,8 +126,10 @@ export default function MaterialPreviewModal({
       } catch (err: any) {
         console.warn("Could not generate signed URL:", err);
         if (active) {
-          if (rawPath.startsWith("http") || rawPath.startsWith("blob:")) {
+          if (isSafeHttpUrl(rawPath) || rawPath.startsWith("blob:")) {
             setSignedUrl(rawPath);
+          } else {
+            setUrlError(err?.message || "Could not load file preview.");
           }
         }
       } finally {
@@ -122,6 +146,7 @@ export default function MaterialPreviewModal({
     material,
     classId,
     isUrl,
+    safeExternalUrl,
     isTextSubmission,
     isGradeLog,
     isStorageFile,
@@ -131,10 +156,11 @@ export default function MaterialPreviewModal({
 
   if (!isOpen) return null;
 
+  const openableUrl = isUrl ? safeExternalUrl : signedUrl;
+
   const handleCopyLink = () => {
-    const targetUrl = signedUrl || rawPath;
-    if (targetUrl) {
-      navigator.clipboard.writeText(targetUrl);
+    if (openableUrl) {
+      navigator.clipboard.writeText(openableUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
       if (onTriggerToast) onTriggerToast("Material link copied to clipboard!");
@@ -142,9 +168,8 @@ export default function MaterialPreviewModal({
   };
 
   const handleDownload = () => {
-    const targetUrl = signedUrl || rawPath;
-    if (targetUrl) {
-      window.open(targetUrl, "_blank");
+    if (openableUrl) {
+      window.open(openableUrl, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -220,20 +245,22 @@ export default function MaterialPreviewModal({
         }
         onClose={onClose}
       >
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="p-2 hover:bg-elevated text-muted-text hover:text-primary rounded-xl transition-colors cursor-pointer"
-          title="Copy Link"
-        >
-          {copiedLink ? (
-            <Check className="w-4 h-4 text-success" />
-          ) : (
-            <Copy className="w-4 h-4" />
-          )}
-        </button>
+        {openableUrl && (
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="p-2 hover:bg-elevated text-muted-text hover:text-primary rounded-xl transition-colors cursor-pointer"
+            title="Copy Link"
+          >
+            {copiedLink ? (
+              <Check className="w-4 h-4 text-success" />
+            ) : (
+              <Copy className="w-4 h-4" />
+            )}
+          </button>
+        )}
 
-        {(signedUrl || rawPath) && (
+        {openableUrl && (
           <button
             type="button"
             onClick={handleDownload}
@@ -280,9 +307,9 @@ export default function MaterialPreviewModal({
                 {rawPath || "No web address on file"}
               </p>
             </div>
-            {rawPath && (
+            {safeExternalUrl ? (
               <a
-                href={rawPath}
+                href={safeExternalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold shadow-lg transition-all cursor-pointer"
@@ -290,6 +317,10 @@ export default function MaterialPreviewModal({
                 <ExternalLink className="w-4 h-4" />
                 Launch Web Resource
               </a>
+            ) : (
+              urlError && (
+                <p className="text-xs text-red-500 font-medium">{urlError}</p>
+              )
             )}
           </div>
         ) : isImage && signedUrl ? (
@@ -400,6 +431,10 @@ export default function MaterialPreviewModal({
                   </p>
                 )}
             </div>
+
+            {urlError && (
+              <p className="text-xs text-red-500 font-medium">{urlError}</p>
+            )}
 
             {signedUrl && (
               <div className="flex justify-end">

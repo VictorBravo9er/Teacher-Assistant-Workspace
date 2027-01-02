@@ -371,15 +371,26 @@ export default function ClassDetails({
 
   const handleDownloadFile = async (mat: Material) => {
     try {
+      const targetItem =
+        mat.content?.find((item) => item.type === "File") ||
+        mat.content?.find((item) => item.type === "URL") ||
+        mat.content?.[0];
+      if (!targetItem || targetItem.type === "Text") {
+        onTriggerToast(
+          `No downloadable file or link is attached to ${mat.name}.`,
+        );
+        return;
+      }
+
       setIsDownloadingMsg(`Generating secure link for ${mat.name}...`);
-      const firstItem = mat.content && mat.content[0];
       const url = await materialService.getMaterialDownloadUrl(
         mat.id,
         classItem.id,
-        firstItem?.path,
-        firstItem?.id,
+        targetItem.path,
+        targetItem.id,
+        { download: true },
       );
-      window.open(url, "_blank");
+      window.open(url, "_blank", "noopener,noreferrer");
     } catch (err: any) {
       onTriggerToast(`Could not open file: ${err.message}`);
     } finally {

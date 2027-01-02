@@ -130,11 +130,15 @@ export const studentPortalService = {
           .filter((row: any) => row.materials && !row.materials.is_archived)
           .map((row: any) => {
             const m = row.materials;
+            const canonicalContent = Array.isArray(m.content) ? m.content : [];
+            const customContent = Array.isArray(row.custom_content)
+              ? row.custom_content
+              : [];
             return {
               id: m.id,
               name: m.name,
               category: (m.category || "Study Material") as ContentCategory,
-              content: row.custom_content || m.content || [],
+              content: [...canonicalContent, ...customContent],
               uploadDate: m.created_at
                 ? new Date(m.created_at).toLocaleDateString()
                 : "Recent",

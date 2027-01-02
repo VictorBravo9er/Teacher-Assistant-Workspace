@@ -528,8 +528,10 @@ export const materialService = {
     classId?: string,
     storagePath?: string,
     contentItemId?: string,
+    options?: { download?: boolean },
   ): Promise<string> {
     if (classId) {
+      let edgeClientError: Error | null = null;
       try {
         const { data, error } = await supabase.functions.invoke(
           "get-material-url",
@@ -538,6 +540,7 @@ export const materialService = {
               material_id: materialId,
               class_id: classId,
               content_item_id: contentItemId,
+              download: options?.download === true,
             },
           },
         );
@@ -553,6 +556,35 @@ export const materialService = {
             return firstItem.signedUrl;
           }
         }
+
+        if (error) {
+          const response = (error as { context?: Response }).context;
+          if (
+            response &&
+            typeof response.status === "number" &&
+            response.status >= 400 &&
+            response.status < 500
+          ) {
+            let serverMessage = "";
+            try {
+              const errBody = await response.clone().json();
+              if (errBody && typeof errBody.error === "string") {
+                serverMessage = errBody.error;
+              }
+            } catch {
+              // Fall back to SDK error message when body is not JSON
+            }
+            edgeClientError = new Error(
+              serverMessage || error.message || "Unable to access material",
+            );
+          } else {
+            logger.warn(
+              "MATERIAL_SERVICE",
+              "Edge Function get-material-url fallback to client SDK",
+              error,
+            );
+          }
+        }
       } catch (err) {
         logger.warn(
           "MATERIAL_SERVICE",
@@ -560,19 +592,46 @@ export const materialService = {
           err,
         );
       }
+
+      if (edgeClientError) {
+        throw edgeClientError;
+      }
     }
 
-    // Direct fallback for teacher client if path provided
+    // Direct fallback for teacher client if path provided and Edge Function was unreachable
     if (storagePath) {
+      const normalized = storagePath.trim();
+      const lower = normalized.toLowerCase();
+
       if (
-        storagePath.startsWith("http://") ||
-        storagePath.startsWith("https://")
+        lower.startsWith("text://") ||
+        lower.startsWith("grade://") ||
+        lower.startsWith("blob:") ||
+        lower.startsWith("data:")
       ) {
-        return storagePath;
+        throw new Error(
+          "Selected content item is not a downloadable file or external URL",
+        );
       }
+
+      if (lower.startsWith("http://") || lower.startsWith("https://")) {
+        try {
+          const parsed = new URL(normalized);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return normalized;
+          }
+        } catch {
+          throw new Error("Invalid external URL");
+        }
+      }
+
+      if (normalized.includes("://")) {
+        throw new Error("Unsupported or unsafe URL scheme");
+      }
+
       const { data, error } = await supabase.storage
         .from(BUCKET_NAME)
-        .createSignedUrl(storagePath, 60 * 60);
+        .createSignedUrl(normalized, 60 * 60);
 
       if (!error && data?.signedUrl) {
         return data.signedUrl;
